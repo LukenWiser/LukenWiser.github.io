@@ -22,7 +22,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;backg
 <canvas id="c" width="384" height="216" aria-label="Hookshot Arena game"></canvas>
 <script>
 {
-const W=384,H=216,T=8,MW=48,MH=27,HOOKMAX=130;
+const W=384,H=216,T=8,MW=48,MH=27,HOOKMAX=175;
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const F='"Press Start 2P", monospace';
 function fit(){const s=Math.min((innerWidth-12)/W,(innerHeight-12)/H);const k=s>=4?Math.floor(s):Math.max(s,.5);cv.style.width=Math.floor(W*k)+'px';cv.style.height=Math.floor(H*k)+'px'}
@@ -113,10 +113,14 @@ cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=(
 cv.addEventListener('mousedown',e=>{if(e.button===0){mouse.l=true;mouse.lp=true}if(e.button===2)mouse.rp=true;unlockAudio()});
 addEventListener('mouseup',e=>{if(e.button===0)mouse.l=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-let pads=[];const padPrev={};
+let pads=[];const padPrev={},padRest={};
 function pollPads(){let list=[];try{list=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){}
  pads=[];list.forEach(gp=>{if(!gp||!gp.connected)return;const b=i=>gp.buttons[i]?(gp.buttons[i].pressed||gp.buttons[i].value>.4):false,a=i=>gp.axes[i]||0;
-  const cur={i:gp.index,A:b(0),B:b(1),X:b(2),LB:b(4),RB:b(5),LT:b(6),RT:b(7),ST:b(9),U:b(12)||a(1)<-.6,D:b(13)||a(1)>.6,L:b(14)||a(0)<-.6,R:b(15)||a(0)>.6,lx:a(0),ly:a(1),rx:a(2),ry:a(3),dx:(b(15)?1:0)-(b(14)?1:0),dy:(b(13)?1:0)-(b(12)?1:0)};
+  if(!padRest[gp.index])padRest[gp.index]=[...gp.axes];const rest=padRest[gp.index];
+  let rx=a(2),ry=a(3),LT=b(6),RT=b(7);
+  if(gp.mapping!=='standard'&&gp.axes.length>=5){const trig=[],st=[];for(let i=2;i<gp.axes.length;i++)(rest[i]<-.8?trig:st).push(i);
+   if(st.length>=2){rx=a(st[0]);ry=a(st[1])}if(trig.length>=2){LT=LT||a(trig[0])>-.4;RT=RT||a(trig[1])>-.4}}
+  const cur={i:gp.index,A:b(0),B:b(1),X:b(2),LB:b(4),RB:b(5),LT,RT,ST:b(9),U:b(12)||a(1)<-.6,D:b(13)||a(1)>.6,L:b(14)||a(0)<-.6,R:b(15)||a(0)>.6,lx:a(0),ly:a(1),rx,ry,dx:(b(15)?1:0)-(b(14)?1:0),dy:(b(13)?1:0)-(b(12)?1:0)};
   const pv=padPrev[gp.index]||{};cur.p=k=>cur[k]&&!pv[k];padPrev[gp.index]=cur;pads.push(cur)})}
 function nav(){const n={u:0,d:0,l:0,r:0,ok:0,back:0,start:0,src:'k1'};const k=c=>kp.has(c);
  n.u=k('ArrowUp')||k('KeyW');n.d=k('ArrowDown')||k('KeyS');n.l=k('ArrowLeft')||k('KeyA');n.r=k('ArrowRight')||k('KeyD');
@@ -124,14 +128,14 @@ function nav(){const n={u:0,d:0,l:0,r:0,ok:0,back:0,start:0,src:'k1'};const k=c=
  pads.forEach(p=>{if(p.p('U'))n.u=1;if(p.p('D'))n.d=1;if(p.p('L'))n.l=1;if(p.p('R'))n.r=1;if(p.p('A')){n.ok=1;n.src=p.i}if(p.p('B'))n.back=1;if(p.p('ST')){n.start=1;n.ok=1;n.src=p.i}});
  if(n.u||n.d||n.l||n.r)sfx('menu');return n}
 function readDev(p){const I={mx:0,my:0,ax:0,ay:0,shoot:false,hookP:false},d=p.dev,k=c=>keys.has(c);
- if(d==='k1'){I.mx=(k('KeyD')?1:0)-(k('KeyA')?1:0);I.my=(k('KeyS')?1:0)-(k('KeyW')?1:0);
-  if(mouse.on){I.ax=mouse.x-p.x;I.ay=mouse.y-p.y}else{I.ax=I.mx;I.ay=I.my}
+ if(d==='k1'){const kx=(k('KeyD')?1:0)-(k('KeyA')?1:0),ky=(k('KeyS')?1:0)-(k('KeyW')?1:0);
+  if(kx||ky){mouse.on=false;I.ax=kx;I.ay=ky}else if(mouse.on){I.ax=mouse.x-p.x;I.ay=mouse.y-p.y}
   I.shoot=mouse.l||k('Space');I.hookP=mouse.rp||kp.has('KeyE')||kp.has('ShiftLeft')}
- else if(d==='k2'){I.mx=(k('ArrowRight')?1:0)-(k('ArrowLeft')?1:0);I.my=(k('ArrowDown')?1:0)-(k('ArrowUp')?1:0);I.ax=I.mx;I.ay=I.my;
+ else if(d==='k2'){I.ax=(k('ArrowRight')?1:0)-(k('ArrowLeft')?1:0);I.ay=(k('ArrowDown')?1:0)-(k('ArrowUp')?1:0);
   I.shoot=k('Slash')||k('Numpad0');I.hookP=kp.has('Period')||kp.has('ShiftRight')||kp.has('NumpadDecimal')}
- else{const pd=pads.find(q=>q.i===d);if(!pd)return I;let mx=pd.lx,my=pd.ly;if(Math.hypot(mx,my)<.25){mx=pd.dx;my=pd.dy}
-  I.mx=mx;I.my=my;if(Math.hypot(pd.rx,pd.ry)>.35){I.ax=pd.rx;I.ay=pd.ry}else{I.ax=mx;I.ay=my}
-  I.shoot=pd.RT||pd.RB||pd.X;I.hookP=pd.p('LT')||pd.p('LB')||pd.p('A')}
+ else{const pd=pads.find(q=>q.i===d);if(!pd)return I;
+  if(Math.hypot(pd.rx,pd.ry)>.3){I.ax=pd.rx;I.ay=pd.ry}else if(Math.hypot(pd.lx,pd.ly)>.3){I.ax=pd.lx;I.ay=pd.ly}else if(pd.dx||pd.dy){I.ax=pd.dx;I.ay=pd.dy}
+  I.shoot=pd.RT;I.hookP=pd.p('LT')}
  return I}
 const devName=d=>d==='k1'?'KEYS 1':d==='k2'?'KEYS 2':'PAD '+(d+1);
 
@@ -180,23 +184,21 @@ function upHook(p){const h=p.hook;
  else if(h.st==='yank'){const q=h.tg,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);h.t++;
   if(q.dead||q.fall||d<12||h.t>28){h.st='ret';return}q.vx=dx/d*4;q.vy=dy/d*4;h.x=q.x;h.y=q.y}
  else if(h.st==='grab'){const k=h.tg;if(!G.picks.includes(k)){h.st='ret';return}const dx=p.x-k.x,dy=p.y-k.y,d=Math.hypot(dx,dy)||1;k.x+=dx/d*5;k.y+=dy/d*5;h.x=k.x;h.y=k.y}
- if(h.st==='ret'){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy);if(d<10){p.hook=null;p.hookCd=14;return}h.x+=dx/d*9;h.y+=dy/d*9}}
+ if(h.st==='ret'){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy);if(d<10){p.hook=null;p.hookCd=6;return}h.x+=dx/d*9;h.y+=dy/d*9}}
 function nearestEnemy(p){let b=null,bd=1e9;for(const q of G.players){if(q===p||q.dead||q.fall)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}return b}
-function botInput(p){const I={mx:0,my:0,ax:p.ax,ay:p.ay,shoot:false,hookP:false};const b=p.ai||(p.ai={st:Math.random()<.5?1:-1,t:Math.random()*100|0,react:20,stuck:0,wx:W/2,wy:H/2});
- b.t++;if(b.t%110===0)b.st*=-1;const tg=nearestEnemy(p);
- let tx=tg?tg.x:b.wx,ty=tg?tg.y:b.wy;const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
- let mx=0,my=0;if(d>95){mx=ux;my=uy}else if(d<45){mx=-ux;my=-uy}mx+=-uy*b.st*.85;my+=ux*b.st*.85;
- const safe=(x,y)=>{const t=tileAt(x,y);return t===0||t===4};let ang=Math.atan2(my,mx),found=false;
- for(const o of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6]){const a=ang+o,fx=p.x+Math.cos(a)*13,fy=p.y+Math.sin(a)*13;if(safe(fx,fy)&&!boxHit(fx,fy)){ang=a;found=true;break}}
- I.mx=Math.cos(ang);I.my=Math.sin(ang);
- if(!p.air&&!safe(p.x+p.vx*12,p.y+p.vy*12)){I.mx=-p.vx;I.my=-p.vy}
- if(tg){const los=lineClear(p.x,p.y,tg.x,tg.y),lt=d/4.3,aa=Math.atan2(tg.y+tg.vy*lt*.7-p.y,tg.x+tg.vx*lt*.7-p.x)+(Math.random()-.5)*.28;I.ax=Math.cos(aa);I.ay=Math.sin(aa);
-  if(los&&d<180){if(--b.react<=0)I.shoot=Math.random()<.8}else b.react=14+(Math.random()*18|0);
-  b.stuck=Math.hypot(p.vx,p.vy)<.35?b.stuck+1:0;
-  if(!p.hook&&p.hookCd<=0){
-   if(los&&d<HOOKMAX-12&&d>45&&Math.random()<.006){I.ax=ux;I.ay=uy;I.hookP=true;I.shoot=false}
-   else if(b.stuck>25||!found||(d>140&&Math.random()<.025)){const base=Math.atan2(dy,dx);for(const o of[0,.4,-.4,.8,-.8,1.3,-1.3,2,-2,3]){const L=castWall(p.x,p.y,base+o);if(L>28){I.ax=Math.cos(base+o);I.ay=Math.sin(base+o);I.hookP=true;I.shoot=false;b.stuck=0;break}}}}
- }else if(b.t%90===0){b.wx=40+Math.random()*(W-80);b.wy=30+Math.random()*(H-60)}
+function botInput(p){const I={mx:0,my:0,ax:p.ax,ay:p.ay,shoot:false,hookP:false};const b=p.ai||(p.ai={st:Math.random()<.5?1:-1,react:20,next:20+(Math.random()*40|0)});
+ const tg=nearestEnemy(p),safe=(x,y)=>{const t=tileAt(x,y);return t===0||t===4};let d=1e9,ux=0,uy=0,los=false;
+ if(tg){const dx=tg.x-p.x,dy=tg.y-p.y;d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;los=lineClear(p.x,p.y,tg.x,tg.y);
+  const lt=d/4.3,aa=Math.atan2(tg.y+tg.vy*lt*.7-p.y,tg.x+tg.vx*lt*.7-p.x)+(Math.random()-.5)*.28;I.ax=Math.cos(aa);I.ay=Math.sin(aa);
+  if(los&&d<190){if(--b.react<=0)I.shoot=Math.random()<.8}else b.react=14+(Math.random()*18|0)}
+ if(!p.hook&&p.hookCd<=0&&!p.stun){b.next--;
+  const danger=!p.air&&(!safe(p.x+p.vx*10,p.y+p.vy*10)||tileAt(p.x,p.y)===4);
+  if(tg&&los&&d<HOOKMAX-15&&d>40&&Math.random()<.004){I.ax=ux;I.ay=uy;I.hookP=true;I.shoot=false}
+  else if(b.next<=0||danger){const base=tg?(d>120?Math.atan2(uy,ux):d<55?Math.atan2(-uy,-ux):Math.atan2(uy,ux)+b.st*1.4):Math.random()*6.283;
+   for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3.1]){const a=base+o,Lw=castWall(p.x,p.y-1,a);if(Lw<26)continue;
+    const lx=p.x+Math.cos(a)*(Lw-7),ly=p.y+Math.sin(a)*(Lw-7);if(!safe(lx,ly))continue;
+    I.ax=Math.cos(a);I.ay=Math.sin(a);I.hookP=true;I.shoot=false;break}
+   b.next=30+(Math.random()*70|0);if(Math.random()<.35)b.st*=-1}}
  return I}
 function upPlayer(p){
  if(p.dead){if(--p.respawn<=0&&!G.over)spawn(p);return}
@@ -205,15 +207,16 @@ function upPlayer(p){
  const al=Math.hypot(I.ax,I.ay);if(al>.01){p.ax=I.ax/al;p.ay=I.ay/al}
  if(p.inv>0)p.inv--;if(p.cd>0)p.cd--;if(p.hookCd>0)p.hookCd--;if(p.flash>0)p.flash--;if(p.burn>0)p.burn--;if(p.air>0)p.air--;
  if(p.wpnT>0&&--p.wpnT===0)p.wpn=null;
- const tile=tileAt(p.x,p.y);let ml=Math.hypot(I.mx,I.my);
- if(p.stun>0){p.stun--;ml=0}
- if(!(p.hook&&p.hook.st==='att')){const max=tile===4&&!p.air?.75:1.55,r=1-w.fr,k=Math.min(1,ml),tx=ml?I.mx/ml*max*k:0,ty=ml?I.my/ml*max*k:0;p.vx+=(tx-p.vx)*r;p.vy+=(ty-p.vy)*r}
- if(I.hookP){if(p.hook)releaseHook(p);else if(p.hookCd<=0){p.hook={st:'fly',x:p.x,y:p.y-1,dx:p.ax,dy:p.ay,len:0};sfx('hook')}}
+ const tile=tileAt(p.x,p.y),stunned=p.stun>0;if(stunned)p.stun--;
+ if(!(p.hook&&p.hook.st==='att')){const dec=tile===4&&!p.air?.8:w.fr>.94?.985:w.fr>.88?.96:.93;p.vx*=dec;p.vy*=dec;if(Math.hypot(p.vx,p.vy)<.05)p.vx=p.vy=0}
+ if(I.hookP&&!stunned){const h=p.hook;
+  if(!h?p.hookCd<=0:(h.st==='att'||h.st==='ret')){if(h&&h.st==='att')p.air=12;p.hook={st:'fly',x:p.x,y:p.y-1,dx:p.ax,dy:p.ay,len:0};sfx('hook')}
+  else if(h)releaseHook(p)}
  if(p.hook)upHook(p);
- if(I.shoot&&p.cd<=0&&!p.stun)fire(p);
+ if(I.shoot&&p.cd<=0&&!stunned)fire(p);
  const ox=p.x,oy=p.y,sp=Math.hypot(p.vx,p.vy),n=Math.max(1,Math.ceil(sp/1.5));
  for(let i=0;i<n;i++){p.x+=p.vx/n;if(boxHit(p.x,p.y)){p.x-=p.vx/n;p.vx*=-.15}p.y+=p.vy/n;if(boxHit(p.x,p.y)){p.y-=p.vy/n;p.vy*=-.15}}
- p.still=Math.hypot(p.x-ox,p.y-oy)<.4?p.still+1:0;if(ml>.2)p.walk++;
+ p.still=Math.hypot(p.x-ox,p.y-oy)<.4?p.still+1:0;if(Math.hypot(p.vx,p.vy)>.5)p.walk++;
  if(!p.air){const t=tileAt(p.x,p.y);if(t===2){p.fall=1;p.vx=p.vy=0;if(p.hook)p.hook=null;sfx('fall')}else if(t===3&&p.burn<=0){p.burn=40;damage(p,1,null);burst(p.x,p.y,'#ffd23f',6,1)}}
  for(const k of G.picks)if(Math.hypot(k.x-p.x,k.y-p.y)<8){k.gone=true;sfx('pick');burst(k.x,k.y,PKC[k.t],10,1.5);
   if(k.t==='med')p.hp=Math.min(4,p.hp+1);else if(k.t==='shield')p.shield=2;else{p.wpn=k.t;p.wpnT=600}}
@@ -265,7 +268,9 @@ function drawPlayer(p){if(p.dead)return;const x=Math.round(p.x),y=Math.round(p.y
  g.fillStyle=p.pc.l;for(let i=3;i<7;i++)g.fillRect(Math.round(p.x+p.ax*i),Math.round(p.y-1+p.ay*i),1,1);
  for(let i=0;i<p.hp;i++){g.fillStyle='#0b0a14';g.fillRect(x-5+i*3,y-10,3,3);g.fillStyle='#ff3b5c';g.fillRect(x-5+i*3,y-10,2,2)}
  for(let i=0;i<p.shield;i++){g.fillStyle='#5cc8ff';g.fillRect(x-5+(p.hp+i)*3,y-10,2,2)}
- if(!p.bot&&!G.attract){g.fillStyle=p.pc.c;const rx=Math.round(p.x+p.ax*22),ry=Math.round(p.y-1+p.ay*22);g.fillRect(rx-2,ry,2,1);g.fillRect(rx+1,ry,2,1);g.fillRect(rx,ry-2,1,2);g.fillRect(rx,ry+1,1,2)}}
+ if(!p.bot&&!G.attract&&!p.hook){const Lw=castWall(p.x,p.y-1,Math.atan2(p.ay,p.ax)),n=Lw||HOOKMAX;g.fillStyle=Lw?p.pc.c:'rgba(255,255,255,.28)';
+  for(let i=10;i<n-3;i+=5)g.fillRect(Math.round(p.x+p.ax*i),Math.round(p.y-1+p.ay*i),1,1);
+  if(Lw){const rx=Math.round(p.x+p.ax*(Lw-2)),ry=Math.round(p.y-1+p.ay*(Lw-2));g.fillRect(rx-2,ry,2,1);g.fillRect(rx+1,ry,2,1);g.fillRect(rx,ry-2,1,2);g.fillRect(rx,ry+1,1,2)}}}
 function drawMatch(){const w=WORLDS[G.wi];g.setTransform(1,0,0,1,0,0);g.fillStyle=w.bg;g.fillRect(0,0,W,H);
  const sx=G.shake?Math.round((Math.random()*2-1)*G.shake):0,sy=G.shake?Math.round((Math.random()*2-1)*G.shake):0;g.setTransform(1,0,0,1,sx,sy);
  g.drawImage(G.L.c,0,0);
@@ -300,11 +305,11 @@ function drawTitle(){const w=WORLDS[G.wi],acc=opts.world===6?'#ff4fd8':WORLDS[op
  txt(pads.length?('CONTROLLERS: '+pads.length):'PLUG IN A CONTROLLER OR USE KEYS',W/2,184,pads.length?'#9dff3e':'#a9a5c4',8,'center');
  txt('ENTER / A  SELECT     ARROWS  MOVE',W/2,198,'#a9a5c4',8,'center')}
 function drawHowto(){g.fillStyle='rgba(5,4,12,.82)';g.fillRect(0,0,W,H);txt('HOW TO PLAY',W/2,10,'#fff',16,'center');
- const L=[['#ffd84a','GRAPPLE, SHOOT, OUTLAST.'],['#e8e6f5','First to the kill goal wins.'],['',''],
- ['#2fd9ff','CONTROLLER'],['#e8e6f5','L-stick move   R-stick aim'],['#e8e6f5','RT shoot   LT / LB / A hook'],
- ['#ff4fd8','KEYS 1'],['#e8e6f5','WASD move   Mouse aim'],['#e8e6f5','Click/Space shoot  E/RClick hook'],
- ['#9dff3e','KEYS 2'],['#e8e6f5','Arrows move+aim  / shoot  . hook'],['',''],
- ['#ffa53e','Hook a wall to zip over gaps.'],['#ffa53e','Hook a player to yank them in.'],['#ffa53e','Hook a pickup to reel it in.']];
+ const L=[['#ffd84a','NO WALKING. ONLY THE HOOK.'],['#e8e6f5','Grapple walls to move. Win on kills.'],['',''],
+ ['#2fd9ff','CONTROLLER'],['#e8e6f5','Either stick aim'],['#e8e6f5','LT grapple   RT shoot'],
+ ['#ff4fd8','KEYS 1'],['#e8e6f5','Mouse or WASD aim'],['#e8e6f5','E/RClick grapple  Click/Space shoot'],
+ ['#9dff3e','KEYS 2'],['#e8e6f5','Arrows aim  . grapple  / shoot'],['',''],
+ ['#ffa53e','Grapple again mid-zip to chain.'],['#ffa53e','Hook a player to yank them in.'],['#ffa53e','Hook a pickup to reel it in.']];
  L.forEach(([c,s],i)=>c&&txt(s,24,34+i*11,c,8));txt('PRESS ENTER / A',W/2,204,'#a9a5c4',8,'center')}
 function drawLobby(){g.fillStyle='rgba(5,4,12,.78)';g.fillRect(0,0,W,H);txt('JOIN THE FIGHT',W/2,10,'#fff',16,'center');
  const total=Math.min(4,lobby.length+opts.bots);
