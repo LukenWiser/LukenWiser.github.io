@@ -79,6 +79,10 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 .views{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(10,8,16,.7);border:2px solid #2d2640;padding:6px;border-radius:14px}
 .views .btn{padding:5px 10px;font-size:13px}
 .steer{display:flex;gap:6px}
+.crange{width:100%;accent-color:var(--y)}
+.ctext{width:100%;background:#0e0b15;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;color:#fff;font:900 16px ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase}
+.sw.custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)!important;overflow:hidden}
+.sw.custom input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .steer .btn{flex:1}
 @media (max-width:820px){
  #carStage{height:auto;min-height:0}
@@ -114,17 +118,26 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 <!-- 01 -->
 <section class="sec" id="model" style="--c:var(--y)"><div class="wrap">
  <div class="sec-head"><div class="num">01</div><h2>3D Modeling <span class="tag">three.js</span></h2>
- <p>The Vanta GT. The body is lofted from 150 cross-sections with the wheel arches and windows cut into the surface. Every part is built in code: drilled brake discs, ten-spoke rims, tyre lettering, LED lights and a full cabin. Drag to orbit, pinch or scroll to zoom.</p></div>
+ <p>The Vanta GT, with a full garage to customize it. The body is lofted from 150 cross-sections with the wheel arches and windows cut into the surface. Every part is built in code: drilled brake discs, ten-spoke rims, tyre lettering, LED lights and a full cabin. Drag to orbit, pinch or scroll to zoom.</p></div>
  <div class="stage" id="carStage"><div class="car-view" id="carView">
   <div class="car-title"><small>Driftwire</small><div class="disp">VANTA GT</div></div>
   <div class="car-hud"><div><b id="hTris">0</b>triangles</div><div><b id="hParts">0</b>parts</div><div><b id="hSpeed">0</b>km/h</div></div>
   <div class="views" id="views"></div>
   <button class="btn panel-tog" id="panelTog">Panel</button></div>
   <div class="car-panel" id="carPanel">
+   <button class="btn on" id="carRandom" style="width:100%;margin:8px 0 2px">🎲 Randomize build</button>
    <div class="lbl">Paint</div><div class="grp" id="paints"></div>
    <div class="lbl">Finish</div><div class="grp" id="finish"></div>
-   <div class="lbl">Rims</div><div class="grp" id="rims"></div>
+   <div class="lbl">Spoiler</div><div class="grp" id="spoilers"></div>
+   <div class="lbl">Rim style</div><div class="grp" id="rimStyles"></div>
+   <div class="lbl">Rim color</div><div class="grp" id="rims"></div>
    <div class="lbl">Calipers &amp; stitching</div><div class="grp" id="calipers"></div>
+   <div class="lbl">Window tint <b id="tintV" style="color:#fff">45%</b></div><input type="range" class="crange" id="tint" min="0" max="100" value="45">
+   <div class="lbl">Ride height <b id="rideV" style="color:#fff">Stock</b></div><input type="range" class="crange" id="ride" min="-6" max="8" value="0">
+   <div class="lbl">Headlights</div><div class="grp" id="heads"></div>
+   <div class="lbl">Underglow</div><div class="grp" id="unders"></div>
+   <div class="lbl">Engine sound</div><div class="grp" id="engines"></div><button class="btn" id="revBtn" style="width:100%;margin-top:6px">🔊 Rev it</button>
+   <div class="lbl">License plate</div><input id="plateIn" maxlength="8" value="DRIFT 01" class="ctext" aria-label="License plate text">
    <div class="lbl">Scene</div><div class="grp" id="envs"></div>
    <div class="lbl">Show off</div><div class="grp" id="toggles"></div>
    <div class="lbl">Steering <kbd>A</kbd> <kbd>D</kbd></div><div class="steer"><button class="btn" data-st="-1">◀ Left</button><button class="btn" data-st="0">Center</button><button class="btn" data-st="1">Right ▶</button></div>
@@ -295,16 +308,36 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 .key{min-width:64px;text-align:center;background:#2b2540;border:2px solid #3e3658;border-bottom-width:5px;border-radius:8px;padding:3px 10px;font:800 13px ui-monospace,monospace}
 .key.wait{background:var(--y);color:var(--ink);animation:pulse 1s infinite}
 .navhint{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:10px;border-top:3px solid var(--ink);background:#1b1628;font-size:12px;font-weight:700;color:var(--mute)}
+/* shop */
+.shop{position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--ink);aspect-ratio:16/9;background:#2b2140}
+.shop canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.bubble{position:absolute;left:4%;top:5%;max-width:40%;background:#fff8e1;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font:800 14px var(--font);box-shadow:4px 4px 0 #000;min-height:40px}
+.bubble::after{content:"";position:absolute;left:38%;bottom:-14px;border:8px solid transparent;border-top:8px solid var(--ink)}
+.shop-panel{position:absolute;right:2%;top:4%;bottom:4%;width:42%;background:rgba(20,16,30,.88);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 #000;display:flex;flex-direction:column;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.shop-tabs{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:3px solid var(--ink)}
+.shop-tabs .btn{padding:4px 12px;font-size:13px}
+.shop-gold{margin-left:auto;font:400 18px "Lilita One";color:var(--y)}
+.shop-list{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.ware{display:flex;align-items:center;gap:10px;background:#231e31;border:2px solid #362e4c;border-radius:10px;padding:5px 8px;text-align:left;width:100%;transition:transform .12s,border-color .12s}
+.ware:hover,.ware.kf{transform:translateX(-3px);border-color:var(--rc)}
+.ware .it{flex:none;width:42px;height:42px;cursor:pointer}
+.ware .it canvas{width:30px;height:30px}
+.ware .wn{flex:1;min-width:0;font:800 13px var(--font);color:var(--rc)}
+.ware .wn small{display:block;color:var(--mute);font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ware .pr{font:400 17px "Lilita One";color:var(--y);white-space:nowrap}
+.ware.poor .pr{color:#ff6b81}
+.ware.sold{opacity:.45}
+@media (max-width:760px){.shop{aspect-ratio:auto;display:flex;flex-direction:column}.shop canvas{position:relative;aspect-ratio:16/9;height:auto}.shop-panel{position:relative;width:auto;inset:auto;margin:8px;max-height:340px}.bubble{max-width:60%;font-size:12px}}
 @media (max-width:1000px){.inv{grid-template-columns:1fr 1fr}.inv .bagbox{grid-column:1/3}}
 @media (max-width:640px){.inv,.set{grid-template-columns:1fr}.inv .bagbox{grid-column:auto}.gw-tab{font-size:15px;padding:7px 9px}.gw-tab small{display:none}.cur div{padding-right:8px}.sl{width:120px}.tree{height:520px}}
 </style>
 <!-- 03 -->
 <section class="sec" id="ui" style="--c:var(--cyan)"><div class="wrap">
  <div class="sec-head"><div class="num">03</div><h2>Game UI <span class="tag">HTML + CSS</span></h2>
- <p>A complete RPG menu. Drag items onto Kit to equip them and watch the stats update. Hover an item to compare it, double-click to use or equip, and spend skill points in the tree. Arrow keys and controllers work too.</p></div>
+ <p>A complete RPG menu, plus a shop run by a very chatty shopkeeper (and his cat). Drag items onto Kit to equip them and watch the stats update. Hover an item to compare it, double-click to use or equip, and spend skill points in the tree. Arrow keys and controllers work too.</p></div>
  <div class="stage gw" id="gw" tabindex="0">
   <div class="gw-top">
-   <div class="gw-tabs" id="gwTabs"><div class="gw-ink"></div><button class="gw-tab on" data-p="inv">Inventory<small>1</small></button><button class="gw-tab" data-p="skills">Skills<small>2</small></button><button class="gw-tab" data-p="settings">Settings<small>3</small></button></div>
+   <div class="gw-tabs" id="gwTabs"><div class="gw-ink"></div><button class="gw-tab on" data-p="inv">Inventory<small>1</small></button><button class="gw-tab" data-p="skills">Skills<small>2</small></button><button class="gw-tab" data-p="shop">Shop<small>3</small></button><button class="gw-tab" data-p="settings">Settings<small>4</small></button></div>
    <div class="cur"><div><i style="background:radial-gradient(circle at 35% 35%,#fff3a8,#ffd83d 40%,#c98a1a)"></i><span id="gold">1,250</span></div><div><i style="background:radial-gradient(circle at 35% 35%,#d6fbff,#4fe3ff 40%,#1d7c98)"></i><span id="gems">42</span></div></div>
   </div>
   <div class="toasts" id="toasts"></div>
@@ -325,12 +358,17 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
     <div class="box bagbox"><h4>Backpack <span id="bagN"></span></h4><div class="filters" id="filters"></div><div class="bag" id="bag"></div></div>
    </div></div>
    <div class="pane" id="p-skills"><div class="pts"><span>Spend points to unlock skills. Each one needs the skill above it.</span><span>Points <b id="sp">3</b> <button class="btn" id="spReset" style="margin-left:8px;font-size:12px;padding:4px 9px">Reset</button></span></div><div class="tree" id="tree"><svg id="treeSvg"></svg></div></div>
+   <div class="pane" id="p-shop"><div class="shop" id="shop">
+    <canvas id="shopBg" width="320" height="180"></canvas>
+    <div class="bubble" id="shopSay">Welcome, traveler!</div>
+    <div class="shop-panel"><div class="shop-tabs"><button class="btn on" data-m="buy">Buy</button><button class="btn" data-m="sell">Sell</button><span class="shop-gold" id="shopGold"></span></div><div class="shop-list" id="shopList"></div></div>
+   </div></div>
    <div class="pane" id="p-settings"><div class="set">
     <div class="box"><h4>Audio &amp; video</h4><div id="setA"></div></div>
     <div class="box"><h4>Gameplay &amp; controls</h4><div id="setB"></div></div>
    </div></div>
   </div>
-  <div class="navhint"><span><kbd>←↑→↓</kbd> move</span><span><kbd>Enter</kbd> pick up / place</span><span><kbd>E</kbd> use or equip</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> tabs</span><span>🎮 D-pad, A, LB/RB</span></div>
+  <div class="navhint"><span><kbd>←↑→↓</kbd> move</span><span><kbd>Enter</kbd> pick up / place</span><span><kbd>E</kbd> use or equip</span><span><kbd>1</kbd>–<kbd>4</kbd> tabs</span><span>🎮 D-pad, A, LB/RB</span></div>
  </div>
  <div class="tip" id="tip"></div>
 </div></section>
@@ -819,7 +857,7 @@ const badgeMat = new THREE.MeshStandardMaterial({ map: texBadge, transparent: tr
 const sideMat = new THREE.MeshStandardMaterial({ map: texSidewall, roughness: 0.85 });
 
 // ---------- assemble
-const car = new THREE.Group(); scene.add(car);
+const car = new THREE.Group(); scene.add(car); const SPOIL = {};
 const parts = []; // every part can fly apart in exploded view
 function add(geo, m, explode = [0, 0, 0], parent = car, shadow = true) { const mesh = new THREE.Mesh(geo, m); mesh.castShadow = shadow; mesh.receiveShadow = true; parent.add(mesh); parts.push({ mesh, base: mesh.position.clone(), ex: new THREE.Vector3(...explode) }); return mesh; }
 const body = buildBody();
@@ -941,7 +979,7 @@ stripes.forEach(m => m.visible = false);
   const df = add(count(new THREE.BoxGeometry(1.24, 0.025, 0.34)), carbon, [0, -0.35, -0.6]); df.position.set(0, 0.2, -2.1); df.rotation.x = -0.22;
   for (let k = -2; k <= 2; k++) { const f = add(count(new THREE.BoxGeometry(0.012, 0.08, 0.32)), carbon, [0, -0.35, -0.6]); f.position.set(k * 0.12, 0.22, -2.1); f.rotation.x = -0.22; }
   const fin = add(count(new THREE.SphereGeometry(0.05, 20, 12).scale(0.35, 0.8, 1.9)), gloss, [0, 0.5, 0]); fin.position.set(0, topY(-1.25) + 0.015, -1.25);
-  const lip = add(count(new THREE.BoxGeometry(1.24, 0.016, 0.1)), carbon, [0, 0.4, -0.5]); lip.position.set(0, topY(-2.12) + 0.012, -2.12); lip.rotation.x = 0.18; }
+  const lip = add(count(new THREE.BoxGeometry(1.24, 0.016, 0.1)), carbon, [0, 0.4, -0.5]); lip.position.set(0, topY(-2.12) + 0.012, -2.12); lip.rotation.x = 0.18; SPOIL.Lip = [lip]; }
 // interior
 const interior = new THREE.Group(); interior.position.z = -0.3; car.add(interior);
 {
@@ -965,7 +1003,7 @@ const interior = new THREE.Group(); interior.position.z = -0.3; car.add(interior
   const floor = add(count(new THREE.BoxGeometry(1.6, 0.04, 2.6)), black, ex, interior); floor.position.set(0, 0.2, -0.2);
 }
 // wheels: tire with tread and lettering, ten-spoke alloy, drilled disc, caliper, lug nuts
-const wheels = [];
+const wheels = [], spokeMeshes = [];
 function wheelAssembly() {
   const g = new THREE.Group(), tw = 0.27, rRim = 0.255;
   const prof = [[rRim - 0.01, -tw / 2 + 0.01], [rRim + 0.012, -tw / 2], [WR - 0.035, -tw / 2], [WR - 0.008, -tw / 2 + 0.028], [WR, -tw / 2 + 0.06], [WR, tw / 2 - 0.06], [WR - 0.008, tw / 2 - 0.028], [WR - 0.035, tw / 2], [rRim + 0.012, tw / 2], [rRim - 0.01, tw / 2 - 0.01]].map(([r, y]) => new THREE.Vector2(r, y));
@@ -985,7 +1023,7 @@ function wheelAssembly() {
   const sp = new THREE.Shape(); sp.moveTo(-0.018, 0.045); sp.lineTo(0.018, 0.045); sp.lineTo(0.03, rRim - 0.01); sp.lineTo(-0.03, rRim - 0.01); sp.closePath();
   const spG = new THREE.ExtrudeGeometry(sp, { depth: 0.022, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 4 }).rotateY(Math.PI / 2);
   const parts10 = []; for (let k = 0; k < 10; k++) { const s = spG.clone(); s.rotateX(k / 10 * Math.PI * 2 + (k % 2 ? 0.08 : -0.08)); parts10.push(s); }
-  const spokeMesh = new THREE.Mesh(count(mergeGeometries(parts10)), alloy); spokes.add(spokeMesh);
+  const spokeMesh = new THREE.Mesh(count(mergeGeometries(parts10)), alloy); spokes.add(spokeMesh); spokeMeshes.push(spokeMesh);
   const hub = new THREE.Mesh(count(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 40).rotateZ(Math.PI / 2)), alloy); hub.position.x = 0.01; spokes.add(hub);
   const cap = new THREE.Mesh(count(new THREE.CircleGeometry(0.038, 32).rotateY(Math.PI / 2)), badgeMat.clone()); cap.material.map = ctex(128, 128, (gg, w, h) => { gg.fillStyle = '#111'; gg.beginPath(); gg.arc(64, 64, 62, 0, 7); gg.fill(); gg.fillStyle = '#ffd83d'; gg.font = '900 80px Arial Black,Arial'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('D', 64, 70); }); cap.material.transparent = false; cap.position.x = 0.037; spokes.add(cap);
   for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, n = new THREE.Mesh(count(new THREE.CylinderGeometry(0.009, 0.009, 0.02, 6).rotateZ(Math.PI / 2)), chrome); n.position.set(0.03, Math.cos(a) * 0.045, Math.sin(a) * 0.045); spokes.add(n); }
@@ -1004,7 +1042,7 @@ for (const [zw, sd] of [[ZF, 1], [ZF, -1], [ZR, 1], [ZR, -1]]) {
   // dark wheel-well liner
   const liner = new THREE.Mesh(count(new THREE.CylinderGeometry(AR + 0.01, AR + 0.01, 0.42, 48, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2)), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 1, side: THREE.DoubleSide })); liner.position.set(sd * 0.73, WR, zw); car.add(liner);
   wheels.push({ pivot, spinG, front: zw > 0 });
-  parts.push({ mesh: pivot, base: pivot.position.clone(), ex: new THREE.Vector3(sd * 0.9, 0, Math.sign(zw) * 0.3) });
+  parts.push({ mesh: pivot, base: pivot.position.clone(), ex: new THREE.Vector3(sd * 0.9, 0, Math.sign(zw) * 0.3), wheel: true });
 }
 
 // ---------- stage: floor, lights, environments
@@ -1044,7 +1082,7 @@ function setLights(on) { S.lights = on; headMats.forEach(m => m.emissiveIntensit
 const wire = new THREE.MeshBasicMaterial({ color: 0x4fe3ff, wireframe: true, transparent: true, opacity: 0.35 });
 const saved = new Map();
 function setXray(on) { S.xray = on; car.traverse(o => { if (!o.isMesh) return; if (on) { saved.set(o, o.material); o.material = Array.isArray(o.material) ? o.material.map(() => wire) : wire; } else if (saved.has(o)) o.material = saved.get(o); }); }
-const PAINT = { gloss: { metalness: 0.1, roughness: 0.18, clearcoat: 1, iridescence: 0 }, metallic: { metalness: 0.65, roughness: 0.3, clearcoat: 1, iridescence: 0 }, matte: { metalness: 0.15, roughness: 0.62, clearcoat: 0, iridescence: 0 }, pearl: { metalness: 0.4, roughness: 0.25, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6 } };
+const PAINT = { gloss: { metalness: 0.1, roughness: 0.18, clearcoat: 1, iridescence: 0 }, metallic: { metalness: 0.65, roughness: 0.3, clearcoat: 1, iridescence: 0 }, matte: { metalness: 0.15, roughness: 0.62, clearcoat: 0, iridescence: 0 }, pearl: { metalness: 0.4, roughness: 0.25, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6 }, chrome: { metalness: 1, roughness: 0.05, clearcoat: 1, iridescence: 0 }, satin: { metalness: 0.5, roughness: 0.48, clearcoat: 0.3, iridescence: 0 } };
 function setFinish(n) { Object.assign(paint, PAINT[n]); paint.needsUpdate = true; }
 function setColor(c) { paint.color.set(c); }
 function setRim(c) { alloy.color.set(c); alloy.roughness = c === '#1b1b1f' ? 0.4 : 0.22; }
@@ -1067,10 +1105,10 @@ function frame(now) {
   S.spin += S.speed / WR * dt; S.steer += (S.steerT - S.steer) * (1 - Math.exp(-5 * dt));
   for (const w of wheels) { w.spinG.rotation.x = S.spin; if (w.front) w.pivot.rotation.y = S.steer; }
   texFloor.offset.y -= S.speed * dt / 5; const t = now / 1000;
-  car.position.y = S.speed > 0.5 ? Math.sin(t * 9) * 0.004 * S.speed / 18 : 0; car.rotation.x = -S.speed * 0.0015; car.rotation.z = -S.steer * S.speed * 0.004;
+  car.position.y = S.speed > 0.5 ? Math.sin(t * 9) * 0.004 * S.speed / 18 : 0; car.rotation.x = -S.speed * 0.0015; car.rotation.z = -S.steer * S.speed * 0.004; { const rv = S.revT ? (performance.now() - S.revT) / 1000 : 9; if (rv > 0.25 && rv < 1.1) { car.rotation.z += Math.sin(rv * 70) * 0.004 - 0.008; car.position.y += Math.sin(rv * 53) * 0.002; } }
   // exploded view
   S.explode += (S.explodeT - S.explode) * (1 - Math.exp(-4 * dt));
-  for (const p of parts) p.mesh.position.copy(p.base).addScaledVector(p.ex, S.explode);
+  for (const p of parts) { p.mesh.position.copy(p.base).addScaledVector(p.ex, S.explode); if (!p.wheel) p.mesh.position.y += S.ride || 0; }
   contact.material.opacity = 1 - S.explode * 0.8;
   ring.rotation.y = t * 0.1;
   if (S.low) renderer.render(scene, camera); else composer.render();
@@ -1090,6 +1128,76 @@ const isLow = (navigator.hardwareConcurrency || 8) <= 2 || matchMedia('(pointer:
 if (isLow) quality('low', false);
 requestAnimationFrame(frame);
 const ui = { sync() {} };
+
+// =============== GARAGE: spoilers, rims, tint, lights, underglow, plate, ride height, engines
+{ // spoilers
+  const deckY = z => topY(z);
+  // ducktail: a swept lip in body colour
+  const dt = new THREE.Shape(); dt.moveTo(0, 0); dt.lineTo(0.3, 0); dt.quadraticCurveTo(0.34, 0.02, 0.33, 0.085); dt.quadraticCurveTo(0.15, 0.05, 0, 0.02); dt.closePath();
+  const dg = new THREE.ExtrudeGeometry(dt, { depth: 1.3, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 3, curveSegments: 10 }); dg.translate(0, 0, -0.65); dg.rotateY(-Math.PI / 2);
+  const duck = add(count(dg), paint, [0, 0.5, -0.5]); duck.position.set(0, deckY(-2.05) - 0.01, -2.0); SPOIL.Ducktail = [duck];
+  // airfoil used by the wings
+  const af = new THREE.Shape(); af.moveTo(0, 0); af.bezierCurveTo(0.05, 0.035, 0.2, 0.04, 0.36, 0.006); af.bezierCurveTo(0.2, 0.006, 0.08, -0.004, 0, 0);
+  const wingG = w => { const g = new THREE.ExtrudeGeometry(af, { depth: w, bevelEnabled: false, curveSegments: 16 }); g.translate(-0.18, 0, -w / 2); g.rotateY(-Math.PI / 2); return g; };
+  function wing(name, h, span, swan) { const g = []; const y = deckY(-1.95) + h;
+    const main = add(count(wingG(span)), carbon, [0, 0.9, -0.6]); main.position.set(0, y, -2.0); main.rotation.x = -0.12; g.push(main);
+    const flap = add(count(wingG(span - 0.06).scale(1, 1, 0.55)), carbon, [0, 1.0, -0.7]); flap.position.set(0, y + 0.05, -2.2); flap.rotation.x = -0.45; g.push(flap);
+    for (const sx of [-1, 1]) { const ep = add(count(new THREE.BoxGeometry(0.012, 0.17, 0.42)), carbon, [sx * 0.2, 0.9, -0.6]); ep.position.set(sx * span / 2, y + 0.02, -2.06); g.push(ep);
+      if (swan) { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.42, deckY(-1.8) - 0.01, -1.8), new THREE.Vector3(sx * 0.42, y + 0.16, -1.85), new THREE.Vector3(sx * 0.42, y + 0.13, -2.0), new THREE.Vector3(sx * 0.42, y + 0.035, -2.02)]); const t = add(count(new THREE.TubeGeometry(c, 24, 0.016, 8)), gloss, [0, 0.9, -0.6]); g.push(t); }
+      else { const up = add(count(new THREE.BoxGeometry(0.022, h + 0.02, 0.13)), gloss, [0, 0.9, -0.6]); up.position.set(sx * 0.45, deckY(-1.95) + h / 2 - 0.01, -1.98); g.push(up); } }
+    SPOIL[name] = g; }
+  wing('GT wing', 0.24, 1.62, false); wing('Swan neck', 0.3, 1.5, true);
+  SPOIL.None = [];
+}
+function setSpoiler(n) { S.spoiler = n; for (const k in SPOIL) SPOIL[k].forEach(m => m.visible = k === n); bump(); }
+// rim styles: swap the spoke geometry on all four wheels
+const RIM_STYLES = (() => { const R0 = 0.045, R1 = 0.245;
+  const spoke = (w0, w1, sk = 0) => { const s = new THREE.Shape(); s.moveTo(-w0, R0); s.lineTo(w0, R0); s.lineTo(w1 + sk, R1); s.lineTo(-w1 + sk, R1); s.closePath(); return s; };
+  const ring = (shape, n, depth, rot = 0, twist = 0) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 6 }).rotateY(Math.PI / 2); const out = []; for (let k = 0; k < n; k++) { const c = g.clone(); if (twist) c.rotateY(twist); c.rotateX(k / n * Math.PI * 2 + rot); out.push(c); } return mergeGeometries(out); };
+  const dish = () => { const s = new THREE.Shape(); s.absarc(0, 0, R1, 0, Math.PI * 2); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.155, Math.sin(a) * 0.155, 0.05, 0, Math.PI * 2, true); s.holes.push(h); } const hh = new THREE.Path(); hh.absarc(0, 0, 0.05, 0, Math.PI * 2, true); s.holes.push(hh); return new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 24 }).rotateY(Math.PI / 2); };
+  return { 'Ten-spoke': spokeMeshes[0].geometry, 'Five-spoke': ring(spoke(0.03, 0.065), 5, 0.03), Mesh: mergeGeometries([ring(spoke(0.008, 0.012, 0.06), 12, 0.016), ring(spoke(0.008, 0.012, -0.06), 12, 0.016)]), Turbine: ring(spoke(0.012, 0.03, 0.09), 16, 0.014), Dish: dish() }; })();
+function setRimStyle(n) { S.rimStyle = n; spokeMeshes.forEach(m => m.geometry = RIM_STYLES[n]); bump(); }
+// window tint
+function setTint(v) { S.tint = v; glass.opacity = 0.2 + v * 0.72; glass.color.setScalar(0.06 - v * 0.05); bump(); }
+// headlight colour
+function setHeadColor(c) { S.headColor = c; headMats.forEach(m => m.emissive.set(c)); headSpot.color.set(c); bump(); }
+// underglow
+const glowTex = ctex(256, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, h / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.save(); g.scale(1, 1); g.fillRect(0, 0, w, h); g.restore(); }, false);
+const under = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff2d8a, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })); under.position.y = 0.02; under.visible = false; under.renderOrder = 3; car.add(under);
+const underTube = []; for (const sd of [1, -1]) { const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 2.6, 4, 8).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff2d8a })); t.position.set(sd * 0.62, 0.13, 0); t.visible = false; car.add(t); underTube.push(t); }
+function setUnder(c) { S.under = c; under.visible = !!c; underTube.forEach(t => t.visible = !!c); if (c) { under.material.color.set(c); underTube.forEach(t => t.material.color.set(c)); } bump(); }
+// licence plates
+const plateC = document.createElement('canvas'); plateC.width = 512; plateC.height = 112; const plateT = new THREE.CanvasTexture(plateC); plateT.colorSpace = THREE.SRGBColorSpace; plateT.anisotropy = 8;
+function setPlate(txt) { S.plate = txt; const g = plateC.getContext('2d'); g.fillStyle = '#f4f2ea'; g.beginPath(); g.roundRect(2, 2, 508, 108, 14); g.fill(); g.lineWidth = 6; g.strokeStyle = '#16131f'; g.stroke(); g.fillStyle = '#ffd83d'; g.fillRect(14, 12, 40, 88); g.fillStyle = '#16131f'; g.font = '900 30px Arial'; g.textAlign = 'center'; g.fillText('DW', 34, 68); g.font = '900 72px "Arial Black",Arial'; g.fillText(txt.toUpperCase().slice(0, 8) || ' ', 284, 82); g.font = '700 14px Arial'; g.fillText('SUNVALE', 284, 104); plateT.needsUpdate = true; bump(); }
+{ const pm = new THREE.MeshStandardMaterial({ map: plateT, roughness: 0.35, metalness: 0.2 }); const rp = add(count(new THREE.PlaneGeometry(0.5, 0.11)), pm, [0, -0.1, -0.9], car, false); rp.position.set(0, 0.47, -2.372); rp.rotation.y = Math.PI; const fp = add(count(new THREE.PlaneGeometry(0.46, 0.1)), pm, [0, -0.1, 0.9], car, false); fp.position.set(0, 0.215, 2.335); fp.rotation.x = -0.15; }
+// ride height
+function setRide(v) { S.ride = v; bump(); }
+// engines: each one is a recipe for the synth
+const ENGINES = {
+  'V8 Muscle': { fire: 4, osc: [['sawtooth', 1, 0.5], ['square', 0.5, 0.42], ['sawtooth', 2.01, 0.14]], drive: 3.5, lp: 380, q: 5, idle: 750, red: 6800, pop: true },
+  'V12 Exotic': { fire: 6, osc: [['sawtooth', 1, 0.38], ['sawtooth', 2, 0.28], ['square', 3.01, 0.12]], drive: 2, lp: 1100, q: 2, idle: 1000, red: 9000 },
+  'Flat-6': { fire: 3, osc: [['square', 1, 0.36], ['sawtooth', 1.5, 0.3], ['sawtooth', 3, 0.12]], drive: 2.6, lp: 800, q: 3, idle: 900, red: 8800 },
+  'Turbo 4': { fire: 2, osc: [['sawtooth', 1, 0.45], ['square', 2, 0.22]], drive: 2.6, lp: 900, q: 3, idle: 850, red: 7400, turbo: true },
+  'Electric': { fire: 10, osc: [['sine', 1, 0.45], ['triangle', 3, 0.12]], drive: 0, lp: 5000, q: 1, idle: 400, red: 14000, ev: true },
+};
+S.engine = 'V8 Muscle';
+function engineVoice(name, out) { const E = ENGINES[name], ac = audio.ctx, g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = E.lp; lp.Q.value = E.q; let head = lp;
+  if (E.drive) { const ws = ac.createWaveShaper(), cv = new Float32Array(512); for (let i = 0; i < 512; i++) { const x = i / 256 - 1; cv[i] = Math.tanh(x * E.drive); } ws.curve = cv; ws.connect(lp); head = ws; }
+  const os = E.osc.map(([t, k, v]) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = t; og.gain.value = v; o.connect(og); og.connect(head); o.start(); return { o, k }; });
+  let whistle = null; if (E.turbo) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; og.gain.value = 0; o.connect(og); og.connect(g); o.start(); whistle = { o, og }; }
+  lp.connect(g); g.connect(out);
+  return { E, g, lp, set(rpm, load, t, tc = 0.03) { const f = rpm / 60 * E.fire / 2; os.forEach(x => x.o.frequency.setTargetAtTime(f * x.k, t, tc)); lp.frequency.setTargetAtTime(E.lp + rpm * (E.ev ? 0.3 : 0.22) + load * 700, t, tc * 1.5); if (whistle) { whistle.o.frequency.setTargetAtTime(1500 + rpm * 0.6, t, tc); whistle.og.gain.setTargetAtTime(load * Math.min(1, rpm / 6000) * 0.03, t, 0.1); } },
+    stop(t) { g.gain.setTargetAtTime(0, t, 0.08); setTimeout(() => { os.forEach(x => x.o.stop()); whistle && whistle.o.stop(); g.disconnect(); }, 900); } };
+}
+function rev(name = S.engine) { audio.init(); const ac = audio.ctx; if (!ac) return; const v = engineVoice(name, audio.bus()), E = v.E, t = ac.currentTime;
+  v.g.gain.setTargetAtTime(0.22, t, 0.03); const pts = [[0, E.idle, 0], [0.25, E.idle, 0], [0.75, E.red * 0.95, 1], [0.95, E.red * 0.95, 1], [1.05, E.red * 0.6, 0], [1.9, E.idle * 1.1, 0], [2.5, E.idle, 0]];
+  pts.forEach(([d, r, l], i) => { if (i) { const [d0, r0] = pts[i - 1]; const N = 8; for (let k = 1; k <= N; k++) v.set(r0 + (r - r0) * (k / N), l, t + d0 + (d - d0) * k / N, 0.02); } });
+  if (E.pop) [1.1, 1.25, 1.33].forEach(d => setTimeout(() => { try { SFX.play('hit', 0.35); } catch (e) {} }, d * 1000));
+  if (E.turbo) setTimeout(() => { try { SFX.play('turbo', 0.6); } catch (e) {} }, 1000);
+  setTimeout(() => v.stop(ac.currentTime), 2600); S.revT = performance.now(); }
+function setEngine(n) { S.engine = n; bump(); }
+let version = 0; function bump() { version++; }
+
 // a fresh copy of the car for other sections (shares geometry and materials, so the paint carries over)
 function cloneCar() {
   const c = car.clone(true), A = [], B = [], base = new Map(parts.map(p => [p.mesh, p.base]));
@@ -1097,7 +1205,9 @@ function cloneCar() {
   A.forEach((o, i) => { const k = B[i]; if (base.has(o)) k.position.copy(base.get(o)); if (o.isMesh && saved.has(o) && S.xray) k.material = saved.get(o); if (o.isLight) k.visible = false; });
   c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); return c;
 }
-return { cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(triCount); }, get parts() { return parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
+for (const p of parts) if (p.base.lengthSq() === 0) p.base = p.mesh.position.clone();
+setSpoiler('Lip'); setPlate('DRIFT 01'); setTint(0.45);
+return { get version() { return version; }, ENGINES, engineVoice, rev, setEngine, setSpoiler, SPOIL, setRimStyle, RIM_STYLES, setTint, setHeadColor, setUnder, setPlate, setRide, cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(triCount); }, get parts() { return parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
 })();
 
 // ---------- car control panel
@@ -1111,7 +1221,20 @@ return { cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.strip
     });
   }
   group('#paints', [['Hot Pink', '#d81e5b'], ['Driftwire Yellow', '#ffd21f'], ['Ice Blue', '#5fd3ff'], ['Racing Green', '#0f5a3c'], ['Lava Orange', '#ff6a1a'], ['Midnight', '#14161f'], ['Pearl White', '#eef0f4'], ['Ultraviolet', '#6b3dff']], it => C.setColor(it[1]), true);
-  group('#finish', [['Metallic', 'metallic'], ['Gloss', 'gloss'], ['Matte', 'matte'], ['Pearl', 'pearl']], it => C.setFinish(it[1]));
+  { const b = el('button', 'sw custom'); b.title = 'Custom color'; const inp = el('input'); inp.type = 'color'; inp.value = '#d81e5b'; inp.setAttribute('aria-label', 'Custom paint color'); inp.oninput = () => { C.setColor(inp.value); $$('#paints > *').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; b.append(inp); $('#paints').append(b); }
+  group('#finish', [['Metallic', 'metallic'], ['Gloss', 'gloss'], ['Matte', 'matte'], ['Pearl', 'pearl'], ['Chrome', 'chrome'], ['Satin', 'satin']], it => C.setFinish(it[1]));
+  group('#spoilers', [['Lip', 'Lip'], ['None', 'None'], ['Ducktail', 'Ducktail'], ['GT wing', 'GT wing'], ['Swan neck', 'Swan neck']], it => C.setSpoiler(it[1]));
+  group('#rimStyles', Object.keys(C.RIM_STYLES).map(k => [k, k]), it => C.setRimStyle(it[1]));
+  group('#heads', [['Daylight', '#ffffff'], ['Ice', '#8fd8ff'], ['Golden', '#ffc94a'], ['Violet', '#b36bff'], ['Toxic', '#9dff5c']], it => C.setHeadColor(it[1]), true);
+  group('#unders', [['Off', ''], ['Pink', '#ff2d8a'], ['Cyan', '#21e8ff'], ['Lime', '#7dff3a'], ['Violet', '#8b4dff'], ['Gold', '#ffb02e']], it => C.setUnder(it[1]), true);
+  $('#unders > *').style.background = 'repeating-linear-gradient(45deg,#2a2438 0 5px,#16131f 5px 10px)';
+  group('#engines', Object.keys(C.ENGINES).map(k => [k, k]), it => { C.setEngine(it[1]); C.rev(it[1]); });
+  $('#revBtn').onclick = () => C.rev();
+  $('#tint').oninput = e => { C.setTint(e.target.value / 100); $('#tintV').textContent = e.target.value + '%'; };
+  $('#ride').oninput = e => { const v = +e.target.value; C.setRide(v / 100); $('#rideV').textContent = v === 0 ? 'Stock' : (v > 0 ? '+' : '') + v + ' cm'; };
+  $('#plateIn').oninput = e => C.setPlate(e.target.value);
+  const pickRand = id => { const k = $$(id + ' > *').filter(b => !b.classList.contains('custom')); k[(Math.random() * k.length) | 0].click(); };
+  $('#carRandom').onclick = () => { ['#paints', '#finish', '#spoilers', '#rimStyles', '#rims', '#calipers', '#heads', '#unders'].forEach(pickRand); const t = (Math.random() * 90) | 0; $('#tint').value = t; $('#tint').oninput({ target: $('#tint') }); const r = ((Math.random() * 10) | 0) - 5; $('#ride').value = r; $('#ride').oninput({ target: $('#ride') }); const ens = $$('#engines > *'); ens.forEach(x => x.classList.remove('on')); const e = ens[(Math.random() * ens.length) | 0]; e.classList.add('on'); C.setEngine(e.textContent); C.rev(); };
   group('#rims', [['Silver', '#cfd3d9'], ['Gunmetal', '#4a4d55'], ['Gold', '#d9a93a'], ['Black', '#1b1b1f']], it => C.setRim(it[1]), true);
   group('#calipers', [['Yellow', '#ffd83d'], ['Red', '#e4202f'], ['Cyan', '#2fd6ff'], ['Lime', '#9dff5c'], ['Graphite', '#2a2b30']], it => C.setCaliper(it[1]), true);
   group('#envs', [['Studio', 'studio'], ['Sunset', 'sunset'], ['Neon night', 'neon']], it => { C.setEnv(it[1]); syncT(); });
@@ -1463,6 +1586,11 @@ const ICONS = {
   key: p => { p.circ(5, 5, 3.2, GO); p.hole(5, 5, 1.3); p.cap(7, 7, 13.5, 13.5, 0.95, GO); p.cap(10, 12.5, 11.5, 11, 0.8, GO); p.cap(12, 14.5, 13.5, 13, 0.8, GO); },
   apple: p => { p.circ(8, 9.5, 4.8, RD); p.cap(8, 5, 9, 2, 0.5, [19, 1, 20]); p.cap(9.5, 3.5, 12.5, 2.5, 1.0, [16, 15, 17]); p.dotLate(6, 7, 9); },
   bomb: p => { p.circ(7, 10, 4.8, DK); p.cap(10, 6, 12, 3, 0.7, GR); p.dotLate(13, 2, 23); p.dotLate(12, 1, 7); p.dotLate(14, 2, 9); p.dotLate(5, 8, 4); },
+  spear: p => { p.cap(3, 13, 12, 4, 0.75, BR); p.poly([[10.5, 5.5], [14.5, 1.5], [12.5, 7.5]], [29, 13, 25]); p.cap(9.5, 6.5, 11.5, 4.5, 1.0, GO); },
+  mail: p => { p.poly([[3, 4], [6, 2.5], [8, 4.5], [10, 2.5], [13, 4], [13, 13.5], [3, 13.5]], [28, 5, 6]); p.cap(8, 5, 8, 13, 0.5, GO); for (let y = 6; y < 13; y += 2) for (let x = 4; x < 12; x += 2) p.dotLate(x + (y % 4 ? 1 : 0), y, 5); },
+  cloud: p => { p.cap(6.5, 4, 6.5, 10, 2.5, [25, 26, 25]); p.cap(6.5, 11.5, 12, 12, 2.1, [25, 26, 25]); p.rect(4, 13, 10, 2, [13, 12, 14]); p.circ(2.5, 6, 2, [14, 13, 25]); p.circ(3.5, 3.5, 1.6, [14, 13, 25]); },
+  hood: p => { p.circ(8, 8.5, 5.6, [16, 15, 17]); p.circ(8, 10, 3.4, [1, 1, 1]); p.dotLate(6, 10, 23); p.dotLate(10, 10, 23); p.poly([[3, 6], [2, 1.5], [5.5, 4]], [16, 15, 17]); p.poly([[13, 6], [14, 1.5], [10.5, 4]], [16, 15, 17]); },
+  coin: p => { p.circ(8, 8, 5.8, GO); p.circ(8, 8, 3.6, [24, 20, 23]); p.cap(8, 5.5, 8, 10.5, 0.6, [9, 8, 9]); p.dotLate(5, 5, 9); },
   feather: p => { p.cap(4, 13, 12, 3, 2.3, [7, 6, 8]); p.cap(3, 14.5, 12.5, 2.5, 0.45, [9, 8, 9]); p.cap(9, 6, 12, 2, 1.4, [23, 24, 9]); },
 };
 const iconCache = {}; const icon = k => iconCache[k] || (iconCache[k] = pix(ICONS[k]));
@@ -1491,6 +1619,11 @@ const ITEMS = {
   scroll: { n: 'Fire Scroll', r: 'uncommon', use: 'scroll', ic: 'scroll', fl: 'Use to learn a skill. Grants 1 skill point.' },
   key: { n: 'Golden Key', r: 'rare', ic: 'key', fl: 'Opens something important. Nobody knows what.' },
   bomb: { n: 'Bomb', r: 'uncommon', ic: 'bomb', fl: 'Do not hug.' },
+  spear: { n: 'Frost Spear', r: 'epic', slot: 'weapon', ic: 'spear', st: { atk: 20, spd: 3, crit: 8 }, fl: 'Long reach. Cold tip. Strikes from further away.' },
+  mail: { n: 'Dragon Mail', r: 'legendary', slot: 'chest', ic: 'mail', st: { def: 18, hp: 40 }, fl: 'Made of real dragon. Please do not ask which one.' },
+  cloud: { n: 'Cloud Boots', r: 'epic', slot: 'boots', ic: 'cloud', st: { spd: 14, def: 2 }, fl: 'Walk faster and jump higher.' },
+  hood: { n: 'Owl Hood', r: 'rare', slot: 'head', ic: 'hood', st: { def: 4, luck: 6, crit: 5 }, fl: 'Sees in the dark. Hoots occasionally.' },
+  coin: { n: 'Lucky Coin', r: 'rare', slot: 'trinket', ic: 'coin', st: { luck: 12 }, fl: 'Heads you win. Tails you also win.' },
 };
 const SLOTS = [['head', 'helm', 1, 1], ['chest', 'vest', 1, 2], ['boots', 'boots', 1, 3], ['ring', 'ring', 1, 4], ['weapon', 'sword', 3, 1], ['off', 'shield', 3, 2], ['amulet', 'amulet', 3, 3], ['trinket', 'feather', 3, 4]];
 const SLOTNAME = { head: 'Head', chest: 'Chest', boots: 'Feet', ring: 'Ring', weapon: 'Weapon', off: 'Off-hand', amulet: 'Neck', trinket: 'Trinket' };
@@ -1535,7 +1668,7 @@ function bars(s = stats()) {
   $('#hpT').textContent = Math.round(st8.hp) + ' / ' + s.hp; $('#mpT').textContent = Math.round(st8.mp) + ' / ' + s.mp;
   $('#xpF').style.width = (st8.xp / st8.xpMax * 100) + '%'; $('#xpT').textContent = st8.xp + ' / ' + st8.xpMax; $('#lvN').textContent = $('#lvN2').textContent = st8.lv;
 }
-function money(id, from, to) { const n = $(id); const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); n.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); n.parentElement.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }
+function money(id, from, to) { const sg = $('#shopGold'); if (sg) sg.textContent = to.toLocaleString() + ' gold'; const n = $(id); const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); n.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); n.parentElement.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }
 
 // ---------- toasts and floating text
 function toast(html, color = '#ffd83d', ic) { const t = el('div', 'toast'); t.style.setProperty('--rc', color); if (ic) t.append(iconEl(ic, 26)); t.append(el('span', null, html)); $('#toasts').append(t); if ($('#toasts').children.length > 4) $('#toasts').firstChild.remove(); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2600); }
@@ -1662,9 +1795,102 @@ row(B, 'Difficulty', seg('diff', ['Story', 'Normal', 'Hard']));
 row(B, 'Screen shake', toggle('shake')); row(B, 'Subtitles', toggle('subs')); row(B, 'Colorblind mode', toggle('cb', () => $$('#setA .row')[3]._ctl.adj(0)));
 ['Jump', 'Attack', 'Dash'].forEach(n => row(B, 'Key: ' + n, keybind(n)));
 
+
+// ---------- shop: the shopkeeper at his stall is the background
+const PRICE = { hpot: 25, mpot: 30, apple: 6, bomb: 45, scroll: 160, gem: 120, key: 300, spear: 900, mail: 1800, cloud: 700, hood: 450, coin: 320, moon: 2400, ember: 1400, bow: 600, staff: 1300, shield: 500, helm: 80, crown: 2200, vest: 160, boots: 520, ring: 1100, amulet: 2000, feather: 2600, rusty: 20 };
+const STOCK = [['hpot', 99], ['mpot', 99], ['apple', 99], ['bomb', 20], ['scroll', 3], ['hood', 1], ['coin', 1], ['cloud', 1], ['spear', 1], ['mail', 1]];
+const shop = (() => {
+  const cv = $('#shopBg'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; let mode = 'buy', mood = 'idle', moodT = 0, talkT = 0, t = 0;
+  // the keeper, drawn with the same pixel shader as the icons, at 64×64
+  const SH = [9, 26, 25], AP = [9, 8, 25], SK = [22, 21, 9], MU = [19, 1, 20], BA = [28, 5, 6], BL = [11, 10, 12];
+  function keeper(f) { return pix(p => {
+    p.cap(32, 46, 32, 62, 15, BL);                                   // body
+    p.poly([[20, 42], [44, 42], [47, 64], [17, 64]], AP);             // apron
+    p.cap(32, 46, 32, 49, 2.2, [24, 20, 23]);                          // apron pocket coin
+    const wave = f === 'happy', arm = (x0, y0, x1, y1) => { p.cap(x0, y0, x1, y1, 4.2, BL); p.circ(x1, y1, 3.6, SK); };
+    arm(19, 42, 14, 58); if (wave) arm(45, 42, 54, 26 + (moodT * 20 | 0) % 2 * 2); else arm(45, 42, 50, 58);
+    p.circ(32, 25, 11.5, SK);                                          // head
+    p.cap(22, 17, 42, 17, 5.2, BA); p.cap(41, 18, 48, 22, 2.2, BA); p.cap(41, 18, 47, 14, 2, BA);  // bandana and knot
+    p.circ(32, 28, 2.6, [21, 20, 22]);                                 // nose
+    const sad = f === 'sad';
+    p.cap(25, 32 + (sad ? 1 : 0), 31, 31, 1.6, MU); p.cap(33, 31, 39, 32 + (sad ? 1 : 0), 1.6, MU); // mustache
+    if (f === 'talk') p.rect(30, 34, 4, 2, [1, 1, 1]);
+    p.dotLate(27, 24, f === 'blink' || f === 'happy' ? 21 : 1); p.dotLate(37, 24, f === 'blink' || f === 'happy' ? 21 : 1); p.dotLate(27, 23, f === 'blink' || f === 'happy' ? 21 : 1); p.dotLate(37, 23, f === 'blink' || f === 'happy' ? 21 : 1);
+    if (f === 'happy') { p.dotLate(26, 23, 1); p.dotLate(28, 23, 1); p.dotLate(36, 23, 1); p.dotLate(38, 23, 1); p.dotLate(27, 22, 1); p.dotLate(37, 22, 1); p.dotLate(27, 24, 21); p.dotLate(37, 24, 21); }
+    if (sad) { p.dotLate(25, 20, 1); p.dotLate(26, 21, 1); p.dotLate(39, 20, 1); p.dotLate(38, 21, 1); }
+    p.dotLate(24, 29, 6); p.dotLate(40, 29, 6);
+  }, 64); }
+  const F = { idle: keeper('idle'), blink: keeper('blink'), talk: keeper('talk'), happy: keeper('happy'), sad: keeper('sad') };
+  // the room behind him, painted once
+  const bg = document.createElement('canvas'); bg.width = 320; bg.height = 180; { const b = bg.getContext('2d'), P = i => PAL[i], R = (c, x, y, w, h) => { b.fillStyle = P(c); b.fillRect(x, y, w, h); };
+    for (let x = 0; x < 320; x += 12) { R(x % 24 ? 19 : 20, x, 0, 12, 180); R(1, x, 0, 1, 180); for (let y = (x * 7) % 30; y < 180; y += 37) R(19, x + 3, y, 2, 1); }
+    // window with a night sky and moon
+    R(1, 14, 22, 62, 54); R(2, 17, 25, 56, 48); for (let i = 0; i < 25; i++) R(9, 18 + (i * 37) % 54, 26 + (i * 23) % 44, 1, 1); R(8, 56, 30, 9, 9); R(9, 58, 31, 5, 5); R(20, 44, 25, 2, 48); R(20, 17, 47, 56, 2); R(21, 12, 74, 66, 4);
+    // shelves of goods
+    const shelf = y => { R(1, 120, y + 6, 196, 6); R(21, 120, y + 6, 196, 4); R(20, 120, y + 10, 196, 1); };
+    [44, 80].forEach((y, si) => { shelf(y); for (let i = 0; i < 13; i++) { const x = 126 + i * 15, kind = (i + si * 3) % 5, c = [28, 29, 17, 23, 5][(i + si) % 5];
+      if (kind === 0 || kind === 1) { R(1, x - 1, y - 11, 9, 17); R(c, x, y - 10, 7, 16); R(26, x + 2, y - 15, 3, 5); R(1, x + 1, y - 16, 5, 1); R(9, x + 1, y - 8, 1, 4); }
+      else if (kind === 2) { R(1, x - 1, y - 7, 11, 13); R(8, x, y - 6, 9, 12); R(c, x + 1, y - 3, 7, 4); R(20, x, y - 8, 9, 2); }
+      else if (kind === 3) { for (let k = 0; k < 3; k++) { R(1, x - 1, y - 2 - k * 4, 12, 5); R([11, 5, 16][k], x, y - 1 - k * 4, 10, 3); } }
+      else { R(1, x + 2, y - 14, 5, 20); R(26, x + 3, y - 13, 3, 14); R(23, x, y - 1, 9, 2); } } });
+    // swords on pegs
+    for (const [x, c] of [[90, 26], [102, 29]]) { R(1, x - 1, 12, 5, 30); R(c, x, 12, 3, 26); R(23, x - 3, 36, 9, 3); R(19, x, 39, 3, 6); }
+    // awning
+    for (let x = 0; x < 320; x += 20) { R(1, x, 0, 20, 13); R(x % 40 ? 6 : 23, x + 1, 0, 18, 12); b.fillStyle = P(x % 40 ? 6 : 23); b.beginPath(); b.arc(x + 10, 12, 9, 0, Math.PI); b.fill(); b.strokeStyle = P(1); b.lineWidth = 1; b.stroke(); }
+  }
+  const counter = document.createElement('canvas'); counter.width = 320; counter.height = 70; { const b = counter.getContext('2d'), R = (c, x, y, w, h) => { b.fillStyle = PAL[c]; b.fillRect(x, y, w, h); };
+    R(1, 0, 0, 320, 70); R(21, 0, 1, 320, 7); R(22, 0, 1, 320, 2); R(20, 0, 8, 320, 62); for (let x = 6; x < 320; x += 26) { R(19, x, 12, 20, 54); R(21, x, 12, 20, 2); R(1, x, 66, 20, 1); }
+    R(6, 0, 9, 320, 5); R(5, 0, 13, 320, 1); for (let x = 4; x < 320; x += 8) R(9, x, 10, 3, 2);
+    // scale and coins
+    R(1, 154, -1, 1, 1); }
+  // a sleeping cat on the counter, and coins
+  const cat = f => pix(p => { p.cap(4, 12, 13, 12, 3.4, [27, 2, 26]); p.circ(13, 10, 3.2, [27, 2, 26]); p.poly([[11, 8], [12, 5], [14, 7.5]], [27, 2, 26]); p.poly([[14, 7.5], [16, 5], [16, 9]], [27, 2, 26]); p.cap(4, 13, 1, 9 + f, 0.9, [27, 2, 26]); p.dotLate(12, 10, 1); p.dotLate(14, 10, 1); }, 18);
+  const cats = [cat(0), cat(1), cat(2)];
+  const coinsC = pix(p => { for (const [x, y] of [[5, 12], [9, 12], [7, 10], [12, 12], [10, 9], [7, 7]]) { p.circ(x, y, 2.4, GO); } }, 16);
+  const scaleC = pix(p => { p.rect(9, 6, 2, 10, [26, 27, 25]); p.rect(5, 15, 10, 2, [20, 19, 21]); p.cap(3, 6, 17, 6, 0.7, GO); p.circ(4, 9, 2.6, GO); p.circ(16, 9, 2.6, GO); }, 20);
+  function draw(dt) { t += dt; moodT = Math.max(0, moodT - dt); if (moodT <= 0) mood = 'idle'; talkT = Math.max(0, talkT - dt);
+    g.drawImage(bg, 0, 0);
+    // lantern light flickers over the room
+    const fl = 0.85 + Math.sin(t * 9) * 0.05 + Math.sin(t * 23) * 0.03, lg = g.createRadialGradient(100, 40, 4, 100, 40, 140); lg.addColorStop(0, `rgba(255,190,90,${0.28 * fl})`); lg.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = lg; g.fillRect(0, 0, 320, 180);
+    g.fillStyle = PAL[1]; g.fillRect(99, 13, 1, 14); g.fillRect(95, 27, 9, 12); g.fillStyle = PAL[23]; g.fillRect(96, 28, 7, 10); g.fillStyle = PAL[9]; g.fillRect(98, 30, 3, 6);
+    const f = mood === 'happy' ? 'happy' : mood === 'sad' ? 'sad' : talkT > 0 && (t * 8 | 0) % 2 ? 'talk' : (t % 3.6) < 0.14 ? 'blink' : 'idle';
+    const bob = mood === 'happy' ? -Math.abs(Math.sin(t * 10)) * 3 : Math.sin(t * 2) > 0.6 ? -1 : 0;
+    g.drawImage(F[f], 0, 0, 64, 64, 56, 36 + bob, 96, 96);
+    g.drawImage(counter, 0, 118);
+    g.drawImage(cats[(t * 1.2 | 0) % 3], 0, 0, 18, 18, 22, 103, 27, 27);
+    g.drawImage(scaleC, 0, 0, 20, 20, 160, 98, 30, 30); g.drawImage(coinsC, 0, 0, 16, 16, 140, 106, 20, 20);
+    // drifting dust in the lamp light
+    g.fillStyle = 'rgba(255,240,200,.6)'; for (let i = 0; i < 14; i++) { const x = (i * 53 + t * 6 * (1 + i % 3)) % 220, y = 30 + ((i * 29 + Math.sin(t + i) * 10) % 80); g.fillRect(x | 0, y | 0, 1, 1); }
+  }
+  // speech, typed out a letter at a time
+  let say = '', sayI = 0, sayT = 0;
+  function speak(txt, m) { say = txt; sayI = 0; talkT = Math.min(2.5, txt.length * 0.04); if (m) { mood = m; moodT = 1.6; } }
+  const IDLE = ['Welcome, traveler! Take a look around.', 'Potions! Fresh this morning. Mostly.', "That's Biscuit. She runs the place, really.", 'Everything here is handmade. By someone.', 'Looking to sell? I pay fair. Ish.', 'Those Cloud Boots? Lighter than air. Literally.', 'Gold talks. And I listen.'];
+  let idleT = 6;
+  function typeTick(dt) { sayT += dt; if (sayI < say.length && sayT > 0.03) { sayT = 0; sayI++; $('#shopSay').textContent = say.slice(0, sayI); if (sayI % 4 === 0) ui('tick'); } idleT -= dt; if (idleT <= 0) { idleT = 9 + Math.random() * 6; speak(IDLE[(Math.random() * IDLE.length) | 0]); } }
+  // the list of wares
+  const stock = Object.fromEntries(STOCK);
+  function list() { const L = $('#shopList'); L.innerHTML = ''; $('#shopGold').textContent = st8.gold.toLocaleString() + ' gold';
+    const rows = mode === 'buy' ? STOCK.map(([id]) => ({ id, price: PRICE[id], left: stock[id] })) : bag.map((r, i) => r && { id: r.id, price: Math.round((PRICE[r.id] || 20) * 0.4), q: r.q, i }).filter(Boolean);
+    if (!rows.length) L.append(el('div', 'sp-info', 'Your backpack is empty.'));
+    rows.forEach(r => { const it = ITEMS[r.id], b = el('button', 'ware' + (mode === 'buy' && st8.gold < r.price ? ' poor' : '') + (mode === 'buy' && !r.left ? ' sold' : '')); b.style.setProperty('--rc', RAR[it.r][1]); b.dataset.nav = '';
+      const ie = itemEl({ id: r.id, q: r.q || 1 }); b.append(ie, el('div', 'wn', `${it.n}<small>${mode === 'buy' ? (r.left ? (r.left > 50 ? 'In stock' : r.left + ' left') : 'Sold out') : 'x' + r.q + ' · ' + RAR[it.r][0]}</small>`), el('span', 'pr', (mode === 'buy' ? '' : '+') + r.price + 'g'));
+      b.onclick = () => mode === 'buy' ? buy(r.id) : sell(r.i); b.onpointerenter = () => tipFor({ id: r.id, q: r.q || 1 }, b, 'shop'); b.onpointerleave = hideTip; L.append(b); }); }
+  function buy(id) { const p = PRICE[id], it = ITEMS[id]; if (!stock[id]) { speak("Sorry, all gone! Check back... never, probably.", 'sad'); return ui('error'); }
+    if (st8.gold < p) { speak(`${it.n}? That's ${p} gold. You've got ${st8.gold}. Keep adventuring!`, 'sad'); return ui('error'); }
+    const stackable = !it.slot, ex = stackable && bag.find(r => r && r.id === id), free = bag.indexOf(null);
+    if (!ex && free < 0) { speak('Your backpack is stuffed! Sell something first.', 'sad'); return ui('error'); }
+    money('#gold', st8.gold, st8.gold -= p); if (ex) ex.q++; else bag[free] = { id, q: 1, nw: true }; stock[id]--; render(); list();
+    speak([`A fine choice! Enjoy your ${it.n}.`, 'Pleasure doing business!', `${it.n}, wrapped and ready!`, 'Ka-ching! Thank you kindly.'][(Math.random() * 4) | 0], 'happy'); ui('cash'); toast(`Bought <b style="color:${RAR[it.r][1]}">${it.n}</b> for ${p} gold`, RAR[it.r][1], it.ic); }
+  function sell(i) { const r = bag[i]; if (!r) return; const it = ITEMS[r.id], p = Math.round((PRICE[r.id] || 20) * 0.4); money('#gold', st8.gold, st8.gold += p); r.q--; if (r.q <= 0) bag[i] = null; if (stock[r.id] != null) stock[r.id]++; render(); list();
+    speak(it.r === 'legendary' ? `A ${it.n}?! Are you SURE? ...Deal!` : `${p} gold for the ${it.n}. Fair's fair.`, 'happy'); ui('coin'); }
+  $$('.shop-tabs .btn').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('.shop-tabs .btn').forEach(x => x.classList.toggle('on', x === b)); list(); ui('click'); speak(mode === 'buy' ? 'Have a look at my wares!' : "Let's see what you've got."); });
+  return { draw: dt => { draw(dt); typeTick(dt); }, list, speak };
+})();
+
 // ---------- tabs with a sliding highlight
 const tabs = $$('.gw-tab'), ink = $('.gw-ink'); let pane = 'inv';
-function tab(p, quiet) { pane = p; tabs.forEach(t => t.classList.toggle('on', t.dataset.p === p)); $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p)); const t = tabs.find(t => t.dataset.p === p); ink.style.left = t.offsetLeft + 'px'; ink.style.width = t.offsetWidth + 'px'; hideTip(); if (!quiet) ui('tick'); if (p === 'skills') tree.refresh(); nav = null; $$('#gw .kf').forEach(x => x.classList.remove('kf')); }
+function tab(p, quiet) { pane = p; tabs.forEach(t => t.classList.toggle('on', t.dataset.p === p)); $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p)); const t = tabs.find(t => t.dataset.p === p); ink.style.left = t.offsetLeft + 'px'; ink.style.width = t.offsetWidth + 'px'; hideTip(); if (!quiet) ui('tick'); if (p === 'skills') tree.refresh(); if (p === 'shop') { shop.list(); shop.speak('Welcome, traveler! Take a look around.'); } nav = null; $$('#gw .kf').forEach(x => x.classList.remove('kf')); }
 tabs.forEach(t => t.onclick = () => tab(t.dataset.p));
 new ResizeObserver(() => tab(pane, true)).observe($('#gwTabs'));
 
@@ -1680,7 +1906,7 @@ function step(dx, dy) {
 function activate() {
   if (!nav) return step(1, 0);
   if (nav.classList.contains('slot')) { if (!held) { if (!refAt(nav)) return; held = { s: nav, g: itemEl(refAt(nav)) }; held.g.classList.add('drag'); document.body.append(held.g); nav.querySelector('.it').style.opacity = 0.25; setNav(nav); ui('tick'); } else { const h = held; held = null; h.g.remove(); const it = h.s.querySelector('.it'); if (it) it.style.opacity = ''; move(h.s, nav); setNav(nav); } return; }
-  if (nav.classList.contains('node')) return nav.click();
+  if (nav.classList.contains('node') || nav.classList.contains('ware')) return nav.click();
   if (nav._ctl && nav._ctl.act) nav._ctl.act();
 }
 function cancelHeld() { if (!held) return; held.g.remove(); const it = held.s.querySelector('.it'); if (it) it.style.opacity = ''; held = null; }
@@ -1689,7 +1915,7 @@ gw.addEventListener('keydown', e => {
   else if (k === 'Enter' || k === ' ') { if (e.target.closest('button') && e.target !== gw && !nav) return; e.preventDefault(); activate(); }
   else if (k.toLowerCase() === 'e' && nav && nav.classList.contains('slot')) quick(nav);
   else if (k === 'Escape') { cancelHeld(); setNav(null); hideTip(); }
-  else if ('123'.includes(k) && k.length === 1) tab(['inv', 'skills', 'settings'][+k - 1]);
+  else if ('1234'.includes(k) && k.length === 1) tab(['inv', 'skills', 'shop', 'settings'][+k - 1]);
 });
 gw.addEventListener('focusout', e => { if (!gw.contains(e.relatedTarget)) { cancelHeld(); hideTip(); } });
 // controller: polled while the section is on screen
@@ -1700,10 +1926,10 @@ function pad(dt) { const gp = [...(navigator.getGamepads ? navigator.getGamepads
   if (dir) { if (key !== pv.dir) { rep = 0.35; go(dir); } else if ((rep -= dt) <= 0) { rep = 0.1; go(dir); } } pv.dir = key;
   function go([dx, dy]) { if (nav && nav._ctl && nav._ctl.adj && dx) nav._ctl.adj(dx * 5); else step(dx, dy); }
   if (s.a && !pv.a) activate(); if (s.x && !pv.x && nav?.classList.contains('slot')) quick(nav); if (s.bb && !pv.bb) { cancelHeld(); hideTip(); }
-  const order = ['inv', 'skills', 'settings']; if (s.lb && !pv.lb) tab(order[(order.indexOf(pane) + 2) % 3]); if (s.rb && !pv.rb) tab(order[(order.indexOf(pane) + 1) % 3]);
+  const order = ['inv', 'skills', 'shop', 'settings']; if (s.lb && !pv.lb) tab(order[(order.indexOf(pane) + 3) % 4]); if (s.rb && !pv.rb) tab(order[(order.indexOf(pane) + 1) % 4]);
   Object.assign(pv, { a: s.a, x: s.x, bb: s.bb, lb: s.lb, rb: s.rb }); }
 new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting), { threshold: 0.1 }).observe(gw);
-let lt = 0; function loop(t) { requestAnimationFrame(loop); const dt = Math.min(0.1, (t - lt) / 1000); lt = t; if (!vis) return; drawPortrait(dt); pad(dt); }
+let lt = 0; function loop(t) { requestAnimationFrame(loop); const dt = Math.min(0.1, (t - lt) / 1000); lt = t; if (!vis) return; drawPortrait(dt); pad(dt); if (pane === 'shop') shop.draw(dt); }
 requestAnimationFrame(loop);
 render(); tree.refresh(); tab('inv', true);
 return { move, quick, tab, toast, equip, bag, slotEls, bagEls, st8 };
