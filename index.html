@@ -130,7 +130,7 @@ footer a{font-weight:700;color:var(--ink)}
         <p>Simple, fun games that run on a school Chromebook or a phone. Got five minutes of free time? Open a link and play. No downloads, no accounts, nothing to install.</p>
         <div class="cta">
           <a class="btn" href="#games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play something</a>
-          <a class="btn alt" href="https://lukenwiser.github.io/hookshot/">Newest: Hookshot Arena</a>
+          <a class="btn alt" href="https://lukenwiser.github.io/showcase/">Newest: The Showcase</a>
         </div>
         <div class="works"><span>Chromebook</span><span>Phone</span><span>Any browser</span></div>
       </div>
@@ -166,7 +166,7 @@ footer a{font-weight:700;color:var(--ink)}
   <section id="games">
     <div class="wrap">
       <div class="sec-h">
-        <div><h2>The games</h2><p>4 games, all free. Pick one and go.</p></div>
+        <div><h2>The games</h2><p>4 games and 1 showcase, all free. Pick one and go.</p></div>
         <div class="filters" role="group" aria-label="Filter games">
           <button type="button" data-f="all" aria-pressed="true">All</button>
           <button type="button" data-f="phone" aria-pressed="false">Works on phone</button>
@@ -176,8 +176,17 @@ footer a{font-weight:700;color:var(--ink)}
       </div>
       <!-- GAMES LIST: one <article class="game"> per game, newest first. data-tags: phone multi pad. See CLAUDE.md. -->
       <div class="games">
+        <article class="game" style="--c:#b46bff" data-tags="phone pad">
+          <a class="pic" href="https://lukenwiser.github.io/showcase/"><img src="img/showcase.webp" alt="The Vanta GT sports car glowing under pink and blue neon lights" width="1280" height="720" loading="lazy"><span class="genre">Tech showcase</span><span class="new">NEW</span></a>
+          <div class="gb">
+            <h3>Showcase <small>Made in Code</small></h3>
+            <p>Six demos on one page: a sports car to paint, light up and pull apart, a pixel-art platformer, an RPG menu, a song you can remix, shaders, and a flag you can cut to pieces. Every model, sprite and sound is made by code.</p>
+            <div class="chips"><span class="dev">Phone</span><span class="dev">Chromebook</span><span class="dev">Computer</span><span>6 demos</span><span>Music</span><span>Controller</span></div>
+            <a class="btn" href="https://lukenwiser.github.io/showcase/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Open Showcase</a>
+          </div>
+        </article>
         <article class="game" style="--c:#ff9a3c" data-tags="multi pad">
-          <a class="pic px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Four players fighting around lava pools in Hookshot Arena" width="1280" height="720" loading="lazy"><span class="genre">Arena brawler</span><span class="new">NEW</span></a>
+          <a class="pic px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Four players fighting around lava pools in Hookshot Arena" width="1280" height="720" loading="lazy"><span class="genre">Arena brawler</span></a>
           <div class="gb">
             <h3>Hookshot <small>Arena</small></h3>
             <p>A pixel-art brawler for up to four friends on one screen. Grapple across lava and open sky, yank rivals into pits, and be first to the kill goal. Matches take a few minutes.</p>
@@ -221,10 +230,10 @@ footer a{font-weight:700;color:var(--ink)}
     <div class="wrap">
       <div class="sec-h"><div><h2>Latest updates</h2><p>What changed, across every game.</p></div></div>
       <div class="log">
+        <article class="upd" style="--c:#b46bff"><span class="v">Showcase V1</span><h3>Everything we can do, on one page</h3><ul><li>3D: the Vanta GT, a sports car built in code with 3 lighting setups, lights, exploded view and wireframe</li><li>Pixel art: Kit, a sword-swinging hero with a physics scarf, in a playable scene</li><li>Game UI: drag-and-drop inventory, live stats, a skill tree and settings</li><li>Music: "Night Drive", a full synth song with a mixer, drum editor and keyboard</li><li>Shaders and physics: liquid chrome, a neon sunset, and a flag you can cut</li></ul></article>
         <article class="upd" style="--c:#ff7a45"><span class="v">Sunvale V2</span><h3>The island update</h3><ul><li>Sunvale is now a tropical island: Downtown, Little Havana, Ocean Drive, the Port, Coral Gables, the airport, Coconut Grove, the Everglades and the Keys</li><li>16 detailed cars, from a hatchback to a supercar, bus and ice cream truck</li><li>In-game phone: story calls, AutoMart, your garage, cabs, jobs, map and settings</li><li>Six story missions, races, and 20 hidden conch shells</li><li>Low to Ultra graphics, so it runs on Chromebooks too</li><li>Faster: only the parts of the island you can see get drawn</li></ul></article>
         <article class="upd" style="--c:#ff9a3c"><span class="v">Hookshot V3</span><h3>Controls overhaul</h3><ul><li>Walk with the left stick or WASD, diagonals included</li><li>Aim only with the right stick or mouse</li><li>LT grapples, RT shoots</li><li>New Controller Setup screen maps any controller</li></ul></article>
         <article class="upd" style="--c:#ff9a3c"><span class="v">Hookshot V1</span><h3>Hookshot Arena launches</h3><ul><li>Pixel-art grappling brawler for up to 4 players</li><li>Six worlds: rooftops, ice, lava, sky, sludge and space</li><li>Hook walls to zip, hook rivals to yank them</li><li>CPU bots fill any empty slots</li></ul></article>
-        <article class="upd" style="--c:#5fe1f5"><span class="v">Aetheria V91</span><h3>The Station, in 3D</h3><ul><li>The Station is now a rotating 3D ring station over a planet</li><li>Each module grows as you upgrade it</li><li>Training no longer pays out cores</li><li>Blitz timer now counts down properly</li></ul></article>
       </div>
     </div>
   </section>
@@ -244,7 +253,7 @@ footer a{font-weight:700;color:var(--ink)}
 <footer>
   <div class="wrap">
     <span>&copy; 2026 Driftwire Games</span>
-    <span><a href="https://lukenwiser.github.io/hookshot/">Hookshot</a> &middot; <a href="https://lukenwiser.github.io/Aetheria/">Aetheria</a> &middot; <a href="https://lukenwiser.github.io/sunvale/">Sunvale</a> &middot; <a href="https://lukenwiser.github.io/cubelands/">Cubelands</a> &middot; <a href="https://github.com/LukenWiser">GitHub</a></span>
+    <span><a href="https://lukenwiser.github.io/showcase/">Showcase</a> &middot; <a href="https://lukenwiser.github.io/hookshot/">Hookshot</a> &middot; <a href="https://lukenwiser.github.io/Aetheria/">Aetheria</a> &middot; <a href="https://lukenwiser.github.io/sunvale/">Sunvale</a> &middot; <a href="https://lukenwiser.github.io/cubelands/">Cubelands</a> &middot; <a href="https://github.com/LukenWiser">GitHub</a></span>
   </div>
 </footer>
 
