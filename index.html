@@ -1,292 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Driftwire Games</title>
-<meta name="description" content="Every Driftwire game in one place: Aetheria: Quantum Strike, Hookshot Arena, Sunvale and Cubelands. Free, and they all play right in your browser.">
-<meta name="theme-color" content="#05070f">
+<meta name="description" content="Quick, free games that run on a school Chromebook or a phone. No downloads, no accounts: open a link and play.">
+<meta name="theme-color" content="#ffd83d">
 <link rel="icon" href="img/driftwire.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
-:root{
-  /* layout: left-weighted hero over drifting wires, then a full-bleed game feature, a stat strip, the update log and the studio note */
-  --night:#05070f; --panel:#0c1326; --line:rgba(148,170,210,.16);
-  --ink:#e8eefb; --mute:#8d9cbb; --wire:#22d3ee; --volt:#c084fc; --spark:#fbbf24;
-  --display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;
-  --body:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--night);color:var(--ink);font:400 16px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* VOICE occasion: games for students, playful but tidy
+   IDEA a sheet of stickers slapped on a school laptop: chunky outlines, hard shadows, highlighter yellow
+   PICTURE a Chromebook and a phone, each running a real Driftwire game
+   COLOUR white ground, ink #16131f, highlighter yellow #ffd83d, each game brings its own accent
+   TYPE Lilita One (one web font) + the device's own system font, so the page stays light
+   LAYOUT yellow hero split text / devices; three promises; filterable sticker cards; updates; about */
+:root{--bg:#ffffff;--ink:#16131f;--mute:#545066;--card:#ffffff;--soft:#f3f1f8;--edge:#16131f;--disp:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121019;--ink:#f4f1ff;--mute:#b3aec8;--card:#1c1928;--soft:#1a1724;--edge:#f4f1ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121019;--ink:#f4f1ff;--mute:#b3aec8;--card:#1c1928;--soft:#1a1724;--edge:#f4f1ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--wire);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
-h1,h2,h3{font-family:var(--display);font-weight:900;line-height:.95;margin:0;text-wrap:balance;letter-spacing:.01em}
-.eyebrow{font:700 12px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--wire)}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(5,7,15,.72);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand svg{width:34px;height:34px}
-.brand b{font:900 italic 22px/1 var(--display);letter-spacing:.04em}
-.brand span{font:700 10px/1 var(--body);letter-spacing:.5em;color:#7dd3fc;margin-left:2px}
-.nav nav{display:flex;gap:22px;font-size:14px;font-weight:600;color:var(--mute)}
-.nav nav a{text-decoration:none}.nav nav a:hover{color:var(--ink)}
-
-/* hero */
-.hero{position:relative;padding:72px 0 64px;overflow:hidden;border-bottom:1px solid var(--line)}
-#wires{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
-.mark{display:flex;align-items:center;gap:16px;margin-bottom:28px}
-.mark svg{width:84px;height:84px;overflow:visible}
-.mark .w{font:900 italic clamp(40px,5vw,58px)/.9 var(--display);letter-spacing:.04em}
-.mark .g{font:700 13px/1 var(--body);letter-spacing:.78em;color:#7dd3fc;margin-top:8px}
-.hero h1{font-size:clamp(44px,6.4vw,84px);text-transform:uppercase}
-.hero h1 em{font-style:normal;color:var(--wire)}
-.hero p{max-width:52ch;color:var(--mute);font-size:18px;margin:20px 0 28px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.02;letter-spacing:.005em;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(48px,7vw,88px);scroll-margin-top:60px}
+header{position:sticky;top:0;z-index:20;background:#ffd83d;color:#16131f;border-bottom:3px solid #16131f}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 26px/1 var(--disp)}
+.brand img{width:34px;height:34px}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px}
+nav a:hover{background:rgba(22,19,31,.1)}
+.hero{overflow-x:clip;background:#ffd83d;color:#16131f;padding-block:clamp(36px,6vw,72px) clamp(56px,8vw,96px);border-bottom:3px solid #16131f}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(46px,6vw,76px)}
+.hero p{font-size:clamp(17px,1.6vw,19px);max-width:34em;margin:18px 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:10px;font:700 15px/1 var(--body);text-decoration:none;border:1px solid var(--line);transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.go{background:var(--spark);color:#1a1205;border-color:transparent;box-shadow:0 10px 30px -10px rgba(251,191,36,.6)}
-.btn.ghost{background:rgba(255,255,255,.03)}
-.btn svg{width:18px;height:18px}
-.shot{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(34,211,238,.35)}
-.shot img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
-.shot figcaption{position:absolute;left:12px;bottom:10px;font:600 12px/1 var(--body);padding:6px 9px;border-radius:6px;background:rgba(5,7,15,.75);color:var(--mute)}
-
-/* game feature */
-section{padding:84px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
-.game-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
-.game-head h2{font-size:clamp(40px,5.5vw,72px);text-transform:uppercase}
-.game-head h2 small{display:block;font-size:.42em;color:var(--wire);letter-spacing:.3em;margin-top:8px}
-.game-head p{max-width:46ch;color:var(--mute);margin:0}
-.gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:14px}
-.gallery .big{grid-row:span 2}
-.gallery .shot img{height:100%}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stat{background:var(--night);padding:20px 18px}
-.stat b{display:block;font:900 44px/1 var(--display);font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:var(--mute)}
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:48px}
-.feat h3{font-size:26px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:10px}
-.feat h3 i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--wire));box-shadow:0 0 14px var(--c,var(--wire))}
-.feat p{margin:0;color:var(--mute);font-size:15px}
-
-
-/* game list */
-.sec-h p{margin:0;color:var(--mute)}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.game{--c:var(--wire);position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--panel),#080d1b);transition:transform .25s,border-color .25s,box-shadow .25s}
-.game:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 34px 70px -38px var(--c)}
-.pic{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#000}
-.pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.btn{display:inline-flex;align-items:center;gap:9px;font:700 16px/1 system-ui,sans-serif;text-decoration:none;padding:15px 20px;border-radius:14px;border:3px solid #16131f;background:#16131f;color:#fff;box-shadow:4px 4px 0 #16131f;transition:transform .12s,box-shadow .12s;cursor:pointer}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #16131f}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #16131f}
+.btn.alt{background:#fff;color:#16131f}
+.btn svg{width:16px;height:16px}
+.works{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-weight:700;font-size:14px}
+.works span{padding:5px 11px;border-radius:999px;border:2px solid #16131f;background:#fff}
+.devices{position:relative;padding:0 0 9% 0}
+.laptop{width:88%;margin-left:auto;transform:rotate(2deg)}
+.scr{border:12px solid #16131f;border-bottom-width:16px;border-radius:16px 16px 4px 4px;background:#000;aspect-ratio:16/10;overflow:hidden}
+.scr img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.base{height:16px;margin:0 -7%;background:#3a3650;border:3px solid #16131f;border-top:0;border-radius:0 0 18px 18px;position:relative}
+.base::after{content:"";position:absolute;left:42%;right:42%;top:0;height:5px;background:#16131f;border-radius:0 0 6px 6px}
+.phone{position:absolute;left:0;bottom:0;width:54%;aspect-ratio:19/9;border:9px solid #16131f;border-radius:24px;overflow:hidden;background:#000;transform:rotate(-4deg);box-shadow:8px 8px 0 rgba(22,19,31,.9)}
+.phone img{width:100%;height:100%;object-fit:cover}
+.sticker{position:absolute;font:400 clamp(14px,1.5vw,18px)/1 var(--disp);padding:10px 14px;border:3px solid #16131f;border-radius:999px;background:#fff;color:#16131f;box-shadow:3px 3px 0 #16131f;white-space:nowrap}
+.s1{right:2%;top:-14px;transform:rotate(8deg);background:#ff6fb5}
+.s2{left:48%;bottom:2%;transform:rotate(-6deg);background:#7ee0ff}
+.promises .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.pr{padding:24px;border:3px solid var(--edge);border-radius:20px;background:var(--card);box-shadow:5px 5px 0 var(--c)}
+.pr svg{width:42px;height:42px;margin-bottom:12px}
+.pr h3{font-size:30px;margin-bottom:6px}
+.pr p{margin:0;color:var(--mute)}
+.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px;margin-bottom:28px}
+.sec-h h2{font-size:clamp(40px,5vw,60px)}
+.sec-h p{margin:6px 0 0;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:700 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.game{--c:#ffd83d;display:flex;flex-direction:column;border:3px solid var(--edge);border-radius:22px;background:var(--card);box-shadow:7px 7px 0 var(--c);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.game:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--c)}
+.game[hidden]{display:none}
+.pic{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-bottom:3px solid var(--edge);background:#000}
+.pic img{width:100%;height:100%;object-fit:cover}
 .pic.px img{image-rendering:pixelated}
-.game:hover .pic img{transform:scale(1.05)}
-.pic::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,rgba(8,13,27,.85),transparent)}
-.genre{position:absolute;left:14px;top:14px;z-index:1;font:700 12px/1 var(--body);padding:7px 10px;border-radius:999px;background:rgba(5,7,15,.78);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink)}
-.new{position:absolute;right:14px;top:14px;z-index:1;font:900 14px/1 var(--display);letter-spacing:.12em;padding:7px 10px;border-radius:8px;background:var(--c);color:#0a0612}
-.gb{display:flex;flex-direction:column;gap:12px;padding:20px 24px 24px;flex:1}
-.gb h3{font-size:clamp(34px,3.6vw,46px);text-transform:uppercase}
-.gb h3 small{display:block;font-size:.4em;letter-spacing:.3em;color:var(--c);margin-top:6px}
-.gb p{margin:0;color:var(--mute);font-size:15.5px}
+.genre{position:absolute;left:12px;top:12px;font-weight:700;font-size:13px;padding:6px 11px;border-radius:999px;background:#fff;color:#16131f;border:2px solid #16131f}
+.new{position:absolute;right:12px;top:10px;font:400 18px/1 var(--disp);padding:8px 12px;border-radius:10px;background:var(--c);color:#16131f;border:2px solid #16131f;transform:rotate(4deg)}
+.gb{display:flex;flex-direction:column;gap:12px;padding:20px 22px 22px;flex:1}
+.gb h3{font-size:clamp(32px,3.4vw,42px)}
+.gb h3 small{font-size:.5em;color:var(--mute);margin-left:6px}
+.gb p{margin:0;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chips span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
-.gb .btn{align-self:flex-start;margin-top:auto;background:var(--c);color:#0a0612;border-color:transparent;box-shadow:0 10px 30px -12px var(--c)}
-.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:rotate(-3deg)}
-.mosaic a{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 50px -24px rgba(0,0,0,.8);transition:transform .25s}
-.mosaic a:nth-child(2),.mosaic a:nth-child(4){transform:translateY(22px)}
-.mosaic a:hover{transform:translateY(-4px) scale(1.03)}
-.mosaic img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
-.mosaic .px img{image-rendering:pixelated}
-.upd .v{color:var(--c,var(--wire))}
-
-/* updates */
-.log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.upd{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.upd .v{font:900 14px/1 var(--display);letter-spacing:.12em;color:var(--wire)}
-.upd h3{font-size:28px;text-transform:uppercase;margin:6px 0 10px}
-.upd ul{margin:0;padding-left:18px;color:var(--mute);font-size:14.5px}
-.upd li+li{margin-top:4px}
-.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-.sec-h h2{font-size:clamp(36px,4.6vw,56px);text-transform:uppercase}
-
-/* studio */
-.studio .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:start}
-.studio h2{font-size:clamp(36px,4.6vw,56px);text-transform:uppercase}
-.studio p{color:var(--mute);margin:0 0 14px;max-width:60ch}
-.studio p b{color:var(--ink)}
-.plat{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.plat span{font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
-footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
-
-/* logo draw-in */
-.dw-w{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .2s cubic-bezier(.6,0,.3,1) forwards}
-.dw-w2{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s .8s ease-out forwards}
-.dw-n{transform-origin:19px 40px;transform-box:view-box;animation:pop .5s 1.15s cubic-bezier(.2,1.8,.4,1) both}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.dw-w,.dw-w2{animation:none;stroke-dashoffset:0}.dw-n{animation:none}.btn{transition:none}}
-
+.chips span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);border:2px solid transparent}
+.chips .dev{border-color:var(--edge);background:transparent}
+.gb .btn{align-self:flex-start;margin-top:auto;background:var(--c);color:#16131f}
+.none{display:none;padding:28px;border:3px dashed var(--edge);border-radius:20px;text-align:center;color:var(--mute)}
+#updates{background:var(--soft)}
+.log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.upd{--c:#ffd83d;padding:20px 22px;border:3px solid var(--edge);border-radius:18px;background:var(--card)}
+.upd .v{display:inline-block;font:400 15px/1 var(--disp);padding:6px 10px;border-radius:8px;background:var(--c);color:#16131f;border:2px solid #16131f}
+.upd h3{font-size:26px;margin:10px 0 8px}
+.upd ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.about h2{font-size:clamp(38px,4.6vw,56px)}
+.about p{color:var(--mute);font-size:17px;margin:14px 0 0}
+.note{padding:26px;border:3px solid var(--edge);border-radius:22px;background:var(--card);box-shadow:7px 7px 0 #ff6fb5;font-size:17px}
+.note b{font-family:var(--disp);font-weight:400;font-size:24px;display:block;margin-bottom:6px}
+footer{border-top:3px solid var(--edge);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+footer a{font-weight:700;color:var(--ink)}
 @media (max-width:900px){
-  .hero .wrap,.studio .wrap{grid-template-columns:1fr}
-  .mosaic{transform:none;margin-bottom:22px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:last-child{grid-column:span 2}
-  .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .log{grid-template-columns:1fr}
+  .hero .wrap,.about .wrap{grid-template-columns:1fr}
+  .devices{max-width:560px}
+  .promises .wrap{grid-template-columns:1fr}
 }
-@media (max-width:560px){
-  .wrap{width:calc(100% - 32px)}
-  .nav nav{gap:14px;font-size:13px}.nav nav a.hide-s{display:none}
-  .hero{padding:44px 0}
-  .games{grid-template-columns:1fr}
-  .gb{padding:18px 18px 20px}
-  .feats{grid-template-columns:1fr}
-  section{padding:56px 0}
-  .mark svg{width:64px;height:64px}
+@media (max-width:720px){
+  .games,.log{grid-template-columns:1fr}
+  nav a.hide-s{display:none}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="nav">
+
+<header>
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Driftwire Games home">
-      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="ng" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><path d="M3 47C9 47 10 54 17 54H30C45 54 54 44 54 32C54 20 45 10 30 10H19V36" stroke="url(#ng)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 21H30C38 21 43 26 43 32C43 38 38 43 30 43H27" stroke="url(#ng)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle cx="19" cy="40" r="3.4" fill="#fff"/></svg>
-      <b>DRIFTWIRE</b><span>GAMES</span>
-    </a>
-    <nav aria-label="Sections"><a href="#games">Games</a><a href="#updates" class="hide-s">Updates</a><a href="#studio">Studio</a></nav>
+    <a class="brand" href="#top"><img src="img/driftwire.svg" alt="" width="34" height="34">Driftwire</a>
+    <nav aria-label="Sections"><a href="#games">Games</a><a href="#updates" class="hide-s">Updates</a><a href="#about">About</a></nav>
   </div>
 </header>
 
 <main id="top">
   <div class="hero">
-    <canvas id="wires" aria-hidden="true"></canvas>
     <div class="wrap">
       <div>
-        <div class="mark">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#c084fc"/></linearGradient><filter id="hf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path class="dw-w" pathLength="1" d="M3 47C9 47 10 54 17 54H30C45 54 54 44 54 32C54 20 45 10 30 10H19V36" stroke="url(#hg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="dw-w2" pathLength="1" d="M27 21H30C38 21 43 26 43 32C43 38 38 43 30 43H27" stroke="url(#hg)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><g class="dw-n"><circle cx="19" cy="40" r="5.5" fill="#fff" filter="url(#hf)" opacity=".9"/><circle cx="19" cy="40" r="3.2" fill="#fff"/></g></svg>
-          <div><div class="w">DRIFTWIRE</div><div class="g">GAMES</div></div>
-        </div>
-        <h1>Pick a game. <em>Play it right now.</em></h1>
-        <p>Driftwire Games makes fast, bright games that run in your browser. No downloads, no installs: open a link and you are in. Four games so far, all free.</p>
+        <h1>Quick games for slow devices.</h1>
+        <p>Simple, fun games that run on a school Chromebook or a phone. Got five minutes of free time? Open a link and play. No downloads, no accounts, nothing to install.</p>
         <div class="cta">
-          <a class="btn go" href="#games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Browse the games</a>
-          <a class="btn ghost" href="https://lukenwiser.github.io/hookshot/">Newest: Hookshot Arena</a>
+          <a class="btn" href="#games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play something</a>
+          <a class="btn alt" href="https://lukenwiser.github.io/hookshot/">Newest: Hookshot Arena</a>
         </div>
+        <div class="works"><span>Chromebook</span><span>Phone</span><span>Any browser</span></div>
       </div>
-      <div class="mosaic" aria-label="Game screenshots">
-        <a href="https://lukenwiser.github.io/Aetheria/"><img src="img/combat.webp" alt="Aetheria: Quantum Strike" width="1280" height="720"></a>
-        <a class="px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Hookshot Arena" width="1280" height="720"></a>
-        <a href="https://lukenwiser.github.io/sunvale/"><img src="img/sunvale.svg" alt="Sunvale: Open City" width="1280" height="720"></a>
-        <a href="https://lukenwiser.github.io/cubelands/"><img src="img/cubelands.webp" alt="Cubelands" width="1280" height="720"></a>
+      <div class="devices" aria-label="Driftwire games on a Chromebook and a phone">
+        <div class="laptop"><div class="scr"><img src="img/hookshot.webp" alt="Hookshot Arena on a Chromebook" width="1280" height="720"></div><div class="base"></div></div>
+        <div class="phone"><img src="img/combat.webp" alt="Aetheria on a phone" width="1280" height="720"></div>
+        <span class="sticker s1">No install!</span>
+        <span class="sticker s2">Free</span>
       </div>
     </div>
   </div>
 
+  <section class="promises" aria-label="What Driftwire is about">
+    <div class="wrap">
+      <div class="pr" style="--c:#ffd83d">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 4 9 27h13l-3 17 20-25H26z" fill="#ffd83d" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+        <h3>Opens in seconds</h3>
+        <p>Every game is just a web page. No app store, no download, no sign-in. Tap the link and you are playing.</p>
+      </div>
+      <div class="pr" style="--c:#7ee0ff">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="30" height="21" rx="3" fill="#7ee0ff" stroke="currentColor" stroke-width="3"/><path d="M2 35h38" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="31" y="20" width="14" height="24" rx="3" fill="#fff" stroke="currentColor" stroke-width="3"/></svg>
+        <h3>Runs on anything</h3>
+        <p>Built for school Chromebooks, phones and old laptops. Most games also work with a controller.</p>
+      </div>
+      <div class="pr" style="--c:#ff6fb5">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#ff6fb5" stroke="currentColor" stroke-width="3"/><path d="M24 15v11l7 5M19 4h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+        <h3>Fits a free period</h3>
+        <p>Short rounds and simple controls. Play one quick match, then close the tab and pick it up later.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="games">
     <div class="wrap">
-      <div class="sec-h"><h2>All games</h2><p>4 games. Free, in your browser.</p></div>
-      <!-- GAMES LIST: one <article class="game"> per game, newest first. See CLAUDE.md. -->
+      <div class="sec-h">
+        <div><h2>The games</h2><p>4 games, all free. Pick one and go.</p></div>
+        <div class="filters" role="group" aria-label="Filter games">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="phone" aria-pressed="false">Works on phone</button>
+          <button type="button" data-f="multi" aria-pressed="false">Multiplayer</button>
+          <button type="button" data-f="pad" aria-pressed="false">Controller</button>
+        </div>
+      </div>
+      <!-- GAMES LIST: one <article class="game"> per game, newest first. data-tags: phone multi pad. See CLAUDE.md. -->
       <div class="games">
-        <article class="game" style="--c:#fb923c">
-          <a class="pic px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Four pilots fighting around lava pools in Hookshot Arena" width="1280" height="720" loading="lazy"><span class="genre">Arena brawler</span><span class="new">NEW</span></a>
+        <article class="game" style="--c:#ff9a3c" data-tags="multi pad">
+          <a class="pic px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Four players fighting around lava pools in Hookshot Arena" width="1280" height="720" loading="lazy"><span class="genre">Arena brawler</span><span class="new">NEW</span></a>
           <div class="gb">
-            <h3>Hookshot<small>ARENA</small></h3>
-            <p>A top-down pixel-art brawler for up to four players on one screen. Grapple across rooftops, lava and open sky, yank rivals into pits, and be first to the kill goal. Six worlds, CPU bots, and a controller setup screen.</p>
-            <div class="chips"><span>Local 4 players</span><span>Controller</span><span>CPU bots</span><span>6 worlds</span></div>
+            <h3>Hookshot <small>Arena</small></h3>
+            <p>A pixel-art brawler for up to four friends on one screen. Grapple across lava and open sky, yank rivals into pits, and be first to the kill goal. Matches take a few minutes.</p>
+            <div class="chips"><span class="dev">Chromebook</span><span class="dev">Computer</span><span>Up to 4 players</span><span>Controller</span><span>CPU bots</span></div>
             <a class="btn" href="https://lukenwiser.github.io/hookshot/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Hookshot</a>
           </div>
         </article>
-        <article class="game" style="--c:#22d3ee">
-          <a class="pic" href="https://lukenwiser.github.io/Aetheria/"><img src="img/combat.webp" alt="A starfighter blasting through enemy fire beside a black hole in Aetheria" width="1280" height="720" loading="lazy"><span class="genre">Space shooter</span></a>
+        <article class="game" style="--c:#5fe1f5" data-tags="phone multi pad">
+          <a class="pic" href="https://lukenwiser.github.io/Aetheria/"><img src="img/combat.webp" alt="A starfighter blasting through enemy fire in Aetheria" width="1280" height="720" loading="lazy"><span class="genre">Space shooter</span></a>
           <div class="gb">
-            <h3>Aetheria<small>QUANTUM STRIKE</small></h3>
-            <p>Our flagship space shooter, with 3D ships, 17 worlds and bosses, and a story told in comic-style cutscenes. Build your ship in the hangar, climb the leaderboards, or fly online with up to four pilots.</p>
-            <div class="chips"><span>Campaign</span><span>Online co-op and versus</span><span>Controller</span><span>Touch</span></div>
+            <h3>Aetheria <small>Quantum Strike</small></h3>
+            <p>Our biggest game: a space shooter with 17 worlds, bosses and a story told in comic-style scenes. Upgrade your ship between runs, or team up online with up to four pilots.</p>
+            <div class="chips"><span class="dev">Phone</span><span class="dev">Chromebook</span><span class="dev">Computer</span><span>Online co-op</span><span>Controller</span></div>
             <a class="btn" href="https://lukenwiser.github.io/Aetheria/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Aetheria</a>
           </div>
         </article>
-        <article class="game" style="--c:#f97316">
-          <a class="pic" href="https://lukenwiser.github.io/sunvale/"><img src="img/sunvale.svg" alt="A red sports car on a city street at sunset in Sunvale" width="1280" height="720" loading="lazy"><span class="genre">Open-city sandbox</span></a>
+        <article class="game" style="--c:#ff7a45" data-tags="phone pad">
+          <a class="pic" href="https://lukenwiser.github.io/sunvale/"><img src="img/sunvale.svg" alt="A red sports car on a city street at sunset in Sunvale" width="1280" height="720" loading="lazy"><span class="genre">Open city</span></a>
           <div class="gb">
-            <h3>Sunvale<small>OPEN CITY</small></h3>
-            <p>A 3D city to roam on foot or behind the wheel. Borrow a ride, race packages to the drop-off before time runs out, and earn cash on the streets of Sunvale.</p>
-            <div class="chips"><span>3D</span><span>Driving</span><span>Jobs</span><span>Controller</span></div>
+            <h3>Sunvale <small>Open City</small></h3>
+            <p>A little 3D city to roam on foot or behind the wheel. Borrow a car, rush packages across town before the timer runs out, and earn cash.</p>
+            <div class="chips"><span class="dev">Phone</span><span class="dev">Chromebook</span><span class="dev">Computer</span><span>Driving</span><span>Controller</span></div>
             <a class="btn" href="https://lukenwiser.github.io/sunvale/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Sunvale</a>
           </div>
         </article>
-        <article class="game" style="--c:#4ade80">
-          <a class="pic" href="https://lukenwiser.github.io/cubelands/"><img src="img/cubelands.webp" alt="Blocky trees and grass in Cubelands" width="1280" height="720" loading="lazy"><span class="genre">Voxel sandbox</span></a>
+        <article class="game" style="--c:#6ee36a" data-tags="phone">
+          <a class="pic" href="https://lukenwiser.github.io/cubelands/"><img src="img/cubelands.webp" alt="Blocky trees and grass in Cubelands" width="1280" height="720" loading="lazy"><span class="genre">Block builder</span></a>
           <div class="gb">
-            <h3>Cubelands<small>ENDLESS BLOCKS</small></h3>
-            <p>An endless world of blocks to dig, build and explore. Swim, sprint, fly, place anything from the full block catalog, and turn up the view distance to see further.</p>
-            <div class="chips"><span>3D</span><span>Building</span><span>Endless world</span><span>Keyboard and mouse</span></div>
+            <h3>Cubelands <small>Endless Blocks</small></h3>
+            <p>An endless world of blocks to dig, build and explore. Sprint, swim or fly, place anything from the block catalog, and turn the view distance down on slower devices.</p>
+            <div class="chips"><span class="dev">Phone</span><span class="dev">Chromebook</span><span class="dev">Computer</span><span>Building</span><span>Endless world</span></div>
             <a class="btn" href="https://lukenwiser.github.io/cubelands/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Cubelands</a>
           </div>
         </article>
       </div>
+      <p class="none" id="none">No games match that filter yet.</p>
     </div>
   </section>
 
   <section id="updates">
     <div class="wrap">
-      <div class="sec-h"><h2>Latest updates</h2><p>What changed, across every game.</p></div>
+      <div class="sec-h"><div><h2>Latest updates</h2><p>What changed, across every game.</p></div></div>
       <div class="log">
-        <article class="upd" style="--c:#fb923c"><div class="v">HOOKSHOT V3</div><h3>Controls Overhaul</h3><ul><li>Walk with the left stick or WASD, diagonals included</li><li>Aim only with the right stick or mouse, never with movement</li><li>LT grapples, RT shoots</li><li>New Controller Setup screen shows live stick input and maps any controller</li></ul></article>
-        <article class="upd" style="--c:#fb923c"><div class="v">HOOKSHOT V1</div><h3>Hookshot Arena Launches</h3><ul><li>Top-down pixel-art grappling brawler for up to 4 players</li><li>Six worlds, each with its own hazard: drops, ice, lava, sky, sludge and space</li><li>Hook walls to zip, hook rivals to yank them, hook pickups to reel them in</li><li>CPU bots fill any empty slots</li></ul></article>
-        <article class="upd"><div class="v">AETHERIA V91</div><h3>The Station, in 3D</h3><ul><li>The Station is now a real 3D scene: a rotating ring station over a planet, with every module its own model that grows as you upgrade it</li><li>Shield bubble, orbiting drones, swivelling turrets, ore hauls, docking shuttles and red alert during raids - drag to turn it</li><li>Training no longer pays out cores</li><li>Blitz timer now counts down properly</li></ul></article>
-        <article class="upd"><div class="v">AETHERIA V90</div><h3>Back to the Map</h3><ul><li>The flyable galaxy has been retired - the Expedition Map is back as the way to pick worlds and sectors</li><li>Flight School updated to match</li></ul></article>
+        <article class="upd" style="--c:#ff9a3c"><span class="v">Hookshot V3</span><h3>Controls overhaul</h3><ul><li>Walk with the left stick or WASD, diagonals included</li><li>Aim only with the right stick or mouse</li><li>LT grapples, RT shoots</li><li>New Controller Setup screen maps any controller</li></ul></article>
+        <article class="upd" style="--c:#ff9a3c"><span class="v">Hookshot V1</span><h3>Hookshot Arena launches</h3><ul><li>Pixel-art grappling brawler for up to 4 players</li><li>Six worlds: rooftops, ice, lava, sky, sludge and space</li><li>Hook walls to zip, hook rivals to yank them</li><li>CPU bots fill any empty slots</li></ul></article>
+        <article class="upd" style="--c:#5fe1f5"><span class="v">Aetheria V91</span><h3>The Station, in 3D</h3><ul><li>The Station is now a rotating 3D ring station over a planet</li><li>Each module grows as you upgrade it</li><li>Training no longer pays out cores</li><li>Blitz timer now counts down properly</li></ul></article>
+        <article class="upd" style="--c:#5fe1f5"><span class="v">Aetheria V90</span><h3>Back to the map</h3><ul><li>The Expedition Map is back as the way to pick worlds and sectors</li><li>Flight School updated to match</li></ul></article>
       </div>
     </div>
   </section>
 
-  <section id="studio" class="studio">
+  <section class="about" id="about">
     <div class="wrap">
-      <h2>About the studio</h2>
       <div>
-        <p><b>Driftwire Games</b> is a one-person studio founded by <b>Luken Wiser</b>, who designs and directs every game we make.</p>
-        <p>The name comes from the logo: a single live wire that drifts, bends into a D and ends in a spark. That is how we like games to feel: quick to pick up, full of energy, and always moving.</p>
-        <p>Everything we make runs in a web browser, so anyone can play from a link, on a school laptop, a phone or a gaming PC. So far that is a space shooter, a grappling-hook brawler, an open city and an endless block world.</p>
-        <div class="plat"><span>Browser</span><span>Keyboard and mouse</span><span>Touch</span><span>Controller</span><span>Online multiplayer</span></div>
+        <h2>Small games, made to fit your day.</h2>
+        <p>Driftwire is a tiny studio making games that load fast and run on whatever you have, whether that's a school Chromebook, a phone, or an old laptop. Every game is free and plays right in the browser.</p>
+        <p>New games and updates land here first.</p>
       </div>
+      <div class="note"><b>Made by Luken</b>Driftwire games are built from scratch, one small idea at a time: a hook that drags you across the map, a city you can cruise around, a world made of blocks. Got an idea for the next one? Tell me.</div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap"><span>&copy; 2026 Driftwire Games</span><span><a href="https://lukenwiser.github.io/Aetheria/">Aetheria</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/hookshot/">Hookshot</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/sunvale/">Sunvale</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/cubelands/">Cubelands</a> &nbsp;&middot;&nbsp; <a href="https://github.com/LukenWiser">GitHub</a></span></div>
+  <div class="wrap">
+    <span>&copy; 2026 Driftwire Games</span>
+    <span><a href="https://lukenwiser.github.io/hookshot/">Hookshot</a> &middot; <a href="https://lukenwiser.github.io/Aetheria/">Aetheria</a> &middot; <a href="https://lukenwiser.github.io/sunvale/">Sunvale</a> &middot; <a href="https://lukenwiser.github.io/cubelands/">Cubelands</a> &middot; <a href="https://github.com/LukenWiser">GitHub</a></span>
+  </div>
 </footer>
 
 <script>
-(() => { // drifting wires behind the hero
-  const cv = document.getElementById('wires'), g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const W = [];
-  for (let i = 0; i < 9; i++) W.push({ y: .12 + i * .1, a: 18 + Math.random() * 40, f: .002 + Math.random() * .003, s: .15 + Math.random() * .35, p: Math.random() * 6, h: i % 3, sp: Math.random() });
-  const cols = ['34,211,238', '96,165,250', '192,132,252'];
-  let t = 0;
-  function draw() {
-    const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const fade = g.createLinearGradient(0, 0, w, 0); fade.addColorStop(0, 'rgba(5,7,15,.0)'); g.lineCap = 'round';
-    for (const L of W) {
-      const y0 = L.y * h, pts = [];
-      for (let x = -20; x <= w + 20; x += 16) pts.push([x, y0 + Math.sin(x * L.f + L.p + t * L.s * .02) * L.a + Math.sin(x * L.f * 2.3 - t * .01) * L.a * .25]);
-      g.strokeStyle = 'rgba(' + cols[L.h] + ',.16)'; g.lineWidth = 1.4; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke();
-      const u = ((t * .0016 * (0.5 + L.s) + L.sp) % 1), k = Math.floor(u * (pts.length - 1)), q = pts[k];
-      if (q) { const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], 16); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, 'rgba(' + cols[L.h] + ',.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(q[0] - 16, q[1] - 16, 32, 32); }
-    }
-    const v = g.createLinearGradient(0, 0, w * .7, 0); v.addColorStop(0, 'rgba(5,7,15,.75)'); v.addColorStop(1, 'rgba(5,7,15,0)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
-    t++; if (!still) requestAnimationFrame(draw);
-  }
-  draw();
-})();
+{
+  const btns=[...document.querySelectorAll('.filters button')],cards=[...document.querySelectorAll('.game')],none=document.getElementById('none');
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    const f=b.dataset.f;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    let shown=0;cards.forEach(c=>{const ok=f==='all'||(c.dataset.tags||'').split(' ').includes(f);c.hidden=!ok;if(ok)shown++});
+    none.style.display=shown?'none':'block';
+  }));
+}
 </script>
 </body>
 </html>
