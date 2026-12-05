@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Driftwire Games</title>
-<meta name="description" content="Driftwire Games makes fast, bright games that play right in your browser. Home of Aetheria: Quantum Strike.">
+<meta name="description" content="Every Driftwire game in one place: Aetheria: Quantum Strike, Hookshot Arena, Sunvale and Cubelands. Free, and they all play right in your browser.">
 <meta name="theme-color" content="#05070f">
 <link rel="icon" href="img/driftwire.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +61,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;line-height:.95;margin:0;tex
 .shot figcaption{position:absolute;left:12px;bottom:10px;font:600 12px/1 var(--body);padding:6px 9px;border-radius:6px;background:rgba(5,7,15,.75);color:var(--mute)}
 
 /* game feature */
-section{padding:84px 0;border-bottom:1px solid var(--line)}
+section{padding:84px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
 .game-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
 .game-head h2{font-size:clamp(40px,5.5vw,72px);text-transform:uppercase}
 .game-head h2 small{display:block;font-size:.42em;color:var(--wire);letter-spacing:.3em;margin-top:8px}
@@ -77,6 +77,34 @@ section{padding:84px 0;border-bottom:1px solid var(--line)}
 .feat h3{font-size:26px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .feat h3 i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--wire));box-shadow:0 0 14px var(--c,var(--wire))}
 .feat p{margin:0;color:var(--mute);font-size:15px}
+
+
+/* game list */
+.sec-h p{margin:0;color:var(--mute)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.game{--c:var(--wire);position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--panel),#080d1b);transition:transform .25s,border-color .25s,box-shadow .25s}
+.game:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 34px 70px -38px var(--c)}
+.pic{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#000}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pic.px img{image-rendering:pixelated}
+.game:hover .pic img{transform:scale(1.05)}
+.pic::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,rgba(8,13,27,.85),transparent)}
+.genre{position:absolute;left:14px;top:14px;z-index:1;font:700 12px/1 var(--body);padding:7px 10px;border-radius:999px;background:rgba(5,7,15,.78);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink)}
+.new{position:absolute;right:14px;top:14px;z-index:1;font:900 14px/1 var(--display);letter-spacing:.12em;padding:7px 10px;border-radius:8px;background:var(--c);color:#0a0612}
+.gb{display:flex;flex-direction:column;gap:12px;padding:20px 24px 24px;flex:1}
+.gb h3{font-size:clamp(34px,3.6vw,46px);text-transform:uppercase}
+.gb h3 small{display:block;font-size:.4em;letter-spacing:.3em;color:var(--c);margin-top:6px}
+.gb p{margin:0;color:var(--mute);font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.gb .btn{align-self:flex-start;margin-top:auto;background:var(--c);color:#0a0612;border-color:transparent;box-shadow:0 10px 30px -12px var(--c)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:rotate(-3deg)}
+.mosaic a{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 50px -24px rgba(0,0,0,.8);transition:transform .25s}
+.mosaic a:nth-child(2),.mosaic a:nth-child(4){transform:translateY(22px)}
+.mosaic a:hover{transform:translateY(-4px) scale(1.03)}
+.mosaic img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
+.mosaic .px img{image-rendering:pixelated}
+.upd .v{color:var(--c,var(--wire))}
 
 /* updates */
 .log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -108,6 +136,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 @media (max-width:900px){
   .hero .wrap,.studio .wrap{grid-template-columns:1fr}
+  .mosaic{transform:none;margin-bottom:22px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:last-child{grid-column:span 2}
   .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .log{grid-template-columns:1fr}
@@ -116,7 +145,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .wrap{width:calc(100% - 32px)}
   .nav nav{gap:14px;font-size:13px}.nav nav a.hide-s{display:none}
   .hero{padding:44px 0}
-  .gallery{grid-template-columns:1fr}.gallery .big{grid-row:auto}
+  .games{grid-template-columns:1fr}
+  .gb{padding:18px 18px 20px}
   .feats{grid-template-columns:1fr}
   section{padding:56px 0}
   .mark svg{width:64px;height:64px}
@@ -130,7 +160,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="ng" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><path d="M3 47C9 47 10 54 17 54H30C45 54 54 44 54 32C54 20 45 10 30 10H19V36" stroke="url(#ng)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 21H30C38 21 43 26 43 32C43 38 38 43 30 43H27" stroke="url(#ng)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle cx="19" cy="40" r="3.4" fill="#fff"/></svg>
       <b>DRIFTWIRE</b><span>GAMES</span>
     </a>
-    <nav aria-label="Sections"><a href="#aetheria">Aetheria</a><a href="#updates" class="hide-s">Updates</a><a href="#studio">Studio</a></nav>
+    <nav aria-label="Sections"><a href="#games">Games</a><a href="#updates" class="hide-s">Updates</a><a href="#studio">Studio</a></nav>
   </div>
 </header>
 
@@ -143,54 +173,75 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
           <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#c084fc"/></linearGradient><filter id="hf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path class="dw-w" pathLength="1" d="M3 47C9 47 10 54 17 54H30C45 54 54 44 54 32C54 20 45 10 30 10H19V36" stroke="url(#hg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="dw-w2" pathLength="1" d="M27 21H30C38 21 43 26 43 32C43 38 38 43 30 43H27" stroke="url(#hg)" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><g class="dw-n"><circle cx="19" cy="40" r="5.5" fill="#fff" filter="url(#hf)" opacity=".9"/><circle cx="19" cy="40" r="3.2" fill="#fff"/></g></svg>
           <div><div class="w">DRIFTWIRE</div><div class="g">GAMES</div></div>
         </div>
-        <h1>Fast, bright games that play <em>right in your browser</em></h1>
-        <p>Driftwire Games is an independent studio. No downloads, no installs: open a link and you are flying. Our first game, Aetheria: Quantum Strike, is out now and gets new updates all the time.</p>
+        <h1>Pick a game. <em>Play it right now.</em></h1>
+        <p>Driftwire Games makes fast, bright games that run in your browser. No downloads, no installs: open a link and you are in. Four games so far, all free.</p>
         <div class="cta">
-          <a class="btn go" href="https://lukenwiser.github.io/Aetheria/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Aetheria free</a>
-          <a class="btn ghost" href="#aetheria">See the game</a>
+          <a class="btn go" href="#games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Browse the games</a>
+          <a class="btn ghost" href="https://lukenwiser.github.io/hookshot/">Newest: Hookshot Arena</a>
         </div>
       </div>
-      <figure class="shot" style="margin:0"><img src="img/combat.webp" alt="A starfighter blasting through enemy fire beside a black hole in Aetheria: Quantum Strike" width="1280" height="720"><figcaption>World 5: Event Horizon</figcaption></figure>
+      <div class="mosaic" aria-label="Game screenshots">
+        <a href="https://lukenwiser.github.io/Aetheria/"><img src="img/combat.webp" alt="Aetheria: Quantum Strike" width="1280" height="720"></a>
+        <a class="px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Hookshot Arena" width="1280" height="720"></a>
+        <a href="https://lukenwiser.github.io/sunvale/"><img src="img/sunvale.svg" alt="Sunvale: Open City" width="1280" height="720"></a>
+        <a href="https://lukenwiser.github.io/cubelands/"><img src="img/cubelands.webp" alt="Cubelands" width="1280" height="720"></a>
+      </div>
     </div>
   </div>
 
-  <section id="aetheria">
+  <section id="games">
     <div class="wrap">
-      <div class="game-head">
-        <h2>Aetheria<small>QUANTUM STRIKE</small></h2>
-        <p>A side-scrolling space shooter with 3D ships, richly detailed worlds and a story told in comic-style cutscenes. Fight through the campaign, explore the open galaxy, or squad up online with friends.</p>
-      </div>
-      <div class="gallery">
-        <figure class="shot big" style="margin:0"><img src="img/menu.webp" alt="The main menu shown on the holo display of the capital ship's bridge" width="1280" height="720"><figcaption>The menu lives on the bridge of your capital ship</figcaption></figure>
-        <figure class="shot" style="margin:0"><img src="img/map.webp" alt="The Expedition Map showing branching sector routes through the Deep Cosmos Nebula" width="1280" height="720"><figcaption>Branching routes through every world</figcaption></figure>
-        <figure class="shot" style="margin:0"><img src="img/city.webp" alt="A dogfight over a busy city at sunset, with traffic, billboards and helicopters" width="1280" height="720"><figcaption>World 1: Aetheria Skylines</figcaption></figure>
-      </div>
-      <div class="stats" aria-label="Aetheria in numbers">
-        <div class="stat"><b>17</b><span>worlds to fight through</span></div>
-        <div class="stat"><b>17</b><span>bosses, plus a boss builder</span></div>
-        <div class="stat"><b>10</b><span>ships to build and paint</span></div>
-        <div class="stat"><b>4</b><span>pilots per online match</span></div>
-        <div class="stat"><b>6</b><span>ranked tiers, Bronze to Ace</span></div>
-      </div>
-      <div class="feats">
-        <div class="feat"><h3><i></i>Campaign</h3><p>A full story across seventeen worlds, from frozen peaks to a glitch in the matrix, with a true ending you have to earn.</p></div>
-        <div class="feat" style="--c:#c084fc"><h3><i></i>Online</h3><p>Sign in, add friends, and fly co-op or versus with up to four pilots. Climb the ranked ladder every season.</p></div>
-        <div class="feat" style="--c:#fbbf24"><h3><i></i>Open Galaxy</h3><p>Jump between star systems, take bounties from station job boards and build your reputation.</p></div>
-        <div class="feat" style="--c:#34d399"><h3><i></i>Make it yours</h3><p>A hangar for building ships, weapons that level up and evolve, and a level editor with share codes.</p></div>
-        <div class="feat" style="--c:#fb7185"><h3><i></i>Leaderboards</h3><p>Global and friends-only boards for Endless, Blitz, Boss Rush, Hardcore and the Daily Challenge.</p></div>
-        <div class="feat" style="--c:#60a5fa"><h3><i></i>Play anywhere</h3><p>Keyboard, mouse, touch or controller. Cloud saves carry your progress to any computer.</p></div>
+      <div class="sec-h"><h2>All games</h2><p>4 games. Free, in your browser.</p></div>
+      <!-- GAMES LIST: one <article class="game"> per game, newest first. See CLAUDE.md. -->
+      <div class="games">
+        <article class="game" style="--c:#fb923c">
+          <a class="pic px" href="https://lukenwiser.github.io/hookshot/"><img src="img/hookshot.webp" alt="Four pilots fighting around lava pools in Hookshot Arena" width="1280" height="720" loading="lazy"><span class="genre">Arena brawler</span><span class="new">NEW</span></a>
+          <div class="gb">
+            <h3>Hookshot<small>ARENA</small></h3>
+            <p>A top-down pixel-art brawler for up to four players on one screen. Grapple across rooftops, lava and open sky, yank rivals into pits, and be first to the kill goal. Six worlds, CPU bots, and a controller setup screen.</p>
+            <div class="chips"><span>Local 4 players</span><span>Controller</span><span>CPU bots</span><span>6 worlds</span></div>
+            <a class="btn" href="https://lukenwiser.github.io/hookshot/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Hookshot</a>
+          </div>
+        </article>
+        <article class="game" style="--c:#22d3ee">
+          <a class="pic" href="https://lukenwiser.github.io/Aetheria/"><img src="img/combat.webp" alt="A starfighter blasting through enemy fire beside a black hole in Aetheria" width="1280" height="720" loading="lazy"><span class="genre">Space shooter</span></a>
+          <div class="gb">
+            <h3>Aetheria<small>QUANTUM STRIKE</small></h3>
+            <p>Our flagship space shooter, with 3D ships, 17 worlds and bosses, and a story told in comic-style cutscenes. Build your ship in the hangar, climb the leaderboards, or fly online with up to four pilots.</p>
+            <div class="chips"><span>Campaign</span><span>Online co-op and versus</span><span>Controller</span><span>Touch</span></div>
+            <a class="btn" href="https://lukenwiser.github.io/Aetheria/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Aetheria</a>
+          </div>
+        </article>
+        <article class="game" style="--c:#f97316">
+          <a class="pic" href="https://lukenwiser.github.io/sunvale/"><img src="img/sunvale.svg" alt="A red sports car on a city street at sunset in Sunvale" width="1280" height="720" loading="lazy"><span class="genre">Open-city sandbox</span></a>
+          <div class="gb">
+            <h3>Sunvale<small>OPEN CITY</small></h3>
+            <p>A 3D city to roam on foot or behind the wheel. Borrow a ride, race packages to the drop-off before time runs out, and earn cash on the streets of Sunvale.</p>
+            <div class="chips"><span>3D</span><span>Driving</span><span>Jobs</span><span>Controller</span></div>
+            <a class="btn" href="https://lukenwiser.github.io/sunvale/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Sunvale</a>
+          </div>
+        </article>
+        <article class="game" style="--c:#4ade80">
+          <a class="pic" href="https://lukenwiser.github.io/cubelands/"><img src="img/cubelands.webp" alt="Blocky trees and grass in Cubelands" width="1280" height="720" loading="lazy"><span class="genre">Voxel sandbox</span></a>
+          <div class="gb">
+            <h3>Cubelands<small>ENDLESS BLOCKS</small></h3>
+            <p>An endless world of blocks to dig, build and explore. Swim, sprint, fly, place anything from the full block catalog, and turn up the view distance to see further.</p>
+            <div class="chips"><span>3D</span><span>Building</span><span>Endless world</span><span>Keyboard and mouse</span></div>
+            <a class="btn" href="https://lukenwiser.github.io/cubelands/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play Cubelands</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
   <section id="updates">
     <div class="wrap">
-      <div class="sec-h"><h2>Latest updates</h2><a class="btn ghost" href="https://lukenwiser.github.io/Aetheria/">Play the newest version</a></div>
+      <div class="sec-h"><h2>Latest updates</h2><p>What changed, across every game.</p></div>
       <div class="log">
-        <article class="upd"><div class="v">V91</div><h3>The Station, in 3D</h3><ul><li>The Station is now a real 3D scene: a rotating ring station over a planet, with every module its own model that grows as you upgrade it</li><li>Shield bubble, orbiting drones, swivelling turrets, ore hauls, docking shuttles and red alert during raids - drag to turn it</li><li>Training no longer pays out cores</li><li>Stray enemy shots aimed at you no longer damage the station in Defense and Raids</li><li>Blitz timer now counts down properly</li></ul></article>
-        <article class="upd"><div class="v">V90</div><h3>Back to the Map</h3><ul><li>The flyable galaxy has been retired - the Expedition Map is back as the way to pick worlds and sectors</li><li>Flight School updated to match</li></ul></article>
-        <article class="upd"><div class="v">V89</div><h3>Hotfix</h3><ul><li>Settings, Full screen and menu tile icons no longer show as solid black shapes</li></ul></article>
-        <article class="upd"><div class="v">V88</div><h3>Flight School, Rebuilt</h3><ul><li>A guided spotlight tour of every menu</li><li>A practice flight that explains every part of the HUD</li></ul></article>
+        <article class="upd" style="--c:#fb923c"><div class="v">HOOKSHOT V3</div><h3>Controls Overhaul</h3><ul><li>Walk with the left stick or WASD, diagonals included</li><li>Aim only with the right stick or mouse, never with movement</li><li>LT grapples, RT shoots</li><li>New Controller Setup screen shows live stick input and maps any controller</li></ul></article>
+        <article class="upd" style="--c:#fb923c"><div class="v">HOOKSHOT V1</div><h3>Hookshot Arena Launches</h3><ul><li>Top-down pixel-art grappling brawler for up to 4 players</li><li>Six worlds, each with its own hazard: drops, ice, lava, sky, sludge and space</li><li>Hook walls to zip, hook rivals to yank them, hook pickups to reel them in</li><li>CPU bots fill any empty slots</li></ul></article>
+        <article class="upd"><div class="v">AETHERIA V91</div><h3>The Station, in 3D</h3><ul><li>The Station is now a real 3D scene: a rotating ring station over a planet, with every module its own model that grows as you upgrade it</li><li>Shield bubble, orbiting drones, swivelling turrets, ore hauls, docking shuttles and red alert during raids - drag to turn it</li><li>Training no longer pays out cores</li><li>Blitz timer now counts down properly</li></ul></article>
+        <article class="upd"><div class="v">AETHERIA V90</div><h3>Back to the Map</h3><ul><li>The flyable galaxy has been retired - the Expedition Map is back as the way to pick worlds and sectors</li><li>Flight School updated to match</li></ul></article>
       </div>
     </div>
   </section>
@@ -201,7 +252,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <div>
         <p><b>Driftwire Games</b> is a one-person studio founded by <b>Luken Wiser</b>, who designs and directs every game we make.</p>
         <p>The name comes from the logo: a single live wire that drifts, bends into a D and ends in a spark. That is how we like games to feel: quick to pick up, full of energy, and always moving.</p>
-        <p>Everything we make runs in a web browser, so anyone can play from a link, on a school laptop, a phone or a gaming PC.</p>
+        <p>Everything we make runs in a web browser, so anyone can play from a link, on a school laptop, a phone or a gaming PC. So far that is a space shooter, a grappling-hook brawler, an open city and an endless block world.</p>
         <div class="plat"><span>Browser</span><span>Keyboard and mouse</span><span>Touch</span><span>Controller</span><span>Online multiplayer</span></div>
       </div>
     </div>
@@ -209,7 +260,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 </main>
 
 <footer>
-  <div class="wrap"><span>&copy; 2026 Driftwire Games</span><span><a href="https://lukenwiser.github.io/Aetheria/">Play Aetheria</a> &nbsp;&middot;&nbsp; <a href="https://github.com/LukenWiser/Aetheria">GitHub</a></span></div>
+  <div class="wrap"><span>&copy; 2026 Driftwire Games</span><span><a href="https://lukenwiser.github.io/Aetheria/">Aetheria</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/hookshot/">Hookshot</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/sunvale/">Sunvale</a> &nbsp;&middot;&nbsp; <a href="https://lukenwiser.github.io/cubelands/">Cubelands</a> &nbsp;&middot;&nbsp; <a href="https://github.com/LukenWiser">GitHub</a></span></div>
 </footer>
 
 <script>
