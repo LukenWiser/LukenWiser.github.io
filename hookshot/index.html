@@ -114,27 +114,50 @@ cv.addEventListener('mousedown',e=>{if(e.button===0){mouse.l=true;mouse.lp=true}
 addEventListener('mouseup',e=>{if(e.button===0)mouse.l=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let pads=[];const padPrev={},padRest={};
-function pollPads(){let list=[];try{list=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){}
- pads=[];list.forEach(gp=>{if(!gp||!gp.connected)return;const b=i=>gp.buttons[i]?(gp.buttons[i].pressed||gp.buttons[i].value>.4):false,a=i=>gp.axes[i]||0;
-  if(!padRest[gp.index])padRest[gp.index]=[...gp.axes];const rest=padRest[gp.index];
-  let rx=a(2),ry=a(3),LT=b(6),RT=b(7);
-  if(gp.mapping!=='standard'&&gp.axes.length>=5){const trig=[],st=[];for(let i=2;i<gp.axes.length;i++)(rest[i]<-.8?trig:st).push(i);
-   if(st.length>=2){rx=a(st[0]);ry=a(st[1])}if(trig.length>=2){LT=LT||a(trig[0])>-.4;RT=RT||a(trig[1])>-.4}}
-  const cur={i:gp.index,A:b(0),B:b(1),X:b(2),LB:b(4),RB:b(5),LT,RT,ST:b(9),U:b(12)||a(1)<-.6,D:b(13)||a(1)>.6,L:b(14)||a(0)<-.6,R:b(15)||a(0)>.6,lx:a(0),ly:a(1),rx,ry,dx:(b(15)?1:0)-(b(14)?1:0),dy:(b(13)?1:0)-(b(12)?1:0)};
+let padMap={};try{padMap=JSON.parse(localStorage.getItem('hookshotPads')||'{}')||{}}catch(e){}
+function rawPads(){try{return navigator.getGamepads?[...navigator.getGamepads()].filter(x=>x&&x.connected):[]}catch(e){return[]}}
+function guessMap(gp){if(padMap[gp.id])return padMap[gp.id];
+ if(gp.mapping==='standard')return{lx:[0,1],ly:[1,1],rx:[2,1],ry:[3,1],lt:['b',6],rt:['b',7]};
+ const rest=padRest[gp.index],st=[],tr=[];for(let i=2;i<gp.axes.length;i++)(rest[i]<-.8?tr:st).push(i);
+ return{lx:[0,1],ly:[1,1],rx:[st[0]??2,1],ry:[st[1]??3,1],lt:tr.length>=2?['a',tr[0],rest[tr[0]],1]:['b',6],rt:tr.length>=2?['a',tr[1],rest[tr[1]],1]:['b',7]}}
+function pollPads(){pads=[];rawPads().forEach(gp=>{const b=i=>gp.buttons[i]?(gp.buttons[i].pressed||gp.buttons[i].value>.4):false,a=i=>gp.axes[i]||0;
+  if(!padRest[gp.index])padRest[gp.index]=[...gp.axes];
+  const m=guessMap(gp),ax=q=>a(q[0])*q[1],tg=q=>q[0]==='b'?b(q[1]):(a(q[1])-(q[2]||0))*(q[3]||1)>.6,lx=ax(m.lx),ly=ax(m.ly);
+  const cur={i:gp.index,A:b(0),B:b(1),ST:b(9),LT:tg(m.lt),RT:tg(m.rt),U:b(12)||ly<-.6,D:b(13)||ly>.6,L:b(14)||lx<-.6,R:b(15)||lx>.6,lx,ly,rx:ax(m.rx),ry:ax(m.ry),dx:(b(15)?1:0)-(b(14)?1:0),dy:(b(13)?1:0)-(b(12)?1:0)};
   const pv=padPrev[gp.index]||{};cur.p=k=>cur[k]&&!pv[k];padPrev[gp.index]=cur;pads.push(cur)})}
+const SETUP=[['lx','PUSH LEFT STICK RIGHT','ax'],['ly','PUSH LEFT STICK DOWN','ax'],['rx','PUSH RIGHT STICK RIGHT','ax'],['ry','PUSH RIGHT STICK DOWN','ax'],['lt','PULL LEFT TRIGGER (LT)','tr'],['rt','PULL RIGHT TRIGGER (RT)','tr']];
+let su=null;
+function suStart(){su={step:0,pad:null,id:'',map:{},wait:true,done:0,base:{}}}
+function suUpdate(){const list=rawPads();
+ if(kp.has('Escape')||kp.has('Backspace')||pads.some(q=>q.p('B'))){state='title';return}
+ if(kp.has('KeyR')){padMap={};try{localStorage.removeItem('hookshotPads')}catch(e){}suStart();return}
+ if(su.done){if(--su.done===0)state='title';return}
+ for(const gp of list)if(!su.base[gp.index])su.base[gp.index]={a:[...gp.axes],b:gp.buttons.map(x=>x.pressed)};
+ const moved=gp=>{const B=su.base[gp.index];let best=null,bv=.6;gp.axes.forEach((v,i)=>{const d=v-(B.a[i]||0);if(Math.abs(d)>bv){bv=Math.abs(d);best={t:'a',i,s:Math.sign(d),r:B.a[i]||0}}});
+  if(!best)gp.buttons.forEach((x,i)=>{if(i>1&&(x.pressed||x.value>.5)&&!B.b[i])best={t:'b',i}});return best};
+ if(su.wait){if(list.every(gp=>!moved(gp)))su.wait=false;return}
+ const key=SETUP[su.step][0],kind=SETUP[su.step][2],used=['lx','ly','rx','ry'].map(k=>su.map[k]&&su.map[k][0]);
+ for(const gp of list){if(su.pad!==null&&gp.index!==su.pad)continue;const mv=moved(gp);if(!mv)continue;
+  if(mv.t==='a'&&used.includes(mv.i))continue;
+  if(kind==='ax'){if(mv.t!=='a')continue;su.map[key]=[mv.i,mv.s]}
+  else su.map[key]=mv.t==='a'?['a',mv.i,mv.r,mv.s]:['b',mv.i];
+  su.pad=gp.index;su.id=gp.id;su.step++;su.wait=true;sfx('pick');
+  if(su.step>=SETUP.length){padMap[su.id]=su.map;try{localStorage.setItem('hookshotPads',JSON.stringify(padMap))}catch(e){}su.done=100}
+  break}}
 function nav(){const n={u:0,d:0,l:0,r:0,ok:0,back:0,start:0,src:'k1'};const k=c=>kp.has(c);
  n.u=k('ArrowUp')||k('KeyW');n.d=k('ArrowDown')||k('KeyS');n.l=k('ArrowLeft')||k('KeyA');n.r=k('ArrowRight')||k('KeyD');
  n.ok=k('Enter')||k('Space');n.back=k('Escape')||k('Backspace');n.start=k('Enter');
  pads.forEach(p=>{if(p.p('U'))n.u=1;if(p.p('D'))n.d=1;if(p.p('L'))n.l=1;if(p.p('R'))n.r=1;if(p.p('A')){n.ok=1;n.src=p.i}if(p.p('B'))n.back=1;if(p.p('ST')){n.start=1;n.ok=1;n.src=p.i}});
  if(n.u||n.d||n.l||n.r)sfx('menu');return n}
 function readDev(p){const I={mx:0,my:0,ax:0,ay:0,shoot:false,hookP:false},d=p.dev,k=c=>keys.has(c);
- if(d==='k1'){const kx=(k('KeyD')?1:0)-(k('KeyA')?1:0),ky=(k('KeyS')?1:0)-(k('KeyW')?1:0);
-  if(kx||ky){mouse.on=false;I.ax=kx;I.ay=ky}else if(mouse.on){I.ax=mouse.x-p.x;I.ay=mouse.y-p.y}
+ if(d==='k1'){I.mx=(k('KeyD')?1:0)-(k('KeyA')?1:0);I.my=(k('KeyS')?1:0)-(k('KeyW')?1:0);
+  if(mouse.on){I.ax=mouse.x-p.x;I.ay=mouse.y-p.y}
   I.shoot=mouse.l||k('Space');I.hookP=mouse.rp||kp.has('KeyE')||kp.has('ShiftLeft')}
- else if(d==='k2'){I.ax=(k('ArrowRight')?1:0)-(k('ArrowLeft')?1:0);I.ay=(k('ArrowDown')?1:0)-(k('ArrowUp')?1:0);
+ else if(d==='k2'){I.mx=(k('ArrowRight')?1:0)-(k('ArrowLeft')?1:0);I.my=(k('ArrowDown')?1:0)-(k('ArrowUp')?1:0);
+  I.ax=(k('KeyL')?1:0)-(k('KeyJ')?1:0);I.ay=(k('KeyK')?1:0)-(k('KeyI')?1:0);
   I.shoot=k('Slash')||k('Numpad0');I.hookP=kp.has('Period')||kp.has('ShiftRight')||kp.has('NumpadDecimal')}
- else{const pd=pads.find(q=>q.i===d);if(!pd)return I;
-  if(Math.hypot(pd.rx,pd.ry)>.3){I.ax=pd.rx;I.ay=pd.ry}else if(Math.hypot(pd.lx,pd.ly)>.3){I.ax=pd.lx;I.ay=pd.ly}else if(pd.dx||pd.dy){I.ax=pd.dx;I.ay=pd.dy}
+ else{const pd=pads.find(q=>q.i===d);if(!pd)return I;let mx=pd.lx,my=pd.ly;if(Math.hypot(mx,my)<.25){mx=pd.dx;my=pd.dy}
+  I.mx=mx;I.my=my;if(Math.hypot(pd.rx,pd.ry)>.3){I.ax=pd.rx;I.ay=pd.ry}
   I.shoot=pd.RT;I.hookP=pd.p('LT')}
  return I}
 const devName=d=>d==='k1'?'KEYS 1':d==='k2'?'KEYS 2':'PAD '+(d+1);
@@ -191,6 +214,10 @@ function botInput(p){const I={mx:0,my:0,ax:p.ax,ay:p.ay,shoot:false,hookP:false}
  if(tg){const dx=tg.x-p.x,dy=tg.y-p.y;d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;los=lineClear(p.x,p.y,tg.x,tg.y);
   const lt=d/4.3,aa=Math.atan2(tg.y+tg.vy*lt*.7-p.y,tg.x+tg.vx*lt*.7-p.x)+(Math.random()-.5)*.28;I.ax=Math.cos(aa);I.ay=Math.sin(aa);
   if(los&&d<190){if(--b.react<=0)I.shoot=Math.random()<.8}else b.react=14+(Math.random()*18|0)}
+ {let mx=0,my=0;if(tg){if(d>95){mx=ux;my=uy}else if(d<45){mx=-ux;my=-uy}mx+=-uy*b.st*.85;my+=ux*b.st*.85}
+  if(mx||my){let ang=Math.atan2(my,mx),ok=false;for(const o of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6]){const a=ang+o,fx=p.x+Math.cos(a)*13,fy=p.y+Math.sin(a)*13;if(safe(fx,fy)&&!boxHit(fx,fy)){ang=a;ok=true;break}}
+   if(ok){I.mx=Math.cos(ang);I.my=Math.sin(ang)}}
+  if(!p.air&&!safe(p.x+p.vx*12,p.y+p.vy*12)){I.mx=-p.vx;I.my=-p.vy}}
  if(!p.hook&&p.hookCd<=0&&!p.stun){b.next--;
   const danger=!p.air&&(!safe(p.x+p.vx*10,p.y+p.vy*10)||tileAt(p.x,p.y)===4);
   if(tg&&los&&d<HOOKMAX-15&&d>40&&Math.random()<.004){I.ax=ux;I.ay=uy;I.hookP=true;I.shoot=false}
@@ -207,8 +234,8 @@ function upPlayer(p){
  const al=Math.hypot(I.ax,I.ay);if(al>.01){p.ax=I.ax/al;p.ay=I.ay/al}
  if(p.inv>0)p.inv--;if(p.cd>0)p.cd--;if(p.hookCd>0)p.hookCd--;if(p.flash>0)p.flash--;if(p.burn>0)p.burn--;if(p.air>0)p.air--;
  if(p.wpnT>0&&--p.wpnT===0)p.wpn=null;
- const tile=tileAt(p.x,p.y),stunned=p.stun>0;if(stunned)p.stun--;
- if(!(p.hook&&p.hook.st==='att')){const dec=tile===4&&!p.air?.8:w.fr>.94?.985:w.fr>.88?.96:.93;p.vx*=dec;p.vy*=dec;if(Math.hypot(p.vx,p.vy)<.05)p.vx=p.vy=0}
+ const tile=tileAt(p.x,p.y),stunned=p.stun>0;if(stunned)p.stun--;const ml=stunned?0:Math.hypot(I.mx,I.my);
+ if(!(p.hook&&p.hook.st==='att')){const max=tile===4&&!p.air?.75:1.55,r=1-w.fr,k=Math.min(1,ml),tx=ml>.01?I.mx/ml*max*k:0,ty=ml>.01?I.my/ml*max*k:0;p.vx+=(tx-p.vx)*r;p.vy+=(ty-p.vy)*r}
  if(I.hookP&&!stunned){const h=p.hook;
   if(!h?p.hookCd<=0:(h.st==='att'||h.st==='ret')){if(h&&h.st==='att')p.air=12;p.hook={st:'fly',x:p.x,y:p.y-1,dx:p.ax,dy:p.ay,len:0};sfx('hook')}
   else if(h)releaseHook(p)}
@@ -240,10 +267,11 @@ function stepMatch(){G.fr++;if(G.shake>0)G.shake*=.85;if(G.shake<.3)G.shake=0;
 function startMatch(){const specs=lobby.map((s,i)=>({dev:s.dev,col:i}));for(let i=0;i<opts.bots&&specs.length<4;i++)specs.push({dev:null,col:specs.length});
  if(specs.length<2)specs.push({dev:null,col:specs.length});newMatch(pickWorld(),specs,false);state='play'}
 function step(){pollPads();const n=nav();
- if(state==='title'){if(n.u)sel=(sel+3)%4;if(n.d)sel=(sel+1)%4;
+ if(state==='title'){if(n.u)sel=(sel+4)%5;if(n.d)sel=(sel+1)%5;
   if(sel===1&&(n.l||n.r)){opts.world=(opts.world+(n.r?1:6))%7;startAttract()}
   if(sel===2&&(n.l||n.r)){const i=GOALS.indexOf(opts.goal);opts.goal=GOALS[(i+(n.r?1:3))%4]}
-  if(n.ok){sfx('pick');if(sel===0||sel===1||sel===2){state='lobby';lobby=[{dev:n.src}]}else state='howto'}}
+  if(n.ok){sfx('pick');if(sel<=2){state='lobby';lobby=[{dev:n.src}]}else if(sel===3)state='howto';else{state='padsetup';suStart()}}}
+ else if(state==='padsetup')suUpdate();
  else if(state==='howto'){if(n.ok||n.back){state='title'}}
  else if(state==='lobby'){const join=d=>{if(lobby.length<4&&!lobby.some(s=>s.dev===d)){lobby.push({dev:d});sfx('pick')}};
   if(kp.has('Space')||mouse.lp)join('k1');if(kp.has('Slash')||kp.has('Numpad0'))join('k2');
@@ -298,18 +326,18 @@ function bigTitle(y,acc){g.font='32px '+F;g.textAlign='center';g.textBaseline='t
 function drawTitle(){const w=WORLDS[G.wi],acc=opts.world===6?'#ff4fd8':WORLDS[opts.world].acc;g.fillStyle='rgba(5,4,12,.55)';g.fillRect(0,0,W,H);
  bigTitle(20,acc);txt('A R E N A',W/2,58,acc,8,'center');
  const wn=opts.world===6?'RANDOM':WORLDS[opts.world].nm;
- const items=['PLAY','WORLD  < '+wn+' >','FIRST TO  < '+opts.goal+' >','HOW TO PLAY'];
- panel(W/2-122,80,244,72,acc);
- items.forEach((s,i)=>{const y=86+i*16;if(i===sel){g.fillStyle=acc;g.fillRect(W/2-116,y-3,232,14);txt(s,W/2,y,'#0b0a14',8,'center',null)}else txt(s,W/2,y,'#e8e6f5',8,'center')});
- txt(opts.world===6?'A new world every match':WORLDS[opts.world].sub,W/2,160,'#e8e6f5',8,'center');
- txt(pads.length?('CONTROLLERS: '+pads.length):'PLUG IN A CONTROLLER OR USE KEYS',W/2,184,pads.length?'#9dff3e':'#a9a5c4',8,'center');
- txt('ENTER / A  SELECT     ARROWS  MOVE',W/2,198,'#a9a5c4',8,'center')}
+ const items=['PLAY','WORLD  < '+wn+' >','FIRST TO  < '+opts.goal+' >','HOW TO PLAY','CONTROLLER SETUP'];
+ panel(W/2-122,78,244,88,acc);
+ items.forEach((s,i)=>{const y=84+i*16;if(i===sel){g.fillStyle=acc;g.fillRect(W/2-116,y-3,232,14);txt(s,W/2,y,'#0b0a14',8,'center',null)}else txt(s,W/2,y,'#e8e6f5',8,'center')});
+ txt(opts.world===6?'A new world every match':WORLDS[opts.world].sub,W/2,172,'#e8e6f5',8,'center');
+ txt(pads.length?('CONTROLLERS: '+pads.length):'PLUG IN A CONTROLLER OR USE KEYS',W/2,186,pads.length?'#9dff3e':'#a9a5c4',8,'center');
+ txt('ENTER / A  SELECT     ARROWS  MOVE',W/2,200,'#a9a5c4',8,'center')}
 function drawHowto(){g.fillStyle='rgba(5,4,12,.82)';g.fillRect(0,0,W,H);txt('HOW TO PLAY',W/2,10,'#fff',16,'center');
- const L=[['#ffd84a','NO WALKING. ONLY THE HOOK.'],['#e8e6f5','Grapple walls to move. Win on kills.'],['',''],
- ['#2fd9ff','CONTROLLER'],['#e8e6f5','Either stick aim'],['#e8e6f5','LT grapple   RT shoot'],
- ['#ff4fd8','KEYS 1'],['#e8e6f5','Mouse or WASD aim'],['#e8e6f5','E/RClick grapple  Click/Space shoot'],
- ['#9dff3e','KEYS 2'],['#e8e6f5','Arrows aim  . grapple  / shoot'],['',''],
- ['#ffa53e','Grapple again mid-zip to chain.'],['#ffa53e','Hook a player to yank them in.'],['#ffa53e','Hook a pickup to reel it in.']];
+ const L=[['#ffd84a','GRAPPLE, SHOOT, OUTLAST.'],['#e8e6f5','Hook walls to zip. Win on kills.'],['',''],
+ ['#2fd9ff','CONTROLLER'],['#e8e6f5','L-stick move   R-stick aim'],['#e8e6f5','LT grapple   RT shoot'],
+ ['#ff4fd8','KEYS 1'],['#e8e6f5','WASD move   Mouse aim'],['#e8e6f5','E/RClick grapple  Click/Space shoot'],
+ ['#9dff3e','KEYS 2'],['#e8e6f5','Arrows move  IJKL aim'],['#e8e6f5','. grapple   / shoot'],
+ ['#ffa53e','Grapple again mid-zip to chain.'],['#ffa53e','Hook a player to yank them in.'],['#ffa53e','Sticks not working? Controller Setup.']];
  L.forEach(([c,s],i)=>c&&txt(s,24,34+i*11,c,8));txt('PRESS ENTER / A',W/2,204,'#a9a5c4',8,'center')}
 function drawLobby(){g.fillStyle='rgba(5,4,12,.78)';g.fillRect(0,0,W,H);txt('JOIN THE FIGHT',W/2,10,'#fff',16,'center');
  const total=Math.min(4,lobby.length+opts.bots);
@@ -327,8 +355,17 @@ function drawResults(){const wn=G.over;g.fillStyle='rgba(5,4,12,.8)';g.fillRect(
  g.drawImage(SPR[wn.k].n[1][(Date.now()>>8)%2],W/2-24,14,48,48);txt(wn.name+' WINS!',W/2,70,wn.pc.c,16,'center');
  [...G.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const y=100+i*14;g.fillStyle=p.pc.c;g.fillRect(W/2-80,y,6,8);txt(p.name,W/2-68,y,'#e8e6f5',8);txt(String(p.score),W/2+80,y,'#fff',8,'right')});
  txt('ENTER / A: REMATCH    ESC / B: MENU',W/2,196,'#a9a5c4',8,'center')}
+function drawSetup(){const acc='#2fd9ff';g.fillStyle='rgba(5,4,12,.88)';g.fillRect(0,0,W,H);txt('CONTROLLER SETUP',W/2,8,'#fff',16,'center');
+ const list=rawPads();
+ if(!list.length){txt('NO CONTROLLER DETECTED',W/2,64,'#ff4f6a',8,'center');txt('Plug it in, then press any',W/2,84,'#e8e6f5',8,'center');txt('button on it so the browser sees it.',W/2,96,'#e8e6f5',8,'center')}
+ else{const gp=list.find(x=>x.index===su.pad)||list[0];txt((gp.id||'Controller').slice(0,44),W/2,30,'#a9a5c4',8,'center');
+  if(su.done)txt('SAVED! YOUR CONTROLLER IS MAPPED.',W/2,50,'#9dff3e',8,'center');
+  else{txt('STEP '+(su.step+1)+' OF 6:  '+SETUP[su.step][1],W/2,46,'#ffd84a',8,'center');txt(su.wait?'(let go of everything first)':'Go!',W/2,60,su.wait?'#a9a5c4':'#9dff3e',8,'center')}
+  gp.axes.slice(0,8).forEach((v,i)=>{const y=76+i*11;txt('AXIS '+i,48,y,'#e8e6f5',8);g.fillStyle='#2a2840';g.fillRect(130,y+1,200,6);g.fillStyle=acc;g.fillRect(v<0?230+v*100:230,y+1,Math.max(1,Math.abs(v*100)),6);g.fillStyle='#fff';g.fillRect(230,y,1,8)});
+  const pr=[];gp.buttons.forEach((x,i)=>{if(x.pressed||x.value>.5)pr.push(i)});txt('BUTTONS: '+(pr.join(' ')||'-'),48,76+Math.min(8,gp.axes.length)*11+4,'#e8e6f5',8)}
+ txt('ESC / B: BACK     R: RESET',W/2,202,'#a9a5c4',8,'center')}
 function draw(){g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;if(G)drawMatch();
- if(state==='title')drawTitle();else if(state==='howto')drawHowto();else if(state==='lobby')drawLobby();else if(state==='pause')drawPause();else if(state==='results')drawResults()}
+ if(state==='title')drawTitle();else if(state==='howto')drawHowto();else if(state==='padsetup')drawSetup();else if(state==='lobby')drawLobby();else if(state==='pause')drawPause();else if(state==='results')drawResults()}
 
 let last=performance.now(),acc=0;
 function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){try{step()}catch(e){console.error(e)}acc-=1000/60}try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
