@@ -824,6 +824,16 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .ch-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.ch-stars{font-size:18px;letter-spacing:2px}.ch-stars b{color:#ffd83d;font-weight:400}.ch-stars i{font-style:normal;color:rgba(255,255,255,.2)}.ch-t{font:400 22px "Lilita One";font-variant-numeric:tabular-nums}
 .ch-msg{font:800 12px var(--font);margin:2px 0 6px;opacity:.9}.ch-bars{display:flex;gap:8px}.ch-bar{flex:1;position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;display:flex;align-items:center;justify-content:center}.ch-bar i{position:absolute;inset:0 auto 0 0;width:0}.ch-bust i{background:#ff3b4a}.ch-ev i{background:#9dff5c}.ch-bar span{position:relative;font:900 9px/1 var(--font);letter-spacing:1px;color:#fff}
 .dr-chaseb{background:#3a1420!important}
+.dr-race{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);align-items:center;gap:12px;background:rgba(14,11,21,.78);border:3px solid #16131f;box-shadow:4px 4px 0 #000;border-radius:14px;padding:6px 16px 6px 12px;pointer-events:none;z-index:3}.dr-race.on{display:flex}
+.rc-pos{font:400 40px "Lilita One";color:var(--y);line-height:1}.rc-pos small{font-size:18px;color:#fff;opacity:.6}.rc-lap{font:900 11px var(--font);letter-spacing:1.5px;opacity:.8}.rc-t{font:400 20px "Lilita One";font-variant-numeric:tabular-nums}
+.dr-season{display:none;position:absolute;inset:0;z-index:8;background:rgba(10,8,16,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:14px}.dr-season.on{display:flex}
+.ss-card{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:#1b1626;border:3px solid #16131f;border-radius:18px;box-shadow:6px 6px 0 #000;padding:18px 20px;color:#fff}
+.ss-card h3{font:400 30px "Lilita One";margin:0 0 4px}.ss-card>p{font-size:13px;color:#c9c1de;margin:0 0 12px}.ss-x{position:absolute;right:12px;top:10px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+.ss-rounds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.ss-r{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#2a2338;border:3px solid #16131f;border-radius:12px;padding:8px;color:#fff;cursor:pointer;box-shadow:3px 3px 0 #000;font:inherit}
+.ss-r b{font:400 22px "Lilita One";color:var(--y)}.ss-r span{font:800 12px var(--font)}.ss-r small{font-size:11px;opacity:.7}.ss-r em{position:absolute;right:8px;top:6px;font-style:normal;font-size:18px}.ss-r.next{border-color:var(--y)}.ss-r.lock{opacity:.45;cursor:not-allowed}
+.ss-tab{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}.ss-tab th{text-align:left;font:900 10px var(--font);letter-spacing:1px;opacity:.6;padding:4px 6px}.ss-tab td{padding:5px 6px;border-top:1px solid rgba(255,255,255,.07)}.ss-tab td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;border:2px solid #16131f;vertical-align:-1px}.ss-tab tr.me td{color:var(--y);font-weight:800}
+.ss-champ{font:400 20px "Lilita One";color:var(--y);text-align:center}.ss-btns{display:flex;gap:8px;flex-wrap:wrap}.ss-btns .btn{flex:1}
+@media (max-width:640px){.ss-rounds{grid-template-columns:repeat(2,1fr)}.dr-race{top:74px}.rc-pos{font-size:30px}}
 @media (max-width:640px){.dr-chase{top:74px;min-width:200px;padding:6px 10px}.ch-t{font-size:18px}}
 .laps{position:absolute;left:16px;top:14px;background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:170px}
 .laps .t{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
@@ -1672,7 +1682,9 @@ let G = { sel: 'vanta', cfg: {} }; try { const s = JSON.parse(localStorage.getIt
 const cfg = id => { if (!G.cfg[id]) G.cfg[id] = DEF(id); const c = G.cfg[id], d = DEF(id); c.parts = { ...d.parts, ...c.parts }; c.perf = { ...d.perf, ...c.perf }; c.tune = { ...d.tune, ...c.tune }; return c; };
 let version = 0; const save = () => { version++; try { localStorage.setItem('dw-garage', JSON.stringify(G)); } catch (e) {} };
 function make(id) { if (id === 'vanta') return null; const V = L[id], c = cfg(id), M = mats(c.color, V.colors[1]), out = V.build(c, M); out.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); out.id = id; out.M = M; out.V = V; if (out.info.trailer) out.g.add(out.info.trailer.group); return out; }
-return { L, ALL, PERF, TUNE, spec: (id = G.sel) => spec(id, cfg(id)), stock: id => spec(id, DEF(id)), DEF, make, cfg, save, dummy: (suit = 0x2f5e9e) => rider(mats('#e4202f'), suit, 0xf4f4f4, { hip: [0.55, 0], back: 0.1, hand: [0.9, 0.35], hx: 0.22, foot: [0.2, 0.55], fx: 0.16, pants: 0x22202a }), get sel() { return G.sel; }, set sel(v) { G.sel = v; save(); }, get version() { return version; }, rider };
+// a stock copy in another colour, for AI racers and ghosts
+function makeAs(id, color) { const V = L[id]; if (!V) return null; const c = { ...DEF(id), color: color || DEF(id).color }, M = mats(c.color, V.colors[1]), out = V.build(c, M); out.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); out.id = id; out.M = M; out.V = V; return out; }
+return { L, ALL, PERF, TUNE, makeAs, spec: (id = G.sel) => spec(id, cfg(id)), stock: id => spec(id, DEF(id)), DEF, make, cfg, save, dummy: (suit = 0x2f5e9e) => rider(mats('#e4202f'), suit, 0xf4f4f4, { hip: [0.55, 0], back: 0.1, hand: [0.9, 0.35], hx: 0.22, foot: [0.2, 0.55], fx: 0.16, pants: 0x22202a }), get sel() { return G.sel; }, set sel(v) { G.sel = v; save(); }, get version() { return version; }, rider };
 })();
 window.VEH = VEH;
 
@@ -4260,6 +4272,110 @@ return { make };
 })();
 
 // =====================================================================
+// RACING SEASON on the Grand Prix circuit: five AI rivals in the same
+// kind of vehicle as yours, four rounds in different weather, points,
+// medals and a champion. Outside a race, your best lap comes back as a
+// see-through ghost to chase.
+// =====================================================================
+const RACE = (() => {
+const RIVALS = [['Blaze', '#e4202f'], ['Volt', '#20c4e4'], ['Rook', '#8a8f98'], ['Nova', '#9b5cff'], ['Duke', '#3fbf4a']];
+const ROUNDS = [{ name: 'Sunday Cup', wx: 'Clear', laps: 2, pace: 0.86 }, { name: 'Wet Weekend', wx: 'Rain', laps: 2, pace: 0.9 }, { name: 'Fog Festival', wx: 'Fog', laps: 2, pace: 0.94 }, { name: 'Storm Final', wx: 'Storm', laps: 3, pace: 0.98 }];
+const PTS = [25, 18, 15, 12, 10, 8], PAY = [60, 40, 30, 15, 15, 15], MED = ['🥇', '🥈', '🥉'];
+const WXI = { Clear: '☀️', Rain: '🌧️', Fog: '🌫️', Storm: '⛈️', Snow: '❄️' };
+function make(api) {
+  const { scene, C, stage } = api; let MAP = null;
+  const season = Object.assign({ round: 0, pts: {}, medals: [], done: false }, DW.LS.get('dw-season', {})); const saveS = () => DW.LS.set('dw-season', season);
+  const R = { on: false, ai: [], round: 0, laps: 2, t: 0, prog: 0, prevIdx: 0, finished: [], youDone: false, endT: 0 };
+  // ---------- track data: speed limits from how tight each corner is
+  let prof = null, PN = 0;
+  function profile(pace, grip) { const M = MAP, N = M.N, ds = M.total / N, tan = M.tan, aLat = 9.81 * Math.max(0.5, api.spec().grip) * 1.35 * grip, top = api.spec().top * pace, brake = 9.81 * Math.max(0.5, api.spec().grip) * 1.1 * grip, v = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const a = tan[(i - 10 + N) % N], b = tan[(i + 10) % N], k = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) / (20 * ds); v[i] = Math.min(top, Math.sqrt(aLat / Math.max(1e-4, k))); }
+    for (let pass = 0; pass < 2; pass++) for (let i = N - 1; i >= 0; i--) { const nx = v[(i + 1) % N]; v[i] = Math.min(v[i], Math.sqrt(nx * nx + 2 * brake * ds)); }
+    prof = v; PN = N; return { top, acc: api.spec().acc * pace, brake, ds }; }
+  const at = (s) => { const N = MAP.N, f = ((s % N) + N) % N, i = Math.floor(f), j = (i + 1) % N, u = f - i, p = MAP.pts[i], q = MAP.pts[j], n = MAP.nor[i], t = MAP.tan[i]; return { x: p.x + (q.x - p.x) * u, z: p.z + (q.z - p.z) * u, nx: n.x, nz: n.z, h: Math.atan2(t.x, t.z), i }; };
+  // ---------- the rival cars, same kind of vehicle as yours
+  function rivalIds() { const id = car3d.vehicle; return RIVALS.map(() => id === 'vanta' ? null : id); }
+  function model(id, color) { let o = null; if (id) o = VEH.makeAs(id, color); if (!o) { const ids = Object.keys(VEH.ALL).filter(k => k !== 'vanta' && VEH.ALL[k].cls === 'Car'); o = VEH.makeAs(ids[Math.floor(Math.random() * ids.length)], color); }
+    if (o.info.trailer) { o.g.remove(o.info.trailer.group); o.info.trailer = null; } const wl = []; o.g.traverse(x => { if (x.userData.wheel) wl.push({ spin: x.children.find(c => c.userData.spin) || x.children[0], front: x.userData.wheel === 'front', piv: x, r: x.userData.wr || 0.35 }); }); return { g: o.g, info: o.info, wl }; }
+  function clearAI() { for (const a of R.ai) { scene.remove(a.g); a.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); } R.ai = []; }
+  // ---------- start a round: grid, weather, lights
+  let P = null; const N = () => MAP.N;
+  function start(round) { MAP = api.MAP; if (MAP.name !== 'Circuit') { api.loadMap('Circuit'); MAP = api.MAP; } clearAI(); R.round = round; const rd = ROUNDS[round]; R.laps = rd.laps; api.setWeather(rd.wx);
+    P = profile(rd.pace, rd.wx === 'Clear' || rd.wx === 'Fog' ? 1 : rd.wx === 'Rain' ? 0.86 : 0.8); const sp = MAP.spawn[0], ids = rivalIds();
+    RIVALS.forEach(([name, col], k) => { const m = model(ids[k], col), s = sp - Math.floor(k / 2) * 11, lane = k % 2 ? 3 : -3; scene.add(m.g); R.ai.push({ name, col, ...m, s, prog: s - N(), o: lane, ot: lane, lane, v: 0, skill: 0.97 + Math.random() * 0.05 - k * 0.006, done: 0, bump: 0 }); });
+    api.startLights(); const slot = sp - 2 * 11 - 11, g = at(slot); C.x = g.x + g.nx * 3; C.z = g.z + g.nz * 3; C.h = g.h; C.idx = g.i; C.prevIdx = g.i; C.vx = C.vz = 0; C.lap = 1; C.lapT = 0; C.half = false;
+    Object.assign(R, { on: true, t: 0, prog: g.i - N(), prevIdx: g.i, finished: [], youDone: false, endT: 0, results: null }); hud.classList.add('on'); hideOv(); api.banner(`Round ${round + 1}: ${rd.name}`, 2200); DW.ev('race', 'start'); }
+  function stop() { R.on = false; clearAI(); hud.classList.remove('on'); }
+  // ---------- each step
+  function step(dt) { if (!R.on) return; MAP = api.MAP; if (MAP.name !== 'Circuit') return stop(); const hold = C.hold > 0;
+    // your progress round the lap, counted the same way as the AI's
+    { let d = C.idx - R.prevIdx; if (d > N() / 2) d -= N(); if (d < -N() / 2) d += N(); R.prog += d; R.prevIdx = C.idx; }
+    if (!hold) R.t += dt;
+    const you = { s: R.prog, o: (() => { const p = MAP.pts[C.idx], n = MAP.nor[C.idx]; return (C.x - p.x) * n.x + (C.z - p.z) * n.z; })(), v: Math.hypot(C.vx, C.vz) };
+    const lead = Math.max(you.s, ...R.ai.map(a => a.prog));
+    for (const a of R.ai) { if (hold) continue; const ds = P.ds;
+      // rubber band, gently: rivals far ahead ease off, ones far behind push
+      const gap = (a.prog - you.s) * ds, band = R.youDone ? 1 : gap > 120 ? 0.93 : gap < -120 ? 1.05 : 1;
+      const look = prof[Math.floor(((a.s + a.v * 0.6 / ds) % PN + PN) % PN)], tv = Math.min(prof[Math.floor((a.s % PN + PN) % PN)], look) * a.skill * band;
+      // traffic ahead: pick a lane to pass, or wait behind
+      let lim = 1e9; a.ot = a.lane; for (const b of [...R.ai, you]) { if (b === a) continue; const dS = (b === you ? b.s : b.prog) - a.prog, dO = b.o - a.o; if (dS > 0 && dS * ds < 14 && Math.abs(dO) < 2.8) { const side = b.o > 0 ? -1 : 1, want = clamp(b.o + side * 3.4, -MAP.HW + 1.6, MAP.HW - 1.6); if (Math.abs(want - b.o) > 2.6) a.ot = want; else lim = Math.min(lim, (b.v || 0) - 0.5); } }
+      const tgt = Math.min(tv, lim); a.v += clamp(tgt - a.v, -P.brake * dt, P.acc * Math.max(0.12, 1 - Math.pow(a.v / P.top, 3)) * dt); a.v = Math.max(0, a.v);
+      a.s += a.v * dt / ds; a.prog += a.v * dt / ds; a.o += clamp(a.ot - a.o, -3 * dt, 3 * dt);
+      if (a.bump > 0) a.bump -= dt;
+      if (!a.done && a.prog >= R.laps * N()) { a.done = R.t; R.finished.push({ name: a.name, col: a.col, t: R.t }); } }
+    // rubbing with you: you get pushed (and dented), they lose a little speed
+    for (const a of R.ai) { const p = at(a.s), x = p.x + p.nx * a.o, z = p.z + p.nz * a.o, dx = C.x - x, dz = C.z - z, d = Math.hypot(dx, dz), m = api.rC() + 1.05; a.x = x; a.z = z; a.h = p.h;
+      if (d < m && d > 1e-6) { const nx = dx / d, nz = dz / d; C.x += nx * (m - d); C.z += nz * (m - d); const avx = Math.sin(p.h) * a.v, avz = Math.cos(p.h) * a.v, vn = (avx - C.vx) * nx + (avz - C.vz) * nz; if (vn > 1.5) { api.impact(-nx, -nz, vn); C.vx += nx * vn * 0.5; C.vz += nz * vn * 0.5; a.v *= 0.85; } a.o -= (nx * p.nx + nz * p.nz) * (m - d) * 0.5; } }
+    // you cross the line for the last time
+    if (!R.youDone && R.prog >= R.laps * N()) { R.youDone = true; R.finished.push({ name: 'You', col: '#ffd83d', t: R.t, you: true }); const pos = R.finished.length; api.banner(pos <= 3 ? `${MED[pos - 1]} P${pos}! Race over` : `P${pos}. Race over`, 2600); try { SFX.play(pos === 1 ? 'levelup' : 'notify', 0.7); } catch (e) {} R.endT = 3.2; }
+    if (R.youDone && R.endT > 0 && (R.endT -= dt) <= 0) finish(); }
+  function finish() { // everyone still running is placed by how far round they are
+    const rest = R.ai.filter(a => !a.done).sort((a, b) => b.prog - a.prog); for (const a of rest) R.finished.push({ name: a.name, col: a.col, t: null, gap: Math.round((R.laps * N() - a.prog) * P.ds) });
+    const res = R.finished.slice(0, 6), pos = res.findIndex(r => r.you) + 1; res.forEach((r, i) => { season.pts[r.name] = (season.pts[r.name] || 0) + PTS[i]; });
+    const best = season.medals[R.round]; if (!best || pos < best) season.medals[R.round] = pos; DW.wallet.add(PAY[pos - 1] || 10, 'race'); DW.ev('race', { pos, round: R.round });
+    const last = R.round === ROUNDS.length - 1; if (R.round === season.round) season.round = Math.min(ROUNDS.length, season.round + 1); if (last) season.done = true; saveS();
+    R.results = { res, pos, last }; stop(); showResults(); }
+  // ---------- each frame: place the rival meshes and the race HUD
+  function render(dt) { if (R.on) { for (const a of R.ai) { if (a.x == null) { const p = at(a.s); a.x = p.x + p.nx * a.o; a.z = p.z + p.nz * a.o; a.h = p.h; } a.g.position.set(a.x, MAP.height ? MAP.height(a.x, a.z) : 0, a.z); a.g.rotation.y = a.h + (a.ot - a.o) * 0.03; for (const w of a.wl) if (w.spin) w.spin.rotation.x += a.v / w.r * dt; if (a.info.lean) a.info.lean.rotation.z = 0; }
+      const order = [{ you: true, p: R.prog, done: R.youDone ? R.finished.findIndex(f => f.you) : -1 }, ...R.ai.map(a => ({ p: a.prog, done: a.done ? R.finished.findIndex(f => f.name === a.name) : -1 }))].sort((x, y) => (x.done >= 0 ? -100 + x.done : 0) - (y.done >= 0 ? -100 + y.done : 0) || y.p - x.p), pos = order.findIndex(o => o.you) + 1, lap = clamp(Math.floor(R.prog / N()) + 1, 1, R.laps);
+      hud.querySelector('.rc-pos').innerHTML = `P${pos}<small>/6</small>`; hud.querySelector('.rc-lap').textContent = `LAP ${lap}/${R.laps}`; hud.querySelector('.rc-t').textContent = fmt(R.t); }
+    ghostFrame(); }
+  const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
+  // ---------- the HUD and the season screens
+  const hud = el('div', 'dr-race'); hud.innerHTML = '<b class="rc-pos">P6</b><div><div class="rc-lap">LAP 1/2</div><div class="rc-t">0:00.00</div></div>'; stage.append(hud);
+  const ov = el('div', 'dr-season'); stage.append(ov); for (const t of ['pointerdown', 'wheel', 'touchstart', 'keydown']) ov.addEventListener(t, e => e.stopPropagation(), { passive: true });
+  function hideOv() { ov.classList.remove('on'); }
+  function table() { const names = ['You', ...RIVALS.map(r => r[0])], cols = Object.fromEntries([['You', '#ffd83d'], ...RIVALS]); return names.map(n => [n, season.pts[n] || 0, cols[n]]).sort((a, b) => b[1] - a[1]).map(([n, p, c], i) => `<tr class="${n === 'You' ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${c}"></i>${n}</td><td>${p}</td></tr>`).join(''); }
+  function showSeason() { const next = Math.min(season.round, ROUNDS.length - 1), champ = season.done ? (['You', ...RIVALS.map(r => r[0])].map(n => [n, season.pts[n] || 0]).sort((a, b) => b[1] - a[1])[0][0]) : null;
+    ov.innerHTML = `<div class="ss-card"><button class="ss-x" aria-label="Close">✕</button><h3>🏆 Driftwire Season</h3><p>Four rounds on the Grand Prix circuit against five rivals in the same kind of vehicle as yours. Points for every finish: 25, 18, 15, 12, 10, 8.</p>
+      <div class="ss-rounds">${ROUNDS.map((r, i) => `<button class="ss-r ${i === next && !season.done ? 'next' : ''} ${i > season.round ? 'lock' : ''}" data-r="${i}" ${i > season.round ? 'disabled' : ''}><b>${i + 1}</b><span>${r.name}</span><small>${WXI[r.wx]} ${r.wx} · ${r.laps} laps</small><em>${season.medals[i] ? (MED[season.medals[i] - 1] || 'P' + season.medals[i]) : i > season.round ? '🔒' : ''}</em></button>`).join('')}</div>
+      <table class="ss-tab"><tr><th>#</th><th>Driver</th><th>Pts</th></tr>${table()}</table>
+      ${champ ? `<p class="ss-champ">${champ === 'You' ? '🏆 You are the champion!' : `🏆 ${champ} won the title. Try again?`}</p>` : ''}
+      <div class="ss-btns">${season.done ? '' : `<button class="btn on big" data-go>🏁 Race round ${next + 1}</button>`}<button class="btn" data-reset>↻ New season</button></div></div>`;
+    ov.classList.add('on'); ov.querySelector('.ss-x').onclick = hideOv; ov.querySelectorAll('.ss-r').forEach(b => b.onclick = () => { start(+b.dataset.r); api.focus(); });
+    const g = ov.querySelector('[data-go]'); if (g) g.onclick = () => { start(next); api.focus(); }; ov.querySelector('[data-reset]').onclick = () => { Object.assign(season, { round: 0, pts: {}, medals: [], done: false }); saveS(); showSeason(); }; }
+  function showResults() { const { res, pos, last } = R.results;
+    ov.innerHTML = `<div class="ss-card"><h3>${pos <= 3 ? MED[pos - 1] + ' ' : ''}You finished P${pos}</h3><p>${ROUNDS[R.round].name} · +${PTS[pos - 1]} points · +${PAY[pos - 1] || 10} coins</p>
+      <table class="ss-tab"><tr><th>#</th><th>Driver</th><th>Time</th><th>Pts</th></tr>${res.map((r, i) => `<tr class="${r.you ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${r.col}"></i>${r.name}</td><td>${r.t != null ? fmt(r.t) : '+' + r.gap + ' m'}</td><td>+${PTS[i]}</td></tr>`).join('')}</table>
+      <div class="ss-btns"><button class="btn on big" data-s>${last ? '🏆 Final standings' : '➡ Season standings'}</button><button class="btn" data-again>↻ Race it again</button></div></div>`;
+    ov.classList.add('on'); ov.querySelector('[data-s]').onclick = showSeason; ov.querySelector('[data-again]').onclick = () => { start(R.round); api.focus(); }; }
+  // ---------- ghost: your best lap on this map, replayed beside you
+  let gRec = [], gBest = null, gMesh = null, gKey = '', gAt = 0, gOn = DW.LS.get('dw-ghost-on', true);
+  const gMat = new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.28, depthWrite: false });
+  function gLoad() { MAP = api.MAP; const k = 'dw-ghost-' + MAP.name; if (k === gKey) return; gKey = k; gBest = DW.LS.get(k, null); if (gMesh) { scene.remove(gMesh); gMesh = null; } }
+  function gMake() { if (gMesh) scene.remove(gMesh); const id = gBest.v, o = id === 'vanta' ? { g: car3d.cloneCar() } : VEH.makeAs(id); gMesh = o.g; gMesh.traverse(m => { if (m.isMesh) { m.material = gMat; m.castShadow = false; } if (m.isLight) m.visible = false; }); gMesh.renderOrder = 2; scene.add(gMesh); }
+  function lapTick(lapT, startNew) { MAP = api.MAP; if (!MAP.laps || R.on) { gRec = []; return; } gLoad(); if (startNew) gRec = []; else if (gRec.length < 3000 && (!gRec.length || lapT - gRec[gRec.length - 1][0] >= 0.1)) gRec.push([+lapT.toFixed(2), +C.x.toFixed(2), +C.z.toFixed(2), +C.h.toFixed(3)]); }
+  function lapDone(t, best) { if (R.on || !MAP.laps) return; if (best && gRec.length > 20) { gBest = { t, v: car3d.vehicle, p: gRec }; DW.LS.set(gKey, gBest); if (gMesh) { scene.remove(gMesh); gMesh = null; } } gRec = []; }
+  function ghostFrame() { MAP = api.MAP; if (!MAP || !MAP.laps || R.on || !gOn) { if (gMesh) gMesh.visible = false; return; } gLoad(); if (!gBest) return; if (!gMesh) gMake();
+    const P2 = gBest.p, t = C.lapT || 0; while (gAt > 0 && P2[gAt][0] > t) gAt--; while (gAt < P2.length - 2 && P2[gAt + 1][0] <= t) gAt++; const a = P2[gAt], b = P2[gAt + 1] || a, u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0;
+    let dh = b[3] - a[3]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); gMesh.visible = C.hold <= 0 && t < gBest.t; gMesh.position.set(a[1] + (b[1] - a[1]) * u, 0, a[2] + (b[2] - a[2]) * u); gMesh.rotation.y = a[3] + dh * u; }
+  function ghostToggle() { gOn = !gOn; DW.LS.set('dw-ghost-on', gOn); return gOn; }
+  return { start, stop, step, render, showSeason, lapTick, lapDone, ghostToggle, get ghostOn() { return gOn; }, R, season, get on() { return R.on; } };
+}
+return { make, ROUNDS, RIVALS };
+})();
+
+// =====================================================================
 // SECTION 7 — DRIVE: the engine that runs every map
 // =====================================================================
 const drive = (() => {
@@ -4334,7 +4450,7 @@ function build() {
   const banner = (txt, ms = 1600) => { const b = $('#drBanner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); };
   function dispose(o) { o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture && !Object.values(DT).includes(m[k])) m[k].dispose(); m.dispose(); }); }); }
   function loadMap(name) {
-    if (typeof chase !== 'undefined' && chase.on) chase.stop();
+    if (chase.on) chase.stop(); if (race.on && name !== 'Circuit') race.stop();
     if (MAP) { scene.remove(MAP.group); dispose(MAP.group); }
     const K = { col: DK.collider() }; MAP = DRIVE_MAPS[name](K); MAP.col = K.col; mapName = name; scene.add(MAP.group);
     const P = SKY[MAP.sky]; skyU.uTop.value.set(P.top); skyU.uHor.value.set(P.hor); skyU.uGnd.value.set(P.gnd); skyU.uSunC.value.set(P.sunC); skyU.uGlow.value = P.glow; skyU.uSun.value.set(...(MAP.sunDir || P.sunPos)).normalize();
@@ -4438,8 +4554,8 @@ function build() {
     trailerStep();
     const slip = Math.abs(vs), speed = Math.hypot(C.vx, C.vz);
     if (!air && !bike && !hover && slip > 3 && speed > 8 && C.surf === 'road') { C.drift += slip * dt * 12; C.driftShow = 1; } else if (C.drift > 0) { C.driftShow -= dt * 1.4; if (C.driftShow <= 0) { if (C.drift > 300) banner('+' + Math.round(C.drift) + ' drift!', 1200); C.drift = 0; } }
-    if (MAP.laps) { const N = MAP.N; if (C.idx > N * 0.45 && C.idx < N * 0.55) C.half = true; const prevIdx = C.prevIdx ?? C.idx; if (prevIdx > N * 0.9 && C.idx < N * 0.1 && C.half) { C.half = false; if (C.lapT > 5) { C.last = C.lapT; if (live) DW.ev('lap', { map: MAP.name, t: C.lapT, veh: car3d.vehicle }); if (live && (!C.best || C.lapT < C.best)) { C.best = C.lapT; try { localStorage.setItem(bestKey(), C.best.toFixed(3)); } catch (e) {} banner('New best lap!'); try { SFX.play('levelup', 0.6); } catch (e) {} } else banner('Lap ' + (C.lap + 1), 900); C.lap++; } C.lapT = 0; } C.prevIdx = C.idx; }
-    if (C.hold <= 0) C.lapT += dt;
+    if (MAP.laps) { const N = MAP.N; if (C.idx > N * 0.45 && C.idx < N * 0.55) C.half = true; const prevIdx = C.prevIdx ?? C.idx; if (prevIdx > N * 0.9 && C.idx < N * 0.1 && C.half) { C.half = false; if (C.lapT > 5) { race.lapDone(C.lapT, live && (!C.best || C.lapT < C.best)); C.last = C.lapT; if (live) DW.ev('lap', { map: MAP.name, t: C.lapT, veh: car3d.vehicle }); if (live && (!C.best || C.lapT < C.best)) { C.best = C.lapT; try { localStorage.setItem(bestKey(), C.best.toFixed(3)); } catch (e) {} banner('New best lap!'); try { SFX.play('levelup', 0.6); } catch (e) {} } else banner('Lap ' + (C.lap + 1), 900); C.lap++; } C.lapT = 0; race.lapTick(0, true); } C.prevIdx = C.idx; }
+    if (C.hold <= 0) { C.lapT += dt; if (MAP.laps) race.lapTick(C.lapT, false); }
     if (live && speed > 5 && C.vdone !== car3d.vehicle) { C.vdone = car3d.vehicle; DW.ev('vdrive', car3d.vehicle); }
     const E = car3d.ENGINES[car3d.engineName()], gs = top / 72, G = [0, 13, 24, 35, 47, 60, 99].map(v => v * gs); let gr = 1; while (gr < 6 && Math.abs(vf) > G[gr]) gr++; if (gr !== C.gear && vf > 0) { C.gear = gr; C.shift = 0.12; }
     const lo = G[C.gear - 1], hi = G[C.gear], red = E ? E.red : 7800, idle = E ? E.idle : 900; C.rpm += ((vf < 0 ? idle * 2.5 : idle + clamp((Math.abs(vf) - lo) / (hi - lo), 0, 1) * (red - idle)) * (C.shift > 0 ? 0.75 : 1) + (I.thr && speed < 1 ? red * 0.35 : 0) + (air && I.thr ? red * 0.3 : 0) + (C.wheelie > 0.1 && I.thr ? red * 0.15 : 0) - C.rpm) * Math.min(1, dt * 10); C.rpm = Math.min(C.rpm, red); C.shift = (C.shift || 0) - dt;
@@ -4525,7 +4641,7 @@ function build() {
     for (let i = 0; i < SM; i++) { const s = sm[i]; s.t += dt; const k = s.t / s.life; if (k >= 1) { smA[i] = 0; continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vx *= 0.97; s.vz *= 0.97; if (MAP.gravity) s.vy -= 0.4 * dt; smP[i * 3] = s.x; smP[i * 3 + 1] = s.y; smP[i * 3 + 2] = s.z; smA[i] = 0.5 * (1 - k); smS[i] = 1.2 + k * 5; smC.set(s.col, i * 3); }
     smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = smG.attributes.s.needsUpdate = smG.attributes.c.needsUpdate = true; smoke.material.uniforms.h.value = H * 0.9;
     MAP.update && MAP.update(dt, t, C);
-    chase.step(Math.min(dt, 0.05)); chase.render(dt, t);
+    chase.step(Math.min(dt, 0.05)); chase.render(dt, t); race.step(Math.min(dt, 0.05)); race.render(dt);
     // dents catch up with the damage, a hurt engine smokes, and the condition and coins show by the speedo
     if (dentT > 0 && (dentT -= dt) <= 0) DMG.dent(car, car3d.vehicle);
     { const DP = DMG.perf(car3d.vehicle); if (DP.smoke && Math.random() < (DP.fire ? 0.7 : 0.35)) { const fz = (VI.boxMaxZ || 2) * 0.55; puff({ x: C.x + Math.sin(C.h) * fz, z: C.z + Math.cos(C.h) * fz }, { x: C.vx, z: C.vz }, DP.fire && Math.random() < 0.5 ? [1, 0.5, 0.15] : [0.22, 0.22, 0.24], C.y + (VI.hgt || 1.2) * 0.7); }
@@ -4544,10 +4660,16 @@ function build() {
   const wx = WEATHER.make(scene, renderer, { box: 18, height: 12, flake: 0.18, dome: 1600, fogFar: 95, boltDist: 320, boltH: 240 }); WEATHER.buttons('drWx', wx, 'dw-dr-wx');
   // police chases in Neon City
   const chase = CHASE.make({ scene, C, get MAP() { return MAP; }, impact, banner, rC: () => rC, spec: () => VS, stage });
-  function startChase() { if (mapName !== 'City') loadMap('City'); chase.start(); }
+  function startChase() { if (race.on) race.stop(); if (mapName !== 'City') loadMap('City'); chase.start(); }
+  // the racing season and lap ghosts on the circuit
+  const race = RACE.make({ scene, C, get MAP() { return MAP; }, impact, banner, rC: () => rC, spec: () => VS, stage, startLights, loadMap, focus: () => stage.focus({ preventScroll: true }),
+    setWeather: w => { wx.set(w, true); $$('#drWx .btn').forEach(b => b.classList.toggle('on', b.dataset.w === w)); } });
+  function season() { if (chase.on) chase.stop(); race.showSeason(); }
+  { const b = el('button', 'btn', '🏆 Season'); b.title = 'Race the season against five rivals'; b.onclick = e => { e.stopPropagation(); season(); }; $('#drTools').append(b);
+    const g = el('button', 'btn' + (race.ghostOn ? ' on' : ''), '👻 Ghost'); g.title = 'Race your best lap'; g.onclick = e => { e.stopPropagation(); g.classList.toggle('on', race.ghostToggle()); stage.focus({ preventScroll: true }); }; $('#drTools').append(g); }
   { const b = el('button', 'btn dr-chaseb', '🚨 Chase'); b.title = 'Start a police chase in Neon City'; b.onclick = e => { e.stopPropagation(); if (chase.on) chase.stop('Chase called off'); else startChase(); stage.focus({ preventScroll: true }); }; $('#drTools').append(b); }
   refreshCar(); loadMap('Circuit');
-  return { RG, wx, chase, startChase, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
+  return { RG, wx, chase, startChase, race, season, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
 }
 let last = 0, acc = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('drive', build); if (!vis && R) R.mute(); }), { threshold: 0.05, rootMargin: '200px 0px' }).observe(stage);
@@ -6305,7 +6427,7 @@ const T = { // titles and tags
   'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
   Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
-  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '🚨 Police chase': '🚨 Persecución', '🚨 Chase': '🚨 Persecución', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '🚨 Police chase': '🚨 Persecución', '🚨 Chase': '🚨 Persecución', '🏆 Season': '🏆 Temporada', '👻 Ghost': '👻 Fantasma', '🏆 Racing season': '🏆 Temporada de carreras', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
@@ -6555,7 +6677,7 @@ const M = {
   sound: { sub: '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.', groups: [], play: [['▶ Play the song', () => { try { audio.init(); if (!audio.playing) audio.play(true); } catch (e) {} }], ['Just look around']] },
   shader: { sub: 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.', groups: [['Scene', ['#fxScenes']], ['Quality', ['#fxRes']], ['Music', ['#fxMusic']]], play: [['▶ Start']] },
   physics: { sub: 'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.', groups: [['Mode', ['#pgModes']], ['Playground scene', ['#pgScenes']], ['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
-  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Weather', ['#drWx']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go], ['🚨 Police chase', s => { go(s); const r = window.DR && DR.R; r && r.startChase && r.startChase(); }]] },
+  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Weather', ['#drWx']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go], ['🚨 Police chase', s => { go(s); const r = window.DR && DR.R; r && r.startChase && r.startChase(); }], ['🏆 Racing season', s => { go(s); const r = window.DR && DR.R; r && r.season && r.season(); }]] },
   island: { sub: 'Kit’s island village. Set the time and the weather, then walk into any house and talk to everyone.', groups: [['Time of day', ['#isStage .clock']], ['Weather', ['#isWeather']]], play: [['▶ Explore']] },
   particles: { sub: 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.', groups: [], play: [['✨ Watch the show', () => { const a = $('#ptAuto'); if (a && !a.classList.contains('on')) a.click(); }], ['🖱️ Make your own', () => { const a = $('#ptAuto'); if (a && a.classList.contains('on')) a.click(); const c = $('#ptClear'); c && c.click(); }]] },
   voxel: { sub: 'An endless world of blocks to dig and build in. It is saved in your browser.', groups: [['World', ['#vxNew', '#vxDay', '#vxFar']]], play: [['▶ Play']] },
