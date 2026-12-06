@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Hero</title>
+<meta name="description" content="Pocket Hero: a pixel-art platformer. Make your own hero, then run, jump and fight through five lands, beat the bosses, buy gear and build your own levels. Free, no download.">
+<meta name="theme-color" content="#241c3a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE an old handheld game box: bold, pixel-chunky and cheerful
+   IDEA everything is built from pixels: Kit's 32×32 sprites, a pixel font, bevelled block buttons
+   PICTURE the live pixel world, always running behind the menus
+   COLOUR night-purple panels, cream text, sunny yellow and leaf green buttons, each land brings its own sky
+   TYPE Pixelify Sans for everything
+   LAYOUT a full-screen pixel canvas; menus float on top as bevelled panels */
+:root{--ink:#16131f;--panel:#241c3a;--panel2:#2f2550;--cream:#fff4d6;--y:#ffd23d;--g:#5fd35a;--pk:#ff5ea8;--bl:#3fb6ff;--mute:#a59fc0;--f:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--cream);font:500 17px/1.3 var(--f);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
+button{font:inherit;color:inherit;cursor:pointer}
+/* ---------- bevelled block buttons */
+.b{--c:var(--y);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 20px/1 var(--f);padding:12px 22px;border:4px solid var(--ink);border-radius:0;background:var(--c);color:var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.28),inset 4px 4px 0 rgba(255,255,255,.45),4px 4px 0 rgba(0,0,0,.55);white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+.b:hover{filter:brightness(1.08)}
+.b:active{transform:translate(2px,2px);box-shadow:inset 4px 4px 0 rgba(0,0,0,.28),2px 2px 0 rgba(0,0,0,.55)}
+.b:focus-visible,.land:focus-visible,.tool:focus-visible,.chip:focus-visible,.swatch:focus-visible,.hs:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.b.green{--c:var(--g)}.b.pink{--c:var(--pk)}.b.blue{--c:var(--bl)}.b.white{--c:#e8e2f6}
+.b.sm{font-size:15px;padding:8px 12px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.28),inset 3px 3px 0 rgba(255,255,255,.45),3px 3px 0 rgba(0,0,0,.55)}
+.b.big{font-size:28px;padding:16px 36px}
+.b.round{width:50px;height:50px;padding:0;font-size:22px}
+.b.eq{--c:#5c6680;color:#d6d0ea}
+.b.poor{--c:#8a85a0;color:#2b2140}
+/* ---------- screens and panels */
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));z-index:10;overflow:auto}
+.screen.on{display:flex;animation:pop .2s steps(4)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--panel);border:4px solid var(--ink);box-shadow:inset 0 0 0 4px var(--panel2),8px 8px 0 rgba(0,0,0,.6);padding:24px 22px 20px;max-width:100%;position:relative}
+.card h2{font:600 30px/1 var(--f);margin:0 0 6px;color:var(--y);text-transform:uppercase}
+.ribbon{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--pk);color:#fff;font:600 20px/1 var(--f);padding:8px 20px;border:4px solid var(--ink);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.35),4px 4px 0 rgba(0,0,0,.55);white-space:nowrap;text-transform:uppercase;text-shadow:2px 2px 0 var(--ink)}
+.dim{background:rgba(10,8,24,.45)}
+.muted{color:var(--mute);font-size:15px}
+.gold{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:4px solid var(--ink);padding:4px 12px 4px 6px;font:600 19px var(--f);color:var(--y);box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.gold i{width:16px;height:20px;background:var(--y);border:3px solid var(--ink);display:inline-block;box-shadow:inset -3px 0 0 #e0a020,inset 2px 0 0 #fff7b0}
+/* ---------- title */
+#title{flex-direction:column;gap:16px;text-align:center;background:linear-gradient(rgba(10,8,24,0) 45%,rgba(10,8,24,.45))}
+.logo{font:700 clamp(54px,11vw,124px)/.9 var(--f);color:var(--y);text-transform:uppercase;text-shadow:0 6px 0 #e0702a,0 10px 0 var(--ink),6px 10px 0 var(--ink),-6px 10px 0 var(--ink),6px 0 0 var(--ink),-6px 0 0 var(--ink),0 -6px 0 var(--ink),6px -6px 0 var(--ink),-6px -6px 0 var(--ink);margin:0;animation:bob 1.6s steps(2) infinite}
+.logo span{color:#7ff3ff;text-shadow:0 6px 0 #3f7ad6,0 10px 0 var(--ink),6px 10px 0 var(--ink),-6px 10px 0 var(--ink),6px 0 0 var(--ink),-6px 0 0 var(--ink),0 -6px 0 var(--ink),6px -6px 0 var(--ink),-6px -6px 0 var(--ink)}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.tag{display:inline-block;background:var(--panel);border:4px solid var(--ink);padding:6px 14px;font:600 17px var(--f);box-shadow:4px 4px 0 rgba(0,0,0,.55);color:var(--cream)}
+.tbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+#contLand{font:600 16px var(--f);color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.corner{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:10px}
+.cornerL{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+.portrait{display:none;font:600 15px var(--f);color:#fff;text-shadow:2px 2px 0 var(--ink)}
+@media (orientation:portrait) and (max-width:700px){.portrait{display:block}}
+/* ---------- land map */
+.mapcard{width:min(980px,100%)}
+#lands{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0 6px}
+.land{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 12px;border:4px solid var(--ink);background:linear-gradient(var(--a),var(--b));box-shadow:inset -4px -4px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.3),4px 4px 0 rgba(0,0,0,.55);text-align:center;color:#fff}
+.land:not(:disabled):hover{transform:translateY(-3px)}
+.land .li{font-size:40px;line-height:1}
+.land b{font:600 18px/1.05 var(--f);text-transform:uppercase;text-shadow:2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink)}
+.land small{font:500 13px/1.15 var(--f);background:var(--panel);color:var(--cream);border:3px solid var(--ink);padding:3px 6px;min-height:34px;display:flex;align-items:center}
+.land .ln{position:absolute;top:-14px;left:-12px;width:30px;height:30px;background:var(--y);border:4px solid var(--ink);font:600 15px/22px var(--f);color:var(--ink)}
+.land.locked{filter:grayscale(.9) brightness(.6);cursor:not-allowed}
+.land.beat .ln{background:var(--g)}
+.land.next{animation:bob 1s steps(2) infinite}
+.maprow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.switch{display:inline-flex;align-items:center;gap:10px;font:600 17px var(--f);cursor:pointer}
+.switch input{appearance:none;width:52px;height:28px;background:#5c6680;border:4px solid var(--ink);position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff}
+.switch input:checked{background:var(--g)}.switch input:checked::after{left:26px}
+@media (max-width:760px){#lands{grid-template-columns:repeat(5,minmax(112px,1fr));overflow-x:auto;padding:16px 8px 10px}}
+/* ---------- shop */
+.shopcard{width:min(1100px,100%);max-height:calc(100% - 10px);display:grid;grid-template-columns:230px 1fr;gap:18px;padding:28px 20px 18px}
+.pv{background:linear-gradient(#4fa8e8,#bfe8ff);border:4px solid var(--ink);display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;align-self:start}
+#pvCanvas,#hvCanvas{width:100%;aspect-ratio:48/40;image-rendering:pixelated}
+#pvStats{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:100%;font-size:15px;color:var(--ink)}
+#pvStats div{display:flex;justify-content:space-between;background:var(--cream);border:3px solid var(--ink);padding:1px 7px}
+.shopR{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button,.chip{font:600 16px var(--f);padding:6px 12px;border:4px solid var(--ink);background:#e8e2f6;color:var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.55);text-transform:uppercase}
+.tabs button.on,.chip.on{background:var(--y)}
+#shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;overflow:auto;padding:4px 8px 10px 2px;min-height:0;flex:1;margin-top:12px}
+.item{background:var(--panel2);border:4px solid var(--ink);padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;position:relative}
+.item.equipped{background:#2a4a3a}
+.item canvas{width:80px;height:80px;image-rendering:pixelated;background:#3a3060;border:3px solid var(--ink)}
+.item b{font:600 17px/1.1 var(--f);color:var(--y)}
+.item p{margin:0;font-size:14px;color:var(--mute);line-height:1.2;flex:1}
+.item .tag{position:absolute;top:6px;left:6px;font-size:11px;padding:1px 5px;border-width:2px;box-shadow:none;text-transform:uppercase}
+.item.lookbtn{justify-content:center;background:#2f3a6a}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.chips span{font:600 12.5px var(--f);background:#1c4a2e;color:#b6f07a;border:2px solid var(--ink);padding:0 5px}
+.chips span.neg{background:#5a1c2e;color:#ff9ab0}
+.item .b{margin-top:4px;width:100%}
+@media (max-width:760px){.shopcard{grid-template-columns:1fr}.pv{flex-direction:row}#pvCanvas{width:120px}}
+/* ---------- hero creator */
+.herocard{width:min(980px,100%);max-height:calc(100% - 10px);display:grid;grid-template-columns:260px 1fr;gap:18px;padding:28px 20px 18px}
+.herol{display:flex;flex-direction:column;gap:10px}
+.herol label{font:600 15px var(--f);color:var(--mute);text-transform:uppercase}
+#hName{font:600 20px var(--f);padding:8px 10px;border:4px solid var(--ink);background:var(--cream);color:var(--ink);width:100%}
+#hOpts{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px;min-height:0}
+.hgrp .lbl{display:block;font:600 14px var(--f);color:var(--mute);text-transform:uppercase;margin-bottom:6px;letter-spacing:.5px}
+.hair{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.hs{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:4px solid var(--ink);background:#3a3060;color:var(--cream);font:600 13px var(--f)}
+.hs canvas{width:56px;height:56px;image-rendering:pixelated}
+.herol .b{white-space:normal;text-align:center;line-height:1.1}
+.hs.on{background:var(--y);color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.swatch{width:34px;height:34px;border:4px solid var(--ink);padding:0;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.3)}
+.swatch.on{outline:4px solid #fff;outline-offset:0;transform:translateY(-2px)}
+@media (max-width:760px){.herocard{grid-template-columns:1fr}.herol{flex-direction:row;flex-wrap:wrap;align-items:center}#hvCanvas{width:120px}}
+/* ---------- pause, results, settings, help */
+.menu{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;text-align:center;padding-top:34px}
+.menu .b{width:100%}
+.res{width:min(480px,100%);text-align:center;padding-top:34px}
+#rStars{font-size:50px;line-height:1;margin:4px 0 6px;display:flex;justify-content:center;gap:8px}
+#rStars i{font-style:normal;color:#3a3060;text-shadow:3px 3px 0 var(--ink)}
+#rStars i.on{color:var(--y);animation:pop .3s steps(3) both}
+#rStars i:nth-child(2){animation-delay:.15s}#rStars i:nth-child(3){animation-delay:.3s}
+#rRows{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+#rRows div{display:flex;justify-content:space-between;background:var(--panel2);border:3px solid var(--ink);padding:6px 12px;font-size:17px}
+#rRows em{font-style:normal;font-size:13px;color:#fff;background:var(--pk);padding:0 6px;margin-left:6px;border:2px solid var(--ink)}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.set{width:min(480px,100%);padding-top:34px;display:flex;flex-direction:column;gap:14px}
+.set label.r{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;font:600 17px var(--f)}
+input[type=range]{appearance:none;height:16px;background:#5c6680;border:4px solid var(--ink);width:100%;border-radius:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:26px;background:var(--y);border:4px solid var(--ink);cursor:pointer;border-radius:0}
+input[type=range]::-moz-range-thumb{width:14px;height:20px;background:var(--y);border:4px solid var(--ink);cursor:pointer;border-radius:0}
+.help{width:min(720px,100%);padding-top:34px}
+.helpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 14px}
+.helpg div{background:var(--panel2);border:3px solid var(--ink);padding:10px 12px;font-size:16px}
+.helpg h3{margin:0 0 6px;font:600 18px var(--f);color:var(--y);text-transform:uppercase}
+kbd{font:600 14px var(--f);background:var(--cream);color:var(--ink);border:2px solid var(--ink);padding:0 5px;box-shadow:2px 2px 0 rgba(0,0,0,.55)}
+/* ---------- in-game buttons */
+#pauseBtn{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:none;width:46px;height:46px}
+body[data-mode=play] #pauseBtn{display:inline-flex}
+#pad{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none;z-index:4}
+body.touch[data-mode=play] #pad{display:flex}
+#pad div{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+#pad button{width:72px;height:72px;border:4px solid var(--ink);background:rgba(255,244,214,.5);box-shadow:inset -4px -4px 0 rgba(0,0,0,.2),inset 4px 4px 0 rgba(255,255,255,.4);font:600 28px var(--f);touch-action:none;display:grid;place-items:center;color:var(--ink);position:relative}
+#pad button.jump{width:88px;height:88px;background:rgba(95,211,90,.7)}
+#pad button.atk{background:rgba(255,210,61,.7)}
+#pad button.pot{width:54px;height:54px;font-size:22px;margin-bottom:44px}
+#pad button.pot b{position:absolute;right:-8px;bottom:-8px;font:600 14px/18px var(--f);width:22px;height:22px;background:var(--pk);color:#fff;border:2px solid var(--ink)}
+#pad button.press{transform:translate(2px,2px);background:rgba(255,255,255,.85)}
+/* ---------- build */
+#editor{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;background:var(--panel);padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
+.ed-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ed-top h2{font:600 26px var(--f);margin:0 6px 0 0;color:var(--y);text-transform:uppercase}
+.ed-name{font:600 18px var(--f);padding:7px 10px;border:4px solid var(--ink);background:var(--cream);color:var(--ink);min-width:0;width:200px}
+#edc{width:100%;height:min(46vh,420px);border:4px solid var(--ink);touch-action:none;cursor:crosshair;background:#4fa8e8;flex:none;image-rendering:pixelated}
+#edTools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border:4px solid var(--ink);background:#e8e2f6;color:var(--ink);min-width:66px;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.tool i{font-style:normal;font-size:22px;line-height:1}.tool span{font:600 13px var(--f);text-transform:uppercase}
+.tool.on{background:var(--y);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.55)}
+.ed-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.ed-row>div{display:flex;flex-direction:column;gap:6px}
+.ed-row .lbl{font:600 13px var(--f);letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.ed-grp{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:14px;padding:4px 10px}
+.lvchip{display:inline-flex;border:4px solid var(--ink);background:#e8e2f6;color:var(--ink)}
+.lvchip.on{background:var(--y)}
+.lvchip button{border:0;background:none;font:600 15px var(--f);padding:4px 9px}
+.lvchip button+button{border-left:3px solid var(--ink);padding:4px 8px}
+.ed-tip{font-size:15px;color:var(--mute);margin:0}
+#edScroll{max-width:none}
+/* ---------- toast */
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:var(--panel);color:var(--cream);border:4px solid var(--ink);padding:10px 16px;font:600 17px var(--f);box-shadow:4px 4px 0 rgba(0,0,0,.6);transition:.2s steps(3);z-index:30;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast b{color:var(--y)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+body.touch[data-mode=play] #toast{bottom:auto;top:70px}
+@media (max-height:520px){.card{padding:20px 16px 14px}.logo{font-size:clamp(46px,9vw,84px)}.b.big{font-size:22px;padding:12px 26px}#title{gap:10px}#pad button{width:62px;height:62px}#pad button.jump{width:76px;height:76px}.shopcard,.herocard{grid-template-columns:200px 1fr}#edc{height:44vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="title">
+<canvas id="cv" aria-label="Pocket Hero game"></canvas>
+<button id="pauseBtn" class="b white round" aria-label="Pause (Esc)" title="Pause (Esc)"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="1" y="1" width="5.5" height="18" rx="2" fill="currentColor"/><rect x="11.5" y="1" width="5.5" height="18" rx="2" fill="currentColor"/></svg></button>
+<div id="pad" aria-hidden="true">
+  <div><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button></div>
+  <div><button class="pot" data-k="potion" aria-label="Drink juice">🧃<b id="padJuice">2</b></button><button class="atk" data-k="attack" aria-label="Swing">⚔</button><button class="jump" data-k="jump" aria-label="Jump">⤒</button></div>
+</div>
+
+<section id="title" class="screen on">
+  <div class="cornerL"><span class="gold"><i></i><span class="goldN">0</span></span></div>
+  <div class="corner"><button class="b white round" data-open="help" aria-label="How to play">?</button><button class="b white round" data-open="settings" aria-label="Settings">⚙</button></div>
+  <h1 class="logo">Pocket <span>Hero</span></h1>
+  <span class="tag">⚔ Make a hero. Save five lands.</span>
+  <div class="tbtns"><button id="tPlay" class="b big green go">▶ Play</button></div>
+  <div class="tbtns"><button id="tHero" class="b blue">✂ My hero</button><button id="tShop" class="b pink">🛒 Shop</button><button id="tBuild" class="b white">🛠️ Build a level</button></div>
+  <div id="contLand"></div>
+  <div class="portrait">Turn your phone sideways for the best view</div>
+</section>
+
+<section id="map" class="screen dim">
+  <div class="card mapcard">
+    <span class="ribbon">Pick a land</span>
+    <div class="maprow" style="margin-top:4px"><span class="gold"><i></i><span class="goldN">0</span></span><span class="muted">Beat each land's boss to open the next one.</span></div>
+    <div id="lands"></div>
+    <div class="maprow"><button class="b white sm" data-back>← Back</button><label class="switch" id="hardRow" hidden><input type="checkbox" id="hardT"> 🔥 Hard mode</label><button id="mShop" class="b pink sm">🛒 Shop</button></div>
+  </div>
+</section>
+
+<section id="shop" class="screen dim">
+  <div class="card shopcard">
+    <span class="ribbon">The Shop</span>
+    <div class="pv"><canvas id="pvCanvas" class="px" width="48" height="40"></canvas><div id="pvStats"></div></div>
+    <div class="shopR">
+      <div class="maprow" style="margin:0 0 10px"><div class="tabs" style="margin:0"><button data-tab="gear">⚔ Gear</button><button data-tab="looks">🎨 Capes &amp; look</button><button data-tab="snacks">🧃 Snacks</button></div><span class="gold"><i></i><span class="goldN">0</span></span></div>
+      <div id="shopGrid"></div>
+      <div class="maprow"><button id="sBack" class="b white sm">← Map</button><span class="muted">Coins come from coins, foes and bosses.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen dim">
+  <div class="card menu">
+    <span class="ribbon">Paused</span>
+    <h2 id="pTitle">Lily Pond</h2>
+    <button id="pResume" class="b big green go">▶ Resume</button>
+    <button id="pRestart" class="b">↻ Restart land</button>
+    <div class="rbtns" style="margin:0"><button class="b white sm" data-open="settings">⚙ Settings</button><button class="b white sm" data-open="help">? How to play</button></div>
+    <button id="pQuit" class="b pink">🗺️ Quit to map</button>
+    <span class="muted">🧃 Berry juice left: <b id="pJuice">2</b></span>
+  </div>
+</section>
+
+<section id="result" class="screen dim">
+  <div class="card res">
+    <span class="ribbon" id="rTitle">Land saved!</span>
+    <div id="rStars"></div>
+    <div class="muted" id="rSub"></div>
+    <div id="rRows"></div>
+    <div class="muted" id="rHint"></div>
+    <div class="rbtns"><button id="rNext" class="b green go">▶ Next</button><button id="rMap" class="b white">🗺️ Map</button><button id="rShop" class="b pink">🛒 Shop</button></div>
+  </div>
+</section>
+
+<section id="settings" class="screen dim">
+  <div class="card set">
+    <span class="ribbon">Settings</span>
+    <label class="r">🎵 Music <input type="range" id="sMusic" min="0" max="100"></label>
+    <label class="r">🔊 Sounds <input type="range" id="sSfx" min="0" max="100"></label>
+    <label class="switch"><input type="checkbox" id="sShake"> Screen shake</label>
+    <div class="rbtns"><button id="sFull" class="b white sm">⛶ Full screen</button><button id="sReset" class="b white sm">🗑️ Start over</button></div>
+    <button class="b green" data-back>✔ Done</button>
+  </div>
+</section>
+
+<section id="help" class="screen dim">
+  <div class="card help">
+    <span class="ribbon">How to play</span>
+    <div class="helpg">
+      <div><h3>⌨️ Keyboard</h3><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run<br><kbd>Space</kbd> <kbd>↑</kbd> <kbd>W</kbd> jump (hold to go higher)<br><kbd>J</kbd> <kbd>X</kbd> <kbd>K</kbd> swing<br><kbd>Q</kbd> <kbd>E</kbd> drink berry juice<br><kbd>Esc</kbd> <kbd>P</kbd> pause</div>
+      <div><h3>📱 Touch</h3>◀ ▶ run<br>⤒ jump<br>⚔ swing<br>🧃 drink juice<br>⏸ top right to pause</div>
+      <div><h3>🎮 Controller</h3>Stick or D-pad: run<br>A: jump<br>X or B: swing<br>Y: juice<br>Start: pause</div>
+    </div>
+    <p>Make your hero, then run to the end of each land and beat its boss. Grab coins, buy better gear in the shop, and watch out for pits and thorns. Pass the flag halfway to save your spot. With the Build screen you can make your own levels and share them with a code.</p>
+    <button class="b green" data-back>✔ Got it</button>
+  </div>
+</section>
+
+<section id="hero" class="screen dim">
+  <div class="card herocard">
+    <span class="ribbon">Make your hero</span>
+    <div class="herol">
+      <div class="pv" style="width:100%"><canvas id="hvCanvas" class="px" width="48" height="40"></canvas></div>
+      <label for="hName">Name</label><input id="hName" maxlength="12" autocomplete="off" spellcheck="false">
+      <button id="hRand" class="b white sm">🎲 Random</button>
+      <button id="hDone" class="b green">✔ Done</button>
+      <span class="muted">You can change your look any time from the title screen or the shop.</span>
+    </div>
+    <div id="hOpts"></div>
+  </div>
+</section>
+
+<section id="editor" class="screen">
+  <div class="ed-top"><h2>🛠️ Build</h2><input class="ed-name" maxlength="24" aria-label="Level name"><button class="b green sm" data-a="play">▶ Play it</button><button class="b sm" data-a="save">💾 Save</button><button class="b white sm" data-a="undo">↶ Undo</button><span style="flex:1"></span><button class="b white sm" data-a="close">✕ Close</button></div>
+  <canvas id="edc"></canvas>
+  <input type="range" id="edScroll" min="0" max="100" value="0" aria-label="Scroll the level">
+  <div id="edTools"></div>
+  <div class="ed-row">
+    <div><span class="lbl">Land</span><div class="ed-grp" id="edLand"></div></div>
+    <div><span class="lbl">Length</span><div class="ed-grp" id="edLen"></div></div>
+    <div><span class="lbl">Boss</span><div class="ed-grp"><button class="chip" data-a="boss">👑 Boss before the flag</button></div></div>
+  </div>
+  <div class="ed-row">
+    <div><span class="lbl">My levels</span><div class="ed-grp" id="edList"></div></div>
+    <div><span class="lbl">Share</span><div class="ed-grp"><button class="chip" data-a="new">✨ New</button><button class="chip" data-a="copy">📋 Copy code</button><button class="chip" data-a="paste">📥 Paste code</button></div></div>
+  </div>
+  <p class="ed-tip">Pick a piece, then tap the level to place it. Drag sideways for long platforms and wide pits. Scroll with the slider or your mouse wheel.</p>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+<!--SCRIPTS-->
+</script>
+</body>
+</html>
