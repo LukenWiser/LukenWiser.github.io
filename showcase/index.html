@@ -442,6 +442,24 @@ html[data-pal=rose]{--bg:#1e0d14;--card:#2c1420;--btnBg:#4a1d2e;--btnHov:#5e263b
 .dw-lbsel{width:100%;background:#2a2438;color:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font:700 13px var(--font)}
 .dw-lb{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}.dw-lb li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:rgba(0,0,0,.18);border-radius:8px;padding:5px 8px;font:700 13px var(--font)}.dw-lb li.me{background:rgba(255,216,61,.18);color:var(--y)}.dw-lb li em{font-style:normal;font:400 15px "Lilita One"}.dw-lb li.empty{display:block;color:var(--mute)}
 .dw-ntoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:300;background:var(--card);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 #000;padding:8px 14px;font:800 13px var(--font);color:#fff;transition:.35s}.dw-ntoast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- game mode: the standalone games */
+.gm-bar{display:none}
+body.dw-game .gm-bar{display:flex;position:sticky;top:0;z-index:60;align-items:center;gap:10px;height:52px;padding:0 12px;background:rgba(19,16,27,.94);border-bottom:3px solid var(--ink)}
+.gm-logo{text-decoration:none}.gm-logo b{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--y);color:var(--ink);border:3px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 #000;font:400 17px "Lilita One"}
+.gm-name{font:400 22px "Lilita One";color:var(--gc,var(--y));white-space:nowrap;text-shadow:2px 2px 0 #000}
+.gm-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}.gm-tabs::-webkit-scrollbar{display:none}
+.gm-tabs a{flex:none;text-decoration:none;font:800 13px var(--font);padding:6px 12px;border-radius:99px;border:2px solid transparent;color:var(--mute)}.gm-tabs a:hover{color:#fff}.gm-tabs a.on{color:var(--ink);background:var(--gc,var(--y));border-color:var(--ink);box-shadow:3px 3px 0 #000}
+.gm-right{margin-left:auto;display:flex;gap:6px;align-items:center}.gm-right .dw-hbtn span:not(.av):not(.cn){display:none}.gm-right .dw-coinb span{display:inline!important}
+body.dw-game header.bar,body.dw-game footer,body.dw-game .dw-pbar,body.dw-game .dw-pn,body.dw-game .sec-head,body.dw-game .dw-launch{display:none!important}
+body.dw-game .sec.dw-cur{padding-top:14px}
+body.dw-game.gm-full .sec.dw-cur{padding:0;border:0;margin:0}
+body.dw-game.gm-full .sec.dw-cur>.wrap{max-width:none;padding:0}
+body.dw-game.gm-full .sec.dw-cur .stage{aspect-ratio:auto!important;height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:300px;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none;margin:0}
+body.dw-game.gm-full .sec.dw-cur .dw-tb{margin:6px 10px;min-height:32px;align-items:center}
+body.dw-game.gm-full #sprite .sp-grid{display:block}body.dw-game #sprite .side,body.dw-game #sprite .card.sheet{display:none}
+body.dw-game.gm-full #sprite .sp-stage{aspect-ratio:16/9!important;height:auto;width:min(100%,calc((100dvh - 96px)*16/9));margin:0 auto;background:#000}
+body.dw-game .dw-mcard.gm-title h3{font-size:clamp(40px,7vw,72px);color:var(--gc,var(--y));-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 #000}
+@media (max-width:640px){.gm-name{font-size:17px}.gm-tabs a{padding:5px 9px;font-size:12px}.gm-right .dw-hbtn:not(.dw-coinb){display:none}}
 </style>
 <section class="sec dw-launch" id="play" style="--c:var(--y)"><div class="wrap">
  <div class="sec-head"><div class="num">▶</div><h2><span data-i="Pick a showcase">Pick a showcase</span> <span class="tag" id="dwDone">0 / 14 visited</span></h2><p data-i="Tap one to open it. Inside, buttons take you to the showcases that go with it.">Tap one to open it. Inside, buttons take you to the showcases that go with it.</p></div>
@@ -7414,6 +7432,46 @@ function show() { let h = decodeURIComponent(location.hash.slice(1)); const s = 
 addEventListener('hashchange', show); show();
 return { show, REL };
 })();
+
+// =====================================================================
+// GAME MODE: the same code, built into a standalone game. A game page sets
+// window.DW_GAME before this bundle runs; then only that game's screens are
+// shown, full size, with a game bar on top instead of the Showcase header.
+// Coins, levels, achievements and the shop are shared across the whole site.
+// =====================================================================
+const GAME = (() => {
+const GAMES = {
+  drive: { name: 'Drift City', tag: 'Driving', c: '#ff8a3d', tabs: [['drive', '🏁 Drive'], ['model', '🔧 Garage']],
+    sub: 'Race the Grand Prix season, run from the police in Neon City, build your own tracks and tune 14 vehicles in the garage. Every dent stays until you fix it.' },
+  flight: { name: 'Skyline Aces', tag: 'Flight', c: '#4fe3ff', tabs: [['flight', '✈️ Fly'], ['model', '🎨 Paint shop']],
+    sub: 'Earn your licences in a stunt plane, a seaplane, a helicopter and a jet. Land on the carrier, win dogfights and race the rings over four maps.' },
+  kit: { name: 'Kit’s Quest', tag: 'Platformer', c: '#ff5ea8', tabs: [['sprite', '⚔️ Adventure'], ['ui', '🛒 Shop and gear']],
+    sub: 'Run, jump and fight through five lands and their bosses. Spend your gold on gear in the shop, then build your own levels and share them.' },
+  beat: { name: 'Beat Drive', tag: 'Rhythm', c: '#ffd83d', tabs: [['rhythm', '🥁 Play'], ['sound', '🎛️ Studio']],
+    sub: 'Hit the notes as they cross the line. Three songs, three difficulties, your own charts, and online leaderboards for every song.' },
+  lab: { name: 'Smash Lab', tag: 'Sandbox', c: '#9dff5c', tabs: [['smash', '💥 Smash'], ['physics', '🧪 Playground'], ['particles', '✨ Particles']],
+    sub: 'A physics sandbox: build things out of blocks and knock them down, play with water, jelly, ragdolls and Rube Goldberg machines, and fill the sky with 200,000 particles.' },
+};
+const id = window.DW_GAME, G = GAMES[id]; if (!G) return { GAMES };
+const ids = G.tabs.map(t => t[0]), FULL = new Set(['drive', 'model', 'flight', 'sprite', 'rhythm', 'smash', 'particles', 'physics']);
+document.body.classList.add('dw-game'); document.documentElement.dataset.game = id; document.documentElement.style.setProperty('--gc', G.c);
+// the game bar: logo back to the site, the game's name, its screens, and your coins and settings
+const bar = el('div', 'gm-bar'); bar.innerHTML = `<a class="gm-logo" href="../" title="More Driftwire games"><b>D</b></a><span class="gm-name">${G.name}</span><nav class="gm-tabs">${G.tabs.map(([s, t]) => `<a href="#${s}" data-s="${s}">${t}</a>`).join('')}</nav><span class="gm-right"></span>`;
+document.body.prepend(bar); const right = bar.querySelector('.gm-right');
+// keep the coin / profile, trophies and settings buttons from the Showcase header
+const moveBtns = () => { $$('header.bar .dw-hbtn').forEach(b => { if (!/All demos|Music/.test(b.textContent)) right.append(b); }); }; moveBtns(); setTimeout(moveBtns, 500);
+const fs = el('button', 'dw-hbtn', '⛶'); fs.title = 'Full screen'; fs.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} }; right.append(fs);
+// only this game's screens: anything else (or the Showcase home) goes to the first one
+function fix() { const h = decodeURIComponent(location.hash.slice(1)); if (!ids.includes(h)) { location.replace('#' + ids[0]); return; } $$('.gm-tabs a').forEach(a => a.classList.toggle('on', a.dataset.s === h)); document.body.classList.toggle('gm-full', FULL.has(h)); document.title = `${G.name} · Driftwire`; }
+addEventListener('hashchange', fix); fix();
+// each screen's start menu becomes the game's title screen
+function titles() { for (const s of ids) { const card = document.querySelector(`#${s} .dw-mcard`); if (!card || card.dataset.gm) continue; card.dataset.gm = 1; const h = card.querySelector('h3'), n = card.querySelector('.dw-mnum');
+    if (s === ids[0]) { h.textContent = G.name; if (n) n.textContent = `${G.tag} · a Driftwire game`; const p = card.querySelector('p'); if (p) p.textContent = G.sub; card.classList.add('gm-title'); }
+    else { if (n) n.textContent = G.name; } } }
+titles(); setTimeout(titles, 300); setTimeout(titles, 1500);
+return { GAMES, id, G };
+})();
+window.GAME = GAME;
 </script>
 </body>
 </html>
