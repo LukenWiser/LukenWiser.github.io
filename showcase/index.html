@@ -390,6 +390,27 @@ html[data-btn=neon] .stage{box-shadow:0 0 0 2px var(--pink),0 0 28px rgba(255,94
 .dw-vs{position:fixed;inset:0;z-index:260;display:grid;place-items:center;background:rgba(10,8,16,.75);padding:14px}
 .dw-keyc{cursor:pointer}.dw-keyc:hover{outline:2px solid var(--y)}.dw-keyc.wait{background:var(--y)!important;color:var(--ink)!important;animation:dwBlink .6s steps(2) infinite}
 @keyframes dwBlink{50%{opacity:.5}}
+/* main menus: a start screen on every showcase */
+.dw-mhost{position:relative}
+.dw-menu{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,16,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow:auto;border-radius:inherit}
+.dw-menu.off{display:none}
+.dw-mcard{width:min(760px,100%);max-height:100%;overflow:auto;background:rgba(22,19,31,.94);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 #000;padding:18px 22px 20px;color:#fff;text-align:left;scrollbar-width:thin}
+.dw-mnum{display:block;font:800 12px var(--font);letter-spacing:2px;text-transform:uppercase;color:var(--mc)}
+.dw-mcard h3{font:400 clamp(32px,5vw,52px)/1 "Lilita One",var(--font);margin:4px 0 6px;color:#fff;text-shadow:3px 3px 0 #000}
+.dw-mcard p{margin:0 0 6px;color:#d6d0e8;font-size:15px;line-height:1.4;max-width:60ch}
+.dw-mg{margin-top:12px}
+.dw-mg>.lbl{display:block;font:800 11px var(--font);letter-spacing:1.4px;text-transform:uppercase;color:var(--mute,#a49cbc);margin-bottom:6px}
+.dw-mslot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dw-mslot>:not(.btn):not(button):not(select){position:static!important;transform:none!important;inset:auto!important;max-width:none!important;width:auto!important;margin:0!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
+.dw-mslot .lbl{display:none}
+.dw-mslot .vbar{flex-direction:column;align-items:stretch!important;width:100%!important}
+.dw-mslot .vpick{max-width:100%}
+.dw-mslot select{font-size:14px;padding:8px 10px}
+.dw-mplay{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.dw-mplay .btn.big{font-size:18px;padding:12px 22px}
+.dw-tb .dw-mbtn{background:var(--y)!important;color:var(--ink)!important}
+.dw-menuon .sp-over{opacity:0!important}
+@media (max-width:640px){.dw-menu{padding:8px;align-items:flex-start}.dw-mcard{padding:14px}.dw-mcard p{font-size:14px}}
 /* pages: home shows the hero and the buttons, each showcase gets the screen to itself */
 body:not(.dw-page) .sec:not(.dw-launch){display:none}
 body.dw-page .hero,body.dw-page .dw-launch,body.dw-page .sec:not(.dw-cur){display:none}
@@ -763,7 +784,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
     <div class="fx-info" id="clInfo">—</div>
   <div class="fx-bar">
    <div class="grp"><button class="btn on" id="clGrab">✋ Grab</button><button class="btn" id="clCut">✂ Scissors</button><button class="btn" id="clBall">● Throw ball</button></div>
-   <div class="grp"><label class="sl2">Wind <input type="range" id="clWind" min="0" max="100" value="45"></label><label class="sl2">Gravity <input type="range" id="clGrav" min="0" max="100" value="50"></label></div>
+   <div class="grp" id="clEnv"><label class="sl2">Wind <input type="range" id="clWind" min="0" max="100" value="45"></label><label class="sl2">Gravity <input type="range" id="clGrav" min="0" max="100" value="50"></label></div>
    <div class="grp"><button class="btn" id="clPin">Pins: top</button><button class="btn" id="clReset">Reset</button></div>
   </div>
  </div>
@@ -5865,8 +5886,8 @@ function build() {
   const smB = el('button', 'btn', 'Smoke'); smB.onclick = e => { e.stopPropagation(); toggleSmoke(); }; function toggleSmoke() { smokeOn = !smokeOn; if (smokeOn) smokeC = (smokeC + 1) % SMK.length; smB.classList.toggle('on', smokeOn); smB.style.background = smokeOn ? `rgb(${SMK[smokeC].map(v => v * 255 | 0)})` : ''; }
   const invB = el('button', 'btn', 'Invert W/S'); invB.onclick = e => { e.stopPropagation(); DW.S.invert = !DW.S.invert; DW.LS.set('dw-settings', DW.S); const invert = DW.S.invert; invB.classList.toggle('on', invert); $('#flKeys').textContent = `A D roll · W S pitch (W = nose ${invert ? 'up' : 'down'}) · Shift/Ctrl throttle · X smoke · C camera`; };
   const rsB = el('button', 'btn', 'Runway'); rsB.onclick = e => { e.stopPropagation(); respawn(false); };
-  $('#flTools').append(smB, invB, rsB);
-  Object.keys(MAPS).forEach(n => { const b = el('button', 'btn', MAPS[n]); b.dataset.m = n; b.onclick = e => { e.stopPropagation(); loadMap(n, true); goLive(); }; $('#flMaps').append(b); });
+  invB.id = 'flInv'; livB.id = 'flLiv'; $('#flTools').append(smB, invB, rsB);
+  Object.keys(MAPS).forEach(n => { const b = el('button', 'btn', MAPS[n]); b.dataset.m = n; b.onclick = e => { e.stopPropagation(); loadMap(n, true); }; $('#flMaps').append(b); });
   if (matchMedia('(pointer:coarse)').matches && 'DeviceOrientationEvent' in window) { const tb = el('button', 'btn', 'Tilt to fly'); tb.onclick = async e => { e.stopPropagation(); try { if (DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return; } } catch (er) { return; } if (!tilt) { tilt = { on: false, g: 0, b: 0, b0: null }; addEventListener('deviceorientation', ev => { tilt.g = ev.gamma || 0; tilt.b = ev.beta || 0; if (tilt.b0 == null) tilt.b0 = tilt.b; }); } tilt.on = !tilt.on; tilt.b0 = null; tb.classList.toggle('on', tilt.on); goLive(); }; $('#flTools').append(tb); }
   // ---------- sound: a prop engine and wind, synthesized
   let snd = null; function startSound() { const ac = audio.ctx; if (snd || !ac) return; const out = ac.createGain(); out.gain.value = 0; out.connect(audio.bus()); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(out);
@@ -6071,7 +6092,7 @@ function build() {
   let nameT = 0; function select(i) { P.sel = (i + BAR.length) % BAR.length; iconC.forEach((c, k) => c.classList.toggle('on', k === P.sel)); $('#vxName').textContent = NAMES[BAR[P.sel]]; $('#vxName').classList.add('on'); nameT = 1.4; } select(0);
   const flyB = el('button', 'btn', 'Fly'), farB = el('button', 'btn', low ? 'Far view' : 'Near view'), dayB = el('button', 'btn', 'Night'), newB = el('button', 'btn', 'New world');
   flyB.onclick = e => { e.stopPropagation(); P.fly = !P.fly; flyB.classList.toggle('on', P.fly); }; farB.onclick = e => { e.stopPropagation(); RD = RD > 3 ? 3 : 6; farB.textContent = RD > 3 ? 'Near view' : 'Far view'; };
-  let tod = 0.3; dayB.onclick = e => { e.stopPropagation(); tod = tod > 0.25 && tod < 0.75 ? 0.82 : 0.3; }; newB.onclick = e => { e.stopPropagation(); newWorld(); }; $('#vxTools').append(flyB, farB, dayB, newB);
+  let tod = 0.3; dayB.onclick = e => { e.stopPropagation(); tod = tod > 0.25 && tod < 0.75 ? 0.82 : 0.3; }; newB.onclick = e => { e.stopPropagation(); newWorld(); }; newB.id = 'vxNew'; dayB.id = 'vxDay'; farB.id = 'vxFar'; $('#vxTools').append(flyB, farB, dayB, newB);
   // ---------- input: pointer lock on desktop, drag-to-look and buttons on touch
   let live = false; const keys = {}, look = { dx: 0, dy: 0 }, demo = { ang: 0 };
   const goLive = () => { if (live) return; live = true; stage.classList.add('live'); stage.focus({ preventScroll: true }); try { audio.init(); } catch (e) {} if (!P.spawned) spawn(P.x, P.z); };
@@ -6347,6 +6368,9 @@ const P = {
   smash: 'Cientos de bloques, cada uno un cuerpo rígido real que se inclina, se desliza, se apila y rueda. El motor de física está escrito desde cero para esta página, sin bibliotecas: divide cada cuadro en una docena de pasos para que las pilas se mantengan firmes, duerme las piezas que ya se asentaron y parte los bloques en dos cuando algo los golpea fuerte. Elige un edificio y dispara el cañón, suelta una bomba, balancea la bola de demolición o agarra bloques y lánzalos. Arrastra el cielo para mirar alrededor.',
 };
 const T = { // titles and tags
+  '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir',
+  'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
   Looks: 'Estilo', Upgrades: 'Mejoras', Tune: 'Ajustes', Dyno: 'Dinamómetro', 'All 14': 'Los 14', Cars: 'Autos', Trucks: 'Camiones', Bikes: 'Motos', 'Weird ones': 'Raros', Finish: 'Acabado', Engine: 'Motor', Tires: 'Llantas', Suspension: 'Suspensión', Weight: 'Peso', Nitro: 'Nitro', Stock: 'De fábrica', Street: 'Calle', Sport: 'Deportivo', Race: 'Carreras', Slicks: 'Lisas', 'Off-road': 'Todoterreno', Lowered: 'Rebajada', Lifted: 'Elevada', Light: 'Ligero', Featherweight: 'Pluma', None: 'Nada',
@@ -6409,6 +6433,51 @@ if (S.lang === 'es' || (!S.lang && /^es\b/i.test(navigator.language || ''))) set
 return { setLang, get lang() { return lang; } };
 })();
 window.I18N = I18N;
+
+// =====================================================================
+// MAIN MENUS: every showcase opens on a start screen. The map, scene,
+// environment and setup choices live here instead of on top of the demo,
+// which keeps running behind the menu. "Menu" in the toolbar brings it back.
+// =====================================================================
+const menus = (() => {
+const SEC = DW.SEC;
+const go = s => { s.stage.focus({ preventScroll: true }); s.stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
+const M = {
+  model: { sub: 'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.', groups: [['Vehicle', ['#model .vbar']], ['Scene', ['#envs']]], play: [['🔧 Open the garage']] },
+  sprite: { sub: 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.', groups: [['Colour palette', ['#spPals']]], play: [['▶ Play', go]] },
+  ui: { sub: 'Kit’s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.', groups: [], play: [['▶ Open the menus']] },
+  sound: { sub: '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.', groups: [], play: [['▶ Play the song', () => { try { audio.init(); if (!audio.playing) audio.play(true); } catch (e) {} }], ['Just look around']] },
+  shader: { sub: 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.', groups: [['Scene', ['#fxScenes']], ['Quality', ['#fxRes']], ['Music', ['#fxMusic']]], play: [['▶ Start']] },
+  physics: { sub: 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.', groups: [['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
+  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go]] },
+  island: { sub: 'Kit’s island village. Set the time and the weather, then walk into any house and talk to everyone.', groups: [['Time of day', ['#isStage .clock']], ['Weather', ['#isWeather']]], play: [['▶ Explore']] },
+  particles: { sub: 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.', groups: [], play: [['✨ Watch the show', () => { const a = $('#ptAuto'); if (a && !a.classList.contains('on')) a.click(); }], ['🖱️ Make your own', () => { const a = $('#ptAuto'); if (a && a.classList.contains('on')) a.click(); const c = $('#ptClear'); c && c.click(); }]] },
+  voxel: { sub: 'An endless world of blocks to dig and build in. It is saved in your browser.', groups: [['World', ['#vxNew', '#vxDay', '#vxFar']]], play: [['▶ Play']] },
+  flight: { sub: 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.', groups: [['Map', ['#flMaps']], ['Options', ['#flInv', '#flLiv']]], play: [['✈️ Fly', go]] },
+  smash: { sub: 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.', groups: [['What to smash', ['#smBuild']]], play: [['💥 Start smashing']] },
+};
+const made = {};
+function make(id) { const s = SEC[id], d = M[id]; if (!s || !s.stage || !d) return null; s.stage.classList.add('dw-mhost');
+  const m = el('div', 'dw-menu off'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', s.name + ' menu');
+  m.innerHTML = `<div class="dw-mcard" style="--mc:${s.c}"><small class="dw-mnum">${s.num} · ${s.tag}</small><h3>${s.name}</h3><p>${d.sub}</p><div class="dw-mgroups">${d.groups.map(([l], i) => `<div class="dw-mg" data-g="${i}"><span class="lbl">${l}</span><div class="dw-mslot"></div></div>`).join('')}</div><div class="dw-mplay">${d.play.map(([t], i) => `<button class="btn ${i ? '' : 'on '}big" data-p="${i}">${t}</button>`).join('')}</div></div>`;
+  m.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { e.stopPropagation(); close(id); const f = d.play[+b.dataset.p][1]; if (f) f(s); else s.stage.focus({ preventScroll: true }); DW.ev('menu', id); });
+  // the menu owns the input while it is open, so the demo behind it does not react
+  for (const t of ['pointerdown', 'wheel', 'touchstart']) m.addEventListener(t, e => e.stopPropagation(), { passive: true });
+  s.stage.addEventListener('keydown', e => { if (m.classList.contains('off')) return; if (e.target.closest && e.target.closest('.dw-menu') && ['Enter', ' ', 'Tab'].includes(e.key)) return; e.stopImmediatePropagation(); if (e.key === 'Enter') m.querySelector('[data-p="0"]').click(); }, true);
+  s.stage.append(m); made[id] = { m, s, d }; fill(id); return made[id]; }
+// controls are moved (not copied) into the menu, so they keep working exactly as before; some only exist once the demo has started, so keep looking
+function fill(id) { const o = made[id]; if (!o) return; o.d.groups.forEach(([, sels], i) => { const slot = o.m.querySelector(`[data-g="${i}"] .dw-mslot`); for (const sel of sels) { const n = document.querySelector(sel); if (n && !slot.contains(n)) slot.append(n); } slot.parentNode.style.display = slot.children.length ? '' : 'none'; }); }
+let poll = null;
+function open(id) { const o = made[id] || make(id); if (!o) return; o.m.classList.remove('off'); o.s.stage.classList.add('dw-menuon'); fill(id); try { if (document.activeElement && o.s.stage.contains(document.activeElement)) document.activeElement.blur(); if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+  clearInterval(poll); let n = 0; poll = setInterval(() => { fill(id); if (++n > 40 || o.m.classList.contains('off')) clearInterval(poll); }, 400); setTimeout(() => { const b = o.m.querySelector('[data-p="0"]'); b && b.focus({ preventScroll: true }); }, 60); }
+function close(id) { const o = made[id]; if (!o) return; o.m.classList.add('off'); o.s.stage.classList.remove('dw-menuon'); }
+// a Menu button at the front of each showcase's toolbar
+for (const id in M) { const s = SEC[id]; if (!s || !s.el) continue; const tb = s.el.querySelector('.dw-tb'); if (!tb) continue; const b = el('button', 'dw-mbtn'); b.type = 'button'; b.innerHTML = '<span>☰ Menu</span>'; b.title = 'Main menu'; b.onclick = e => { e.stopPropagation(); open(id); }; tb.prepend(b); make(id); }
+// open the menu whenever you arrive at a showcase
+function arrive() { const id = decodeURIComponent(location.hash.slice(1)); if (!M[id]) return; open(id); if (innerWidth < 820) setTimeout(() => { const st = SEC[id].stage, y = st.getBoundingClientRect().top + scrollY - 64; scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }, 120); }
+addEventListener('hashchange', arrive); arrive();
+return { open, close, M };
+})();
 
 // =====================================================================
 // PAGES: a home page with a button for every showcase, and each showcase
