@@ -757,6 +757,18 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .cl-stage canvas{display:block;width:100%;height:100%}
 .cl-stage.cut canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext y='22' font-size='22'%3E✂%3C/text%3E%3C/svg%3E") 6 6,crosshair}
 .cl-stage canvas{cursor:grab}
+.cl-stage .pg-cv,.cl-stage .pg-water{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}
+.cl-stage .pg-cv{z-index:3;cursor:crosshair}.cl-stage .pg-water{z-index:4;pointer-events:none;filter:url(#pgGoo);opacity:.82}
+.pg-ui{display:none;position:absolute;inset:0;pointer-events:none;z-index:5}
+.pg-on .pg-cv,.pg-on .pg-water,.pg-on .pg-ui{display:block}
+.pg-on>canvas:not(.pg-cv):not(.pg-water),.pg-on>.fx-bar,.pg-on>#clInfo{visibility:hidden}
+.pg-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pg-msg{font:400 26px "Lilita One",var(--font);color:#fff;text-shadow:3px 3px 0 #000;opacity:0;transition:opacity .3s}.pg-msg.on{opacity:1}
+.pg-stats{font:700 12px ui-monospace,monospace;color:#cfc8e6;background:rgba(10,8,16,.7);border:2px solid #2d2640;border-radius:10px;padding:5px 9px;white-space:nowrap}
+.pg-bar{pointer-events:none}.pg-bar>*{pointer-events:auto}
+.pg-tools .btn span{font-size:15px}
+.pg-cut .pg-cv{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext y='22' font-size='22'%3E✂%3C/text%3E%3C/svg%3E") 6 6,crosshair}
+@media (max-width:820px){.pg-bar{left:8px;right:8px;bottom:8px;gap:6px}.pg-tools{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.pg-tools::-webkit-scrollbar{display:none}.pg-tools .btn{font-size:0!important;padding:5px 8px;flex:none}.pg-tools .btn span{font-size:17px}.pg-bar .grp:last-child .btn{font-size:12px;padding:5px 8px}.pg-stats{display:none}}
 .flagbar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:thin}
 .flagb{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:#1c1828;border:3px solid var(--ink);border-radius:10px;padding:6px 6px 4px;box-shadow:3px 3px 0 #000;font:800 11px var(--font);color:var(--mute)}
 .flagb canvas{width:48px;height:32px;border-radius:3px;display:block}
@@ -779,7 +791,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 <!-- 06 -->
 <section class="sec" id="physics" style="--c:var(--orange)"><div class="wrap">
  <div class="sec-head"><div class="num">06</div><h2>Physics <span class="tag">Verlet</span></h2>
- <p>A flag made of 1,380 points linked by 2,700 springs, blowing in 3D wind. Grab it and drag it around: the grab holds a whole patch, so the cloth follows your hand. Switch on Scissors and swipe to cut it, then throw cannonballs through the holes. Pick any of 18 flags below.</p></div>
+ <p>Two physics toys, picked from the menu. The cloth flag is 1,380 points linked by 2,700 springs, blowing in 3D wind: grab it, cut it and throw cannonballs through the holes. The playground is a 2D sandbox of water, jelly blobs, ragdolls, ropes, boxes, dominoes, seesaws and fans, with a Rube Goldberg machine to run and your own to build.</p></div>
  <div class="stage cl-stage" id="clStage">
     <div class="fx-info" id="clInfo">—</div>
   <div class="fx-bar">
@@ -1181,9 +1193,9 @@ const K = (...k) => k, SECS = [
     kb: [[K('Drag'), 'Steer the scene'], [K('Buttons'), 'Switch scenes and colors']], pad: [], touch: [[K('Drag'), 'Steer'], [K('Buttons'), 'Scenes and colors']],
     tip: 'Pick a color swatch and watch the chrome blobs reflect it.',
     how: ['A tiny program runs on the graphics chip once for every single pixel, every frame. It traces a ray into a scene made only of maths, finds the surface and colors it.', [['Pixel', 'one ray each'], ['March', 'step to surface'], ['Light', 'normals + reflections'], ['Screen', 'millions a frame']]] },
-  { id: 'physics', st: '#clStage', name: 'Physics', tag: 'Cloth', c: '#ff8a3d', three: true, photo: true, pause: true, restart: () => window.CL && CL.reset(),
-    kb: [[K('Drag'), 'Grab the flag'], [K('Scissors'), 'Swipe to cut'], [K('Throw ball'), 'Fire a cannonball']], pad: [], touch: [[K('Drag'), 'Grab or cut'], [K('Buttons'), 'Tools, flags and pins']],
-    tip: 'Switch on Scissors and swipe across the flag to cut it, or pick a country flag below.',
+  { id: 'physics', st: '#clStage', name: 'Physics', tag: 'Cloth + playground', c: '#ff8a3d', three: true, photo: true, pause: true, restart: () => window.PG_ON ? PG.load() : window.CL && CL.reset(),
+    kb: [[K('Drag'), 'Grab the flag or anything in the playground'], [K('Scissors'), 'Swipe to cut cloth and ropes'], [K('Tools'), 'Playground: pick one, then click or drag to place it'], [K('Ramp', 'Rope', 'Fan'), 'Drag from start to end']], pad: [], touch: [[K('Drag'), 'Grab or cut'], [K('Tools'), 'Pick one, then tap or drag']],
+    tip: 'Open the menu and try the Playground. Pause it, add ramps and dominoes, then press Play to run your own Rube Goldberg machine.',
     how: ['The flag is 2,700 points joined by springs. Each frame every point moves with gravity and wind, then the springs pull neighbours back into shape, ten times over.', [['Points', '2,700'], ['Forces', 'wind + gravity'], ['Springs', '10 passes'], ['Mesh', 'textured cloth']]] },
   { id: 'drive', st: '#drStage', name: 'Drive', tag: '4 worlds', c: '#ffd83d', three: true, photo: true, pause: true, rot: true, restart: () => DW.key('#drStage', 'r'),
     kb: [[K('W', 'A', 'S', 'D'), 'Drive'], [K('Space'), 'Handbrake / wheelie'], [K('Shift'), 'Nitro (once fitted)'], [K('C'), 'Camera'], [K('L'), 'Lights'], [K('R'), 'Reset car']], pad: [[K('RT'), 'Gas'], [K('LT'), 'Brake'], [K('Stick'), 'Steer'], [K('A'), 'Handbrake / wheelie'], [K('X'), 'Nitro']], touch: [[K('◀', '▶'), 'Steer'], [K('GAS', 'BRAKE'), 'Drive'], [K('DRIFT'), 'Handbrake / wheelie'], [K('NOS'), 'Nitro']],
@@ -3601,7 +3613,7 @@ $('#clReset').onclick = () => reset();
 for (const k in FLAGS) { const b = el('button', 'flagb' + (k === flag ? ' on' : '')); b.dataset.f = k; const c = document.createElement('canvas'); c.width = 48; c.height = 32; const g = c.getContext('2d'); g.scale(48 / FW, 32 / FH); FLAGS[k](g); b.append(c, el('span', null, k === 'Korea' ? 'S. Korea' : k)); b.onclick = () => { if (R) R.setFlag(k); else flag = k; if (torn) reset(); }; $('#clFlags').append(b); }
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) { R = DW.safe('physics', build); if (R) R.setFlag(flag); } }), { threshold: 0.05, rootMargin: '200px 0px' }).observe(stage);
 let lt = 0, acc = 0, fc = 0, ft = 0;
-function loop(t) { requestAnimationFrame(loop); if (!vis || !R || DW.paused('physics')) { lt = t; return; } acc += Math.min(0.05, (t - lt) / 1000); lt = t; let n = 0; while (acc >= 1 / 60 && n < 3) { step(1 / 60); acc -= 1 / 60; n++; } if (n === 3) acc = 0; R.draw(); fc++; if (t - ft > 500) { $('#clInfo').innerHTML = `<b>${Math.round(fc * 1000 / (t - ft))}</b> fps · ${P.length} points · ${C.filter(c => c.on).length} springs${torn ? ` · ${torn} cut` : ''}`; fc = 0; ft = t; } }
+function loop(t) { requestAnimationFrame(loop); if (!vis || !R || DW.paused('physics') || window.PG_ON) { lt = t; return; } acc += Math.min(0.05, (t - lt) / 1000); lt = t; let n = 0; while (acc >= 1 / 60 && n < 3) { step(1 / 60); acc -= 1 / 60; n++; } if (n === 3) acc = 0; R.draw(); fc++; if (t - ft > 500) { $('#clInfo').innerHTML = `<b>${Math.round(fc * 1000 / (t - ft))}</b> fps · ${P.length} points · ${C.filter(c => c.on).length} springs${torn ? ` · ${torn} cut` : ''}`; fc = 0; ft = t; } }
 reset(); requestAnimationFrame(loop);
 return { reset, setMode, throwBall, get P() { return P; }, get C() { return C; }, cut, step };
 })();
@@ -5969,6 +5981,9 @@ const P = {
   smash: 'Cientos de bloques, cada uno un cuerpo rígido real que se inclina, se desliza, se apila y rueda. El motor de física está escrito desde cero para esta página, sin bibliotecas: divide cada cuadro en una docena de pasos para que las pilas se mantengan firmes, duerme las piezas que ya se asentaron y parte los bloques en dos cuando algo los golpea fuerte. Elige un edificio y dispara el cañón, suelta una bomba, balancea la bola de demolición o agarra bloques y lánzalos. Arrastra el cielo para mirar alrededor.',
 };
 const T = { // titles and tags
+  Mode: 'Modo', 'Playground scene': 'Escena del laboratorio', '🏳️ Cloth flag': '🏳️ Bandera de tela', '🧪 Playground': '🧪 Laboratorio', '⚙️ Rube Goldberg machine': '⚙️ Máquina de Rube Goldberg', '🌊 Water park': '🌊 Parque acuático', '🧍 Ragdoll stairs': '🧍 Escaleras de muñecos', '🟩 Jelly pile': '🟩 Montón de gelatina', '🌉 Rope bridge': '🌉 Puente de cuerda', '🧪 Empty sandbox': '🧪 Caja de arena vacía', 'Cloth + playground': 'Tela + laboratorio',
+  'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
+  Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
   '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
@@ -6036,6 +6051,176 @@ return { setLang, get lang() { return lang; } };
 window.I18N = I18N;
 
 // =====================================================================
+// PHYSICS PLAYGROUND — a 2D sandbox next to the cloth: water, jelly,
+// ragdolls, ropes, boxes, dominoes, seesaws and fans, and a Rube Goldberg
+// machine to build. One small Verlet engine: points, sticks and walls.
+// =====================================================================
+const playground = (() => {
+const stage = $('#clStage');
+const GB = { x: 1522, y: 754 }, W = 1600, H = 800, FLOOR = H - 46, G = 1500, SUB = 6, MAXP = 2600, MAXW = 900;
+const COLS = ['#ffd83d', '#ff5ea8', '#4fe3ff', '#9dff5c', '#ff8a3d', '#b46bff', '#f4f4f4'], INK = '#16131f';
+// ---------- DOM: a canvas for everything, a second one for water (made gooey by an SVG filter), and the tool bar
+const svgNS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.style.position = 'absolute';
+svg.innerHTML = '<filter id="pgGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter>'; document.body.append(svg);
+const cv = el('canvas', 'pg-cv'), wv = el('canvas', 'pg-water'), ui = el('div', 'pg-ui'), ctx = cv.getContext('2d'), wctx = wv.getContext('2d');
+const TOOLS = [['grab', '✋', 'Grab'], ['ball', '⚽', 'Ball'], ['box', '📦', 'Box'], ['jelly', '🟩', 'Jelly'], ['rag', '🧍', 'Ragdoll'], ['rope', '🪢', 'Rope'], ['water', '💧', 'Water'], ['ramp', '📏', 'Ramp'], ['domino', '🁢', 'Domino'], ['seesaw', '⚖️', 'Seesaw'], ['fan', '🌀', 'Fan'], ['cut', '✂️', 'Cut'], ['erase', '🧽', 'Erase']];
+ui.innerHTML = `<div class="pg-top"><div class="pg-msg" id="pgMsg"></div><div class="pg-stats" id="pgStats"></div></div><div class="fx-bar pg-bar"><div class="grp pg-tools">${TOOLS.map(([k, i, n]) => `<button class="btn${k === 'grab' ? ' on' : ''}" data-tool="${k}" title="${n}"><span>${i}</span> ${n}</button>`).join('')}</div><div class="grp"><button class="btn" id="pgRun">⏸ Pause</button><button class="btn" id="pgSlow">◷ Slow-mo</button><button class="btn" id="pgReset">↻ Reset</button><button class="btn" id="pgClear">🗑 Clear</button></div></div>`;
+stage.append(cv, wv, ui);
+// the mode and scene pickers (they live in the Physics main menu)
+const modes = el('div', 'grp'); modes.id = 'pgModes'; modes.innerHTML = '<button class="btn on" data-m="cloth">🏳️ Cloth flag</button><button class="btn" data-m="play">🧪 Playground</button>';
+const scenesEl = el('div', 'grp'); scenesEl.id = 'pgScenes'; const SCENES = { goldberg: '⚙️ Rube Goldberg machine', water: '🌊 Water park', ragdolls: '🧍 Ragdoll stairs', jelly: '🟩 Jelly pile', bridge: '🌉 Rope bridge', sandbox: '🧪 Empty sandbox' };
+scenesEl.innerHTML = Object.entries(SCENES).map(([k, n], i) => `<button class="btn${i ? '' : ' on'}" data-s="${k}">${n}</button>`).join('');
+const hold = el('div'); hold.style.display = 'none'; hold.append(modes, scenesEl); document.body.append(hold);
+// ---------- the world
+let pts = [], cons = [], bodies = [], segs = [], fans = [], goals = [], polys = [], emit = [], confetti = [], waterN = 0, scene = 'goldberg', running = true, slow = false, won = false, msgT = 0, t = 0;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function Body(kind, color) { const b = { kind, color, pts: [], cons: [], spin: 0 }; bodies.push(b); return b; }
+function P(x, y, r, im, b, w = 0) { if (pts.length >= MAXP) return null; const p = { x, y, ox: x, oy: y, r, im, b, w, f: w ? 0.02 : 0.08 }; pts.push(p); if (b) b.pts.push(p); return p; }
+function C(a, b, k = 1, edge = false, body = null, l) { const c = { a, b, l: l ?? dist(a, b), k, e: edge, body }; cons.push(c); if (body) body.cons.push(c); return c; }
+const room = n => pts.length + n <= MAXP;
+function ball(x, y, r = 22, color = COLS[1], mass = 1) { if (!room(1)) return; const b = Body('ball', color); const p = P(x, y, r, 1 / mass, b); p.f = 0.0005; return b; }
+function box(x, y, w, h, color = COLS[4], mass = 1, ang = 0, kind = 'box') { if (!room(4)) return; const b = Body(kind, color), c = Math.cos(ang), s = Math.sin(ang), im = 4 / mass;
+  const q = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([u, v]) => P(x + u * c - v * s, y + u * s + v * c, 3, im, b)); for (let i = 0; i < 4; i++) C(q[i], q[(i + 1) % 4], 1, true, b); C(q[0], q[2], 1, false, b); C(q[1], q[3], 1, false, b); return b; }
+function domino(x, y = FLOOR) { return box(x, y - 35, 14, 70, COLS[6], 0.6, 0, 'domino'); }
+function jelly(x, y, R = 46, color = COLS[3]) { const n = 16; if (!room(n + 1)) return; const b = Body('jelly', color), ring = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; ring.push(P(x + Math.cos(a) * R, y + Math.sin(a) * R, 6, 1.5, b)); }
+  for (let i = 0; i < n; i++) { C(ring[i], ring[(i + 1) % n], 0.9, true, b); C(ring[i], ring[(i + 2) % n], 0.15, false, b); } const cpt = P(x, y, 4, 1.5, b); ring.forEach(p => C(p, cpt, 0.04, false, b)); b.ring = ring; b.A0 = area(ring) ; return b; }
+function area(r) { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p.x * q.y - q.x * p.y; } return a / 2; }
+function ragdoll(x, y, color = COLS[Math.random() * 6 | 0], s = 1) { if (!room(11)) return; const b = Body('rag', color), J = (dx, dy, r = 8) => P(x + dx * s, y + dy * s, r * s, 1, b);
+  const head = J(0, -70, 15), chest = J(0, -42), pelvis = J(0, 0), eL = J(-22, -24), hL = J(-28, 0), eR = J(22, -24), hR = J(28, 0), kL = J(-10, 32), fL = J(-12, 64), kR = J(10, 32), fR = J(12, 64);
+  [[head, chest], [chest, pelvis], [chest, eL], [eL, hL], [chest, eR], [eR, hR], [pelvis, kL], [kL, fL], [pelvis, kR], [kR, fR]].forEach(([a, c]) => C(a, c, 1, false, b)); C(head, pelvis, 0.6, false, b); C(kL, kR, 0.08, false, b); C(eL, eR, 0.05, false, b); C(head, eL, 0.05, false, b); C(head, eR, 0.05, false, b);
+  b.j = { head, chest, pelvis, eL, hL, eR, hR, kL, fL, kR, fR }; return b; }
+function rope(x1, y1, x2, y2, pinA = true, pinB = false, color = '#c8925a') { const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(L / 16)); if (!room(n + 1)) return; const b = Body('rope', color), ps = [];
+  for (let i = 0; i <= n; i++) ps.push(P(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, 5, (i === 0 && pinA) || (i === n && pinB) ? 0 : 2, b)); ps[ps.length - 1].f = 0.05; for (let i = 0; i < n; i++) C(ps[i], ps[i + 1], 1, false, b); b.line = ps; return b; }
+function seesaw(x, y = FLOOR, len = 320) { if (!room(5)) return; const b = box(x, y - 70, len, 16, COLS[0], 1.6, 0, 'plank'); const pv = P(x, y - 70, 3, 0, b); b.pts.slice(0, 4).forEach(p => C(p, pv, 1, false, b)); polys.push({ pts: [[x - 34, y], [x + 34, y], [x, y - 62]], color: '#6b5a8a' }); segs.push({ x1: x - 30, y1: y, x2: x, y2: y - 60, t: 4, hidden: true }, { x1: x + 30, y1: y, x2: x, y2: y - 60, t: 4, hidden: true }); return b; }
+function ramp(x1, y1, x2, y2, t = 7, kind = 'wood') { segs.push({ x1, y1, x2, y2, t, kind }); }
+function fan(x, y, dx, dy) { const l = Math.hypot(dx, dy) || 1; fans.push({ x, y, dx: dx / l, dy: dy / l, a: 0 }); }
+function bucket(x, y, w = 90, h = 70) { ramp(x - w / 2, y - h, x - w / 2 + 8, y, 6, 'metal'); ramp(x - w / 2 + 8, y, x + w / 2 - 8, y, 6, 'metal'); ramp(x + w / 2 - 8, y, x + w / 2, y - h, 6, 'metal'); goals.push({ x0: x - w / 2 + 8, x1: x + w / 2 - 8, y0: y - h + 10, y1: y, hit: 0 }); }
+function clear() { pts = []; cons = []; bodies = []; segs = []; fans = []; goals = []; polys = []; emit = []; confetti = []; won = false; }
+function pour(x, y, n = 1, vx = 0) { for (let i = 0; i < n && waterN < MAXW; i++) { const p = P(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 14, 8, 1, null, 1); if (!p) return; p.ox = p.x - vx / 60; waterN++; } }
+// ---------- scenes
+function load(s = scene) { scene = s; clear(); waterN = 0; $$('#pgScenes .btn').forEach(b => b.classList.toggle('on', b.dataset.s === s)); msg(SCENES[s].replace(/^\S+ /, ''));
+  if (s === 'goldberg') { // a ball rolls down the zigzag, knocks over the dominoes, the last one pushes a ball off the shelf, it drops on the seesaw and flips a ball into the bucket
+    ramp(60, 100, 460, 190); ramp(545, 140, 545, 275, 7, 'metal'); ramp(545, 275, 160, 350); ramp(75, 300, 75, 405, 7, 'metal'); ramp(75, 405, 560, 470); ramp(560, 470, 1080, 470, 8, 'metal'); ball(90, 60, 24, COLS[1], 3);
+    for (let i = 0; i < 9; i++) box(650 + i * 46, 462 - 43, 14, 80, COLS[6], 0.4, 0, 'domino'); ball(1057, 462 - 25, 24, COLS[2], 5);
+    seesaw(1260, FLOOR, 320); ball(1400, FLOOR - 98, 16, COLS[3], 0.25); ramp(1446, FLOOR, 1446, FLOOR - 56, 6, 'metal'); bucket(GB.x, GB.y, 112, 84);
+  }
+  if (s === 'water') { ramp(80, 220, 560, 330); ramp(600, 420, 1000, 500); ramp(1000, 500, 1000, FLOOR, 8, 'metal'); ramp(1100, 560, 1100, FLOOR, 8, 'metal'); emit.push({ x: 120, y: 150, rate: 4, vx: 120 }); box(800, 380, 80, 40, COLS[4], 0.5); jelly(1300, 500, 40, COLS[5]); ball(1350, 300, 26, COLS[0], 0.4); fan(1560, 650, -1, 0); }
+  if (s === 'ragdolls') { for (let i = 0; i < 9; i++) ramp(260 + i * 120, 220 + i * 60, 380 + i * 120, 220 + i * 60, 7, 'wood'), ramp(380 + i * 120, 220 + i * 60, 380 + i * 120, 280 + i * 60, 7, 'wood'); ramp(120, 220, 260, 220); for (let i = 0; i < 3; i++) ragdoll(150 + i * 50, 120 - i * 40); ball(200, 60, 30, COLS[0], 2); }
+  if (s === 'jelly') { ramp(300, FLOOR, 300, 380, 8, 'metal'); ramp(1300, FLOOR, 1300, 380, 8, 'metal'); for (let i = 0; i < 14; i++) jelly(420 + (i % 5) * 170, 120 - Math.floor(i / 5) * 110, 38 + (i % 3) * 8, COLS[i % 6]); }
+  if (s === 'bridge') { ramp(0, 420, 420, 420, 10, 'rock'); ramp(420, 420, 420, FLOOR, 10, 'rock'); ramp(1180, 420, 1600, 420, 10, 'rock'); ramp(1180, 420, 1180, FLOOR, 10, 'rock'); const r = rope(420, 412, 1180, 412, true, true, '#c8925a'); for (let i = 2; i < r.line.length - 2; i += 3) { const p = r.line[i]; box(p.x, p.y - 12, 34, 10, '#9a6a44', 0.3); }
+    for (let i = 0; i < 4; i++) box(560 + i * 120, 200 - i * 60, 60, 60, COLS[i], 1.2); ragdoll(300, 300); }
+  if (s === 'sandbox') { ramp(200, 500, 600, 560); ball(300, 300); }
+  won = false; }
+// ---------- simulation
+const grid = new Map(), CS = 40, key = (i, j) => i * 4099 + j;
+function step(h) {
+  t += h; for (const e of emit) { e.acc = (e.acc || 0) + e.rate; while (e.acc >= 1) { e.acc--; pour(e.x, e.y, 1, e.vx); } }
+  const h2 = h * h;
+  for (const p of pts) { if (!p.im) continue; let ax = 0, ay = G; for (const f of fans) { const dx = p.x - f.x, dy = p.y - f.y, along = dx * f.dx + dy * f.dy, side = Math.abs(dx * f.dy - dy * f.dx); if (along > 0 && along < 600 && side < 60 + along * 0.15) { const s = 2600 * (1 - along / 600) * (p.w ? 0.6 : 1) * Math.min(4, p.im * 2 + 0.3); ax += f.dx * s; ay += f.dy * s; } }
+    const d = p.w ? 0.999 : 0.998, vx = (p.x - p.ox) * d, vy = (p.y - p.oy) * d; p.ox = p.x; p.oy = p.y; p.x += vx + ax * h2; p.y += vy + ay * h2; }
+  if (grab && grab.p) { const p = grab.p; p.x += (mouse.x - p.x) * 0.35; p.y += (mouse.y - p.y) * 0.35; }
+  for (let it = 0; it < 3; it++) {
+    for (const c of cons) { const a = c.a, b = c.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, w = a.im + b.im; if (!w) continue; const f = (d - c.l) / d / w * c.k; a.x += dx * f * a.im; a.y += dy * f * a.im; b.x -= dx * f * b.im; b.y -= dy * f * b.im; }
+    for (const b of bodies) if (b.ring) { const A = area(b.ring), r = b.ring, n = r.length; let per = 0; for (let i = 0; i < n; i++) per += dist(r[i], r[(i + 1) % n]); const k = clamp((b.A0 - A) / per * 0.6, -1.5, 1.5); if (A < b.A0 * 0.15) continue; for (let i = 0; i < n; i++) { const p = r[i], q = r[(i + 1) % n], ex = q.x - p.x, ey = q.y - p.y, l = Math.hypot(ex, ey) || 1, nx = ey / l, ny = -ex / l; p.x += nx * k * 0.5; p.y += ny * k * 0.5; q.x += nx * k * 0.5; q.y += ny * k * 0.5; } }
+  }
+  collide();
+}
+function collide() {
+  grid.clear(); for (const p of pts) { const k = key(Math.floor(p.x / CS), Math.floor(p.y / CS)); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(p); }
+  // point against point (water flows: it pushes apart close up, sticks together a little and shares its speed)
+  for (const p of pts) { const ci = Math.floor(p.x / CS), cj = Math.floor(p.y / CS); for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) { const L = grid.get(key(i, j)); if (!L) continue; for (const q of L) { if (q === p || (p.b && p.b === q.b) || q.x < p.x || (q.x === p.x && q.y <= p.y)) continue;
+    const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy, R = p.r + q.r; if (d2 > R * R * 1.7 || d2 < 1e-6) continue; const d = Math.sqrt(d2), w = p.im + q.im; if (!w) continue; const nx = dx / d, ny = dy / d;
+    if (p.w && q.w) { if (d < R * 0.95) { const o = (R * 0.95 - d) / w * 0.5; p.x -= nx * o * p.im; p.y -= ny * o * p.im; q.x += nx * o * q.im; q.y += ny * o * q.im; } else if (d < R * 1.3) { const o = (d - R) * 0.012; p.x += nx * o; p.y += ny * o; q.x -= nx * o; q.y -= ny * o; } const vx = (q.x - q.ox) - (p.x - p.ox), vy = (q.y - q.oy) - (p.y - p.oy); p.ox -= vx * 0.03; p.oy -= vy * 0.03; q.ox += vx * 0.03; q.oy += vy * 0.03; continue; }
+    if (d >= R) continue; const o = (R - d) / w; p.x -= nx * o * p.im; p.y -= ny * o * p.im; q.x += nx * o * q.im; q.y += ny * o * q.im; } } }
+  // points against the solid sides of boxes, dominoes, planks and jelly skins
+  for (const c of cons) { if (!c.e) continue; const a = c.a, b = c.b, x0 = Math.min(a.x, b.x) - 30, x1 = Math.max(a.x, b.x) + 30, y0 = Math.min(a.y, b.y) - 30, y1 = Math.max(a.y, b.y) + 30;
+    for (let i = Math.floor(x0 / CS); i <= Math.floor(x1 / CS); i++) for (let j = Math.floor(y0 / CS); j <= Math.floor(y1 / CS); j++) { const L = grid.get(key(i, j)); if (!L) continue; for (const p of L) { if (p.b && p.b === c.body) continue;
+      const ex = b.x - a.x, ey = b.y - a.y, ll = ex * ex + ey * ey || 1e-6; let u = ((p.x - a.x) * ex + (p.y - a.y) * ey) / ll; if (u < 0 || u > 1) continue; const qx = a.x + ex * u, qy = a.y + ey * u, dx = p.x - qx, dy = p.y - qy, d = Math.hypot(dx, dy), R = p.r + 2; if (d >= R || d < 1e-6) continue;
+      const nx = dx / d, ny = dy / d, wa = a.im * (1 - u) * (1 - u), wb = b.im * u * u, w = p.im + wa + wb; if (!w) continue; const o = (R - d) / w; p.x += nx * o * p.im; p.y += ny * o * p.im; a.x -= nx * o * a.im * (1 - u); a.y -= ny * o * a.im * (1 - u); b.x -= nx * o * b.im * u; b.y -= ny * o * b.im * u; } } }
+  // points against the fixed ramps, the floor and the walls, with friction
+  for (const p of pts) { if (!p.im) continue;
+    for (const s of segs) { const ex = s.x2 - s.x1, ey = s.y2 - s.y1, ll = ex * ex + ey * ey || 1; let u = Math.max(0, Math.min(1, ((p.x - s.x1) * ex + (p.y - s.y1) * ey) / ll)); const qx = s.x1 + ex * u, qy = s.y1 + ey * u, dx = p.x - qx, dy = p.y - qy, d = Math.hypot(dx, dy), R = p.r + s.t; if (d >= R || d < 1e-6) continue; const nx = dx / d, ny = dy / d; p.x = qx + nx * R; p.y = qy + ny * R; fric(p, nx, ny, p.f); }
+    if (p.y > FLOOR - p.r) { p.y = FLOOR - p.r; fric(p, 0, -1, p.f * 1.5); } if (p.x < p.r) { p.x = p.r; fric(p, 1, 0, 0.05); } if (p.x > W - p.r) { p.x = W - p.r; fric(p, -1, 0, 0.05); } if (p.y < -600) p.y = -600; }
+}
+function fric(p, nx, ny, f) { const vx = p.x - p.ox, vy = p.y - p.oy, vn = vx * nx + vy * ny, tx = vx - nx * vn, ty = vy - ny * vn; p.ox += tx * f; p.oy += ty * f; if (vn < 0) { p.ox += nx * vn * 0.25; p.oy += ny * vn * 0.25; } }
+// ---------- input: tools
+const mouse = { x: 0, y: 0, down: false }; let tool = 'grab', grab = null, drag = null, view = { s: 1, ox: 0, oy: 0 };
+const toWorld = e => { const r = cv.getBoundingClientRect(); const d = Math.min(devicePixelRatio || 1, 2); return { x: ((e.clientX - r.left) * d - view.ox) / view.s, y: ((e.clientY - r.top) * d - view.oy) / view.s }; };
+function nearest(x, y, R = 50, any = false) { let best = null, bd = R * R; for (const p of pts) { if (!any && !p.im) continue; const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } return best; }
+cv.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const m = toWorld(e); Object.assign(mouse, m, { down: true }); stage.focus({ preventScroll: true });
+  if (tool === 'grab') { const p = nearest(m.x, m.y); grab = p ? { p } : null; }
+  else if (['ramp', 'rope', 'fan', 'cut'].includes(tool)) drag = { x: m.x, y: m.y };
+  else if (tool === 'erase') erase(m.x, m.y);
+  else if (tool !== 'water') place(m.x, m.y); });
+cv.addEventListener('pointermove', e => { if (!on) return; const m = toWorld(e); if (tool === 'cut' && mouse.down) cut(mouse.x, mouse.y, m.x, m.y); Object.assign(mouse, m); });
+const up = e => { if (!mouse.down) return; mouse.down = false; grab = null; if (drag) { const m = mouse, dx = m.x - drag.x, dy = m.y - drag.y, L = Math.hypot(dx, dy);
+    if (tool === 'ramp' && L > 20) { ramp(drag.x, drag.y, m.x, m.y); sfx('tick'); } if (tool === 'rope' && L > 30) { const at = nearest(m.x, m.y, 30), st = nearest(drag.x, drag.y, 30); const r = rope(drag.x, drag.y, m.x, m.y, !st, false); if (r) { if (st) C(st, r.line[0], 1, false, r, 0); if (at && at.b !== r) C(r.line[r.line.length - 1], at, 1, false, r, 0); sfx('tick'); } }
+    if (tool === 'fan') { fan(drag.x, drag.y, L > 20 ? dx : 1, L > 20 ? dy : 0); sfx('tick'); } } drag = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+function place(x, y) { const c = COLS[Math.random() * 6 | 0]; let ok = true;
+  if (tool === 'ball') ok = !!ball(x, y, 16 + Math.random() * 14, c); if (tool === 'box') ok = !!box(x, y, 40 + Math.random() * 40, 40 + Math.random() * 30, c); if (tool === 'jelly') ok = !!jelly(x, y, 34 + Math.random() * 16, c); if (tool === 'rag') ok = !!ragdoll(x, y); if (tool === 'domino') ok = !!box(x, Math.min(y, FLOOR - 35), 14, 70, COLS[6], 0.6, 0, 'domino'); if (tool === 'seesaw') ok = !!seesaw(x, FLOOR);
+  if (!ok) msg('That is the limit: clear something first'); else { sfx('pop'); DW.ev('fx', 'pg-' + tool); } }
+function erase(x, y) { const p = nearest(x, y, 50, true); if (p) { if (p.w) { const r2 = 60 * 60; pts = pts.filter(q => !(q.w && (q.x - x) ** 2 + (q.y - y) ** 2 < r2)); waterN = pts.filter(q => q.w).length; } else if (p.b) removeBody(p.b); sfx('tick'); return; }
+  const si = segs.findIndex(s => { const ex = s.x2 - s.x1, ey = s.y2 - s.y1, u = Math.max(0, Math.min(1, ((x - s.x1) * ex + (y - s.y1) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(x - s.x1 - ex * u, y - s.y1 - ey * u) < 20 && !s.hidden; }); if (si >= 0) { segs.splice(si, 1); sfx('tick'); return; }
+  const fi = fans.findIndex(f => Math.hypot(f.x - x, f.y - y) < 40); if (fi >= 0) fans.splice(fi, 1); }
+function removeBody(b) { const S = new Set(b.pts); pts = pts.filter(p => !S.has(p)); cons = cons.filter(c => !S.has(c.a) && !S.has(c.b)); bodies = bodies.filter(x => x !== b); }
+function cut(x1, y1, x2, y2) { const hit = c => { const a = c.a, b = c.b, d = (x2 - x1) * (b.y - a.y) - (y2 - y1) * (b.x - a.x); if (!d) return false; const u = ((a.x - x1) * (b.y - a.y) - (a.y - y1) * (b.x - a.x)) / d, v = ((a.x - x1) * (y2 - y1) - (a.y - y1) * (x2 - x1)) / d; return u >= 0 && u <= 1 && v >= 0 && v <= 1; };
+  const n = cons.length; cons = cons.filter(c => !(c.body && (c.body.kind === 'rope' || c.body.kind === 'rag' || c.body.kind === 'jelly') && hit(c))); if (cons.length < n) { bodies.forEach(b => { if (b.kind === 'jelly' && b.ring) { const S = new Set(cons); if (b.cons.some(c => !S.has(c))) b.ring = null; } b.cons = b.cons.filter(c => cons.includes(c)); }); sfx('tick'); } }
+$$('.pg-tools .btn', ui).forEach(b => b.onclick = e => { e.stopPropagation(); tool = b.dataset.tool; $$('.pg-tools .btn', ui).forEach(x => x.classList.toggle('on', x === b)); stage.classList.toggle('pg-cut', tool === 'cut'); });
+$('#pgRun', ui).onclick = e => { e.stopPropagation(); running = !running; e.target.textContent = running ? '⏸ Pause' : '▶ Play'; };
+$('#pgSlow', ui).onclick = e => { e.stopPropagation(); slow = !slow; e.target.classList.toggle('on', slow); };
+$('#pgReset', ui).onclick = e => { e.stopPropagation(); load(); }; $('#pgClear', ui).onclick = e => { e.stopPropagation(); clear(); waterN = 0; };
+// ---------- drawing, in the Driftwire sticker style: thick ink outlines and hard colours
+const bgC = document.createElement('canvas');
+function drawBg(w, h) { bgC.width = w; bgC.height = h; const g = bgC.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a2140'); gr.addColorStop(1, '#120e1c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.save(); g.translate(view.ox, view.oy); g.scale(view.s, view.s); g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 0; x <= W; x += 80) { g.beginPath(); g.moveTo(x, -400); g.lineTo(x, FLOOR); g.stroke(); } for (let y = FLOOR; y > -400; y -= 80) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = '#3a3150'; g.fillRect(-2000, FLOOR, W + 4000, 400); g.fillStyle = '#ffd83d'; for (let x = -40; x < W; x += 80) { g.beginPath(); g.moveTo(x, FLOOR); g.lineTo(x + 40, FLOOR); g.lineTo(x + 20, FLOOR + 16); g.lineTo(x - 20, FLOOR + 16); g.fill(); } g.fillStyle = INK; g.fillRect(-2000, FLOOR - 3, W + 4000, 6); g.restore(); }
+function line(g, pts2, w, col) { g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts2.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.strokeStyle = INK; g.lineWidth = w + 7; g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+function poly(g, ps, col) { g.beginPath(); ps.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fillStyle = col; g.fill(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); }
+function draw() { const w = cv.width, h = cv.height; if (bgC.width !== w || bgC.height !== h) drawBg(w, h); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgC, 0, 0); ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
+  for (const g of goals) { ctx.fillStyle = g.hit >= (g.want || 1) ? 'rgba(157,255,92,.35)' : 'rgba(255,216,61,.12)'; ctx.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); ctx.fillStyle = g.hit >= (g.want || 1) ? '#9dff5c' : '#ffd83d'; ctx.font = '400 26px "Lilita One",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.hit >= (g.want || 1) ? 'DING!' : 'GOAL', (g.x0 + g.x1) / 2, g.y0 - 40); }
+  for (const p of polys) poly(ctx, p.pts.map(([x, y]) => ({ x, y })), p.color);
+  for (const s of segs) if (!s.hidden) line(ctx, [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }], s.t * 2, s.kind === 'metal' ? '#a8b4c4' : s.kind === 'rock' ? '#7a6a5a' : '#c8925a');
+  for (const f of fans) { f.a += 0.4; ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = 'rgba(79,227,255,.25)'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const o = ((t * 300 + i * 120) % 600); ctx.beginPath(); ctx.moveTo(f.dx * o - f.dy * (i - 2) * 18, f.dy * o + f.dx * (i - 2) * 18); ctx.lineTo(f.dx * (o + 40) - f.dy * (i - 2) * 18, f.dy * (o + 40) + f.dx * (i - 2) * 18); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fillStyle = '#2a2438'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(); ctx.rotate(f.a); ctx.fillStyle = '#4fe3ff'; for (let i = 0; i < 3; i++) { ctx.rotate(2.09); ctx.beginPath(); ctx.ellipse(0, -14, 7, 14, 0, 0, 7); ctx.fill(); } ctx.restore(); }
+  for (const b of bodies) { const P2 = b.pts;
+    if (b.kind === 'ball') { const p = P2[0]; b.spin += (p.x - p.ox) / p.r; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fillStyle = b.color; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(b.spin) * p.r, p.y + Math.sin(b.spin) * p.r); ctx.lineWidth = 3; ctx.stroke(); ctx.beginPath(); ctx.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.22, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); }
+    else if (b.kind === 'box' || b.kind === 'domino' || b.kind === 'plank') { poly(ctx, P2.slice(0, 4), b.color); if (b.kind === 'plank') { const pv = P2[4]; ctx.beginPath(); ctx.arc(pv.x, pv.y, 6, 0, 7); ctx.fillStyle = INK; ctx.fill(); } }
+    else if (b.kind === 'jelly') { const r = b.ring || P2.slice(0, 16), n = r.length; ctx.beginPath(); for (let i = 0; i <= n; i++) { const p = r[i % n], q = r[(i + 1) % n], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2; i ? ctx.quadraticCurveTo(p.x, p.y, mx, my) : ctx.moveTo(mx, my); } ctx.closePath(); ctx.fillStyle = b.color; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      const c = P2[16] || r[0]; ctx.fillStyle = INK; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(c.x + s * 10, c.y - 6, 4.5, 0, 7); ctx.fill(); }); ctx.beginPath(); ctx.arc(c.x, c.y + 4, 7, 0.2, Math.PI - 0.2); ctx.lineWidth = 3; ctx.stroke(); }
+    else if (b.kind === 'rag') { const j = b.j; [[j.chest, j.eL, j.hL], [j.chest, j.eR, j.hR], [j.pelvis, j.kL, j.fL], [j.pelvis, j.kR, j.fR], [j.chest, j.pelvis]].forEach(L => { if (L.every(p => pts.includes(p))) line(ctx, L, L.length === 2 ? 20 : 11, b.color); }); const hd = j.head; ctx.beginPath(); ctx.arc(hd.x, hd.y, hd.r + 2, 0, 7); ctx.fillStyle = '#f2c9a0'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      const a = Math.atan2(j.chest.y - hd.y, j.chest.x - hd.x) - Math.PI / 2; ctx.save(); ctx.translate(hd.x, hd.y); ctx.rotate(a); ctx.fillStyle = INK; ctx.fillRect(-7, -3, 3, 5); ctx.fillRect(4, -3, 3, 5); ctx.beginPath(); ctx.arc(0, 5, 4, 0, Math.PI); ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    else if (b.kind === 'rope') { const L = b.line.filter(p => pts.includes(p)); let run = []; for (let i = 0; i < b.line.length; i++) { const p = b.line[i], next = b.line[i + 1]; run.push(p); const linked = next && b.cons.some(c => (c.a === p && c.b === next) || (c.a === next && c.b === p)); if (!linked) { if (run.length > 1) line(ctx, run, 5, b.color); run = []; } } b.line.forEach(p => { if (!p.im) { ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fillStyle = '#a8b4c4'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } }); } }
+  if (drag && mouse.down) { ctx.setLineDash([10, 8]); line(ctx, [drag, mouse], tool === 'rope' ? 5 : 12, 'rgba(255,216,61,.7)'); ctx.setLineDash([]); }
+  for (const c of confetti) { ctx.fillStyle = c.c; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.fillRect(-5, -3, 10, 6); ctx.restore(); }
+  // water on its own layer
+  wctx.setTransform(1, 0, 0, 1, 0, 0); wctx.clearRect(0, 0, wv.width, wv.height); if (waterN) { wctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy); wctx.fillStyle = '#3fb8ff'; wctx.beginPath(); for (const p of pts) if (p.w) { wctx.moveTo(p.x + 13, p.y); wctx.arc(p.x, p.y, 13, 0, 7); } wctx.fill(); }
+  $('#pgStats', ui).textContent = `${pts.length.toLocaleString()} points · ${cons.length.toLocaleString()} sticks${waterN ? ' · ' + waterN + ' water' : ''}`; }
+function msg(s) { const m = $('#pgMsg', ui); m.textContent = s; m.classList.add('on'); msgT = 2.4; }
+const sfx = n => { try { SFX.play(n, 0.4); } catch (e) {} };
+// ---------- the loop, only while the playground is showing
+let on = false, vis = false, last = 0, acc = 0;
+new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting), { threshold: 0.05 }).observe(stage);
+// the world is fitted above the tool bar, so the floor and the goal are never hidden behind the buttons
+let fitKey = '';
+function resize() { const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr), bar = $('.pg-bar', ui), bt = bar ? bar.getBoundingClientRect().top - r.top - 8 : r.height, k = w + ',' + h + ',' + Math.round(bt); if (k === fitKey) return; fitKey = k;
+  if (cv.width !== w || cv.height !== h) { cv.width = wv.width = w; cv.height = wv.height = h; } const av = Math.max(h * 0.5, Math.min(h, bt * dpr)), s = Math.min(w / W, av / (FLOOR + 34)); view = { s, ox: (w - W * s) / 2, oy: av - (FLOOR + 20) * s }; bgC.width = 0; }
+function loop(now) { requestAnimationFrame(loop); if (!on || !vis || DW.paused('physics')) { last = now; return; } resize(); const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (running) { const h = 1 / 60 / SUB * (slow ? 0.3 : 1); acc += dt; let n = 0; while (acc >= 1 / 60 && n < 2) { for (let i = 0; i < SUB; i++) step(h); acc -= 1 / 60; n++; } if (n >= 2) acc = 0; if (mouse.down && tool === 'water') pour(mouse.x, mouse.y, 3); }
+  for (const g of goals) { g.hit = bodies.filter(b => b.kind === 'ball' && b.pts[0] && b.pts[0].x > g.x0 && b.pts[0].x < g.x1 && b.pts[0].y > g.y0 - 20 && b.pts[0].y < g.y1).length; if (g.hit >= (g.want || 1) && !won) { won = true; msg('Machine complete! 🔔'); try { SFX.play('levelup', 0.7); } catch (e) {} DW.ev('pg-win', scene); for (let i = 0; i < 80; i++) confetti.push({ x: (g.x0 + g.x1) / 2, y: g.y0, vx: (Math.random() - 0.5) * 900, vy: -300 - Math.random() * 700, r: 0, c: COLS[i % 6], life: 2.5 }); } }
+  for (const c of confetti) { c.vy += 1200 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 8; c.life -= dt; } confetti = confetti.filter(c => c.life > 0);
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#pgMsg', ui).classList.remove('on'); } draw(); }
+requestAnimationFrame(loop);
+// ---------- switching between the cloth and the playground
+function setMode(m) { on = m === 'play'; window.PG_ON = on; stage.classList.toggle('pg-on', on); $$('#pgModes .btn').forEach(b => b.classList.toggle('on', b.dataset.m === m)); if (on && !pts.length && !segs.length) load(scene); DW.LS.set('dw-pg-mode', m); }
+$$('#pgModes .btn').forEach(b => b.onclick = e => { e.stopPropagation(); setMode(b.dataset.m); });
+$$('#pgScenes .btn').forEach(b => b.onclick = e => { e.stopPropagation(); setMode('play'); load(b.dataset.s); });
+setMode(DW.LS.get('dw-pg-mode', 'cloth'));
+return { GB, load, setMode, step, get pts() { return pts; }, get bodies() { return bodies; }, get goals() { return goals; }, get won() { return won; }, SCENES };
+})();
+window.PG = playground;
+
+// =====================================================================
 // MAIN MENUS: every showcase opens on a start screen. The map, scene,
 // environment and setup choices live here instead of on top of the demo,
 // which keeps running behind the menu. "Menu" in the toolbar brings it back.
@@ -6049,7 +6234,7 @@ const M = {
   ui: { sub: 'Kit’s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.', groups: [], play: [['▶ Open the menus']] },
   sound: { sub: '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.', groups: [], play: [['▶ Play the song', () => { try { audio.init(); if (!audio.playing) audio.play(true); } catch (e) {} }], ['Just look around']] },
   shader: { sub: 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.', groups: [['Scene', ['#fxScenes']], ['Quality', ['#fxRes']], ['Music', ['#fxMusic']]], play: [['▶ Start']] },
-  physics: { sub: 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.', groups: [['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
+  physics: { sub: 'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.', groups: [['Mode', ['#pgModes']], ['Playground scene', ['#pgScenes']], ['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
   drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go]] },
   island: { sub: 'Kit’s island village. Set the time and the weather, then walk into any house and talk to everyone.', groups: [['Time of day', ['#isStage .clock']], ['Weather', ['#isWeather']]], play: [['▶ Explore']] },
   particles: { sub: 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.', groups: [], play: [['✨ Watch the show', () => { const a = $('#ptAuto'); if (a && !a.classList.contains('on')) a.click(); }], ['🖱️ Make your own', () => { const a = $('#ptAuto'); if (a && a.classList.contains('on')) a.click(); const c = $('#ptClear'); c && c.click(); }]] },
