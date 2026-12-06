@@ -442,24 +442,48 @@ html[data-pal=rose]{--bg:#1e0d14;--card:#2c1420;--btnBg:#4a1d2e;--btnHov:#5e263b
 .dw-lbsel{width:100%;background:#2a2438;color:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font:700 13px var(--font)}
 .dw-lb{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}.dw-lb li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:rgba(0,0,0,.18);border-radius:8px;padding:5px 8px;font:700 13px var(--font)}.dw-lb li.me{background:rgba(255,216,61,.18);color:var(--y)}.dw-lb li em{font-style:normal;font:400 15px "Lilita One"}.dw-lb li.empty{display:block;color:var(--mute)}
 .dw-ntoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:300;background:var(--card);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 #000;padding:8px 14px;font:800 13px var(--font);color:#fff;transition:.35s}.dw-ntoast.on{opacity:1;transform:translate(-50%,0)}
-/* ---------- game mode: the standalone games */
-.gm-bar{display:none}
-body.dw-game .gm-bar{display:flex;position:sticky;top:0;z-index:60;align-items:center;gap:10px;height:52px;padding:0 12px;background:rgba(19,16,27,.94);border-bottom:3px solid var(--ink)}
-.gm-logo{text-decoration:none}.gm-logo b{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--y);color:var(--ink);border:3px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 #000;font:400 17px "Lilita One"}
-.gm-name{font:400 22px "Lilita One";color:var(--gc,var(--y));white-space:nowrap;text-shadow:2px 2px 0 #000}
-.gm-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}.gm-tabs::-webkit-scrollbar{display:none}
-.gm-tabs a{flex:none;text-decoration:none;font:800 13px var(--font);padding:6px 12px;border-radius:99px;border:2px solid transparent;color:var(--mute)}.gm-tabs a:hover{color:#fff}.gm-tabs a.on{color:var(--ink);background:var(--gc,var(--y));border-color:var(--ink);box-shadow:3px 3px 0 #000}
-.gm-right{margin-left:auto;display:flex;gap:6px;align-items:center}.gm-right .dw-hbtn span:not(.av):not(.cn){display:none}.gm-right .dw-coinb span{display:inline!important}
-body.dw-game header.bar,body.dw-game footer,body.dw-game .dw-pbar,body.dw-game .dw-pn,body.dw-game .sec-head,body.dw-game .dw-launch{display:none!important}
-body.dw-game .sec.dw-cur{padding-top:14px}
-body.dw-game.gm-full .sec.dw-cur{padding:0;border:0;margin:0}
-body.dw-game.gm-full .sec.dw-cur>.wrap{max-width:none;padding:0}
-body.dw-game.gm-full .sec.dw-cur .stage{aspect-ratio:auto!important;height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:300px;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none;margin:0}
-body.dw-game.gm-full .sec.dw-cur .dw-tb{margin:6px 10px;min-height:32px;align-items:center}
-body.dw-game.gm-full #sprite .sp-grid{display:block}body.dw-game #sprite .side,body.dw-game #sprite .card.sheet{display:none}
-body.dw-game.gm-full #sprite .sp-stage{aspect-ratio:16/9!important;height:auto;width:min(100%,calc((100dvh - 96px)*16/9));margin:0 auto;background:#000}
-body.dw-game .dw-mcard.gm-title h3{font-size:clamp(40px,7vw,72px);color:var(--gc,var(--y));-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 #000}
-@media (max-width:640px){.gm-name{font-size:17px}.gm-tabs a{padding:5px 9px;font-size:12px}.gm-right .dw-hbtn:not(.dw-coinb){display:none}}
+/* ---------- game mode: the standalone games fill the whole window */
+body.dw-game{overflow:hidden;background:#000}
+body.dw-game header.bar,body.dw-game footer,body.dw-game .dw-pbar,body.dw-game .dw-pn,body.dw-game .sec-head,body.dw-game .dw-launch,body.dw-game .hero,body.dw-game .dw-tb,body.dw-game .dw-mini,body.dw-game .dw-mbtn{display:none!important}
+body.dw-game .sec{display:none!important}
+body.dw-game .sec.gm-on{display:block!important;position:fixed;inset:0;z-index:5;margin:0;padding:0;border:0;overflow:auto;background:#13101b}
+body.dw-game .sec.gm-on>.wrap{max-width:none;padding:0;height:100%}
+body.dw-game #drive.gm-on .stage,body.dw-game #model.gm-on .stage,body.dw-game #flight.gm-on .stage,body.dw-game #rhythm.gm-on .stage,body.dw-game #smash.gm-on .stage,body.dw-game #particles.gm-on .stage,body.dw-game #physics.gm-on .stage,body.dw-game #sprite.gm-on .stage{position:fixed!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none}
+body.dw-game #sprite .side,body.dw-game #sprite .card.sheet{display:none}body.dw-game #sprite .sp-grid{display:block}
+body.dw-game #spCanvas{width:100%;height:100%;object-fit:contain;background:#000}
+body.dw-game .sp-ed.on{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;overflow:auto}
+body.dw-game #ui.gm-on>.wrap,body.dw-game #sound.gm-on>.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 80px;height:auto}
+.gm-pause{display:none}
+body.dw-game .gm-pause{display:grid;place-items:center;position:absolute;right:10px;top:10px;z-index:35;width:44px;height:44px;border-radius:12px;background:rgba(22,19,31,.7);border:3px solid var(--ink);box-shadow:3px 3px 0 #000;color:#fff;cursor:pointer;padding:0}
+body.dw-game .sec:not(.gm-on) .gm-pause{display:none}
+body.dw-game #ui .gm-pause,body.dw-game #sound .gm-pause{position:fixed}
+.gm-pause svg{width:22px;height:22px;fill:currentColor}.gm-pause:hover{background:var(--gc,var(--y));color:var(--ink)}
+body.dw-game .dw-menuon .gm-pause{display:none}
+body.dw-game .minimap,body.dw-game .fl-rings,body.dw-game .rh-acc,body.dw-game .sm-stats,body.dw-game .fx-info,body.dw-game .panel-tog,body.dw-game .pg-stats,body.dw-game .vx-info{margin-right:54px}
+body.dw-game .car-panel{top:64px}
+.gm-back{display:none}body.dw-game .gm-back{display:inline-flex;position:fixed;left:12px;bottom:12px;z-index:36}
+/* the pause menu / title screen */
+body.dw-game .dw-menu{background:radial-gradient(ellipse at 50% 45%,rgba(8,6,14,.45),rgba(8,6,14,.9));padding:24px;align-items:center}
+body.dw-game .gm-card{width:min(1080px,100%);max-width:none;max-height:100%;display:flex;gap:26px;align-items:stretch;padding:24px 26px;overflow:hidden;border-top:6px solid var(--gc,var(--y))}
+body.dw-game .gm-card.gm-one{width:min(420px,100%)}
+.gm-l{flex:0 0 345px;display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin}
+.gm-r{flex:1;min-width:0;overflow:auto;border-left:2px solid rgba(255,255,255,.08);padding-left:24px;scrollbar-width:thin}
+.gm-r .dw-mgroups>.dw-mg:first-child{margin-top:0}
+.gm-l .dw-mnum{color:var(--gc,var(--y))}
+.gm-l p{font-size:13.5px;line-height:1.35}body.gm-started .gm-l p{display:none}
+.gm-l .dw-mplay{flex-direction:column;gap:7px;margin-top:12px}
+.gm-l .dw-mplay .btn{width:100%;justify-content:flex-start;text-align:left}
+.gm-l .dw-mplay .btn.big{font-size:17px;padding:8px 16px}.gm-l .dw-mplay .btn.big:first-child{font-size:20px;padding:11px 18px}
+.gm-l .dw-mg{margin-top:10px}.gm-l .gm-g .btn{font-size:12.5px;padding:5px 9px}
+.gm-l .gm-game .dw-mslot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gm-l .gm-game .btn{justify-content:flex-start;text-align:left}
+@media (max-width:820px),(max-height:460px){body.dw-game .dw-menu{padding:10px;align-items:flex-start}body.dw-game .gm-card{flex-direction:column;gap:6px;overflow:auto;padding:16px}.gm-l{flex:none;overflow:visible}.gm-r{flex:none;overflow:visible;border-left:0;padding-left:0}}
+@media (max-height:460px) and (min-width:700px){body.dw-game .gm-card{flex-direction:row;overflow:hidden}.gm-l,.gm-r{overflow:auto}.gm-l{flex:0 0 300px}body.dw-game .gm-card h3{font-size:34px}.gm-l p{display:none}}
+body.dw-game .gm-card h3{font-size:clamp(34px,4.6vw,54px);line-height:1;color:var(--gc,var(--y));-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 #000;margin:2px 0 6px}
+body.dw-game .gm-card .gm-resume{display:none}body.dw-game.gm-started .gm-card .gm-resume{display:inline-flex}
+body.dw-game .gm-g.gm-ctl .dw-mslot>*{position:static!important;display:flex;flex-wrap:wrap;gap:6px;max-width:none;background:none;border:0;padding:0;transform:none;box-shadow:none}
+body.dw-game .gm-g .btn{font-size:13px;padding:6px 10px}
+.gm-rhg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}.gm-rhg .btn{font-size:13px!important;padding:6px 10px!important}
 </style>
 <section class="sec dw-launch" id="play" style="--c:var(--y)"><div class="wrap">
  <div class="sec-head"><div class="num">▶</div><h2><span data-i="Pick a showcase">Pick a showcase</span> <span class="tag" id="dwDone">0 / 14 visited</span></h2><p data-i="Tap one to open it. Inside, buttons take you to the showcases that go with it.">Tap one to open it. Inside, buttons take you to the showcases that go with it.</p></div>
@@ -1483,7 +1507,7 @@ paintLauncher(); apply(); addEventListener('pointerdown', () => { try { audio.vo
 setInterval(() => { const s = active; if (!s || s.r || !s.canvas) return; const c = document.querySelector(s.canvas); if (c && c.width) { s.canvasPixel = s.id === 'sprite'; thumb(s, c); } }, 7000);
 // one purse of coins for the whole site: earned in the games, spent in the garage and the shops
 const wallet = (() => { let n = LS.get('dw-coins', 150); const subs = []; return { get n() { return n; }, add(k, why) { k = Math.round(k); if (!k) return; n = Math.max(0, n + k); LS.set('dw-coins', n); subs.forEach(f => { try { f(n, k, why); } catch (e) {} }); }, spend(k, why) { if (n < k) return false; this.add(-k, why); return true; }, on(f) { subs.push(f); } }; })();
-return { wallet, paintLauncher: () => paintLauncher(), ev() {}, on() {}, S, LS, gl, safe, paused, key, SEC, SECS, ext: EXT, settings, get active() { return active; }, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
+return { wallet, hold: (id, on) => { const s2 = SEC[id]; if (s2 && s2.stage) setHold(s2, on); }, overlay: (id, k) => SEC[id] && overlay(SEC[id], k), paintLauncher: () => paintLauncher(), ev() {}, on() {}, S, LS, gl, safe, paused, key, SEC, SECS, ext: EXT, settings, get active() { return active; }, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
 })();
 window.DW = DW;
 
@@ -7434,42 +7458,91 @@ return { show, REL };
 })();
 
 // =====================================================================
-// GAME MODE: the same code, built into a standalone game. A game page sets
-// window.DW_GAME before this bundle runs; then only that game's screens are
-// shown, full size, with a game bar on top instead of the Showcase header.
-// Coins, levels, achievements and the shop are shared across the whole site.
+// GAME MODE: the standalone games. A game page sets window.DW_GAME before
+// this bundle runs. The game then fills the whole window (and goes real
+// full screen when you start), there is no page around it, and every
+// setting and option lives in one pause menu: the ⏸ button, Esc or P.
+// Coins, levels, achievements and the shop are shared across the site.
 // =====================================================================
 const GAME = (() => {
 const GAMES = {
-  drive: { name: 'Drift City', tag: 'Driving', c: '#ff8a3d', tabs: [['drive', '🏁 Drive'], ['model', '🔧 Garage']],
+  drive: { name: 'Drift City', tag: 'Racing', c: '#ff8a3d', screens: { drive: '🏁 Drive', model: '🔧 Garage' },
     sub: 'Race the Grand Prix season, run from the police in Neon City, build your own tracks and tune 14 vehicles in the garage. Every dent stays until you fix it.' },
-  flight: { name: 'Skyline Aces', tag: 'Flight', c: '#4fe3ff', tabs: [['flight', '✈️ Fly'], ['model', '🎨 Paint shop']],
+  flight: { name: 'Skyline Aces', tag: 'Flight', c: '#4fe3ff', screens: { flight: '✈️ Fly', model: '🎨 Paint shop' },
     sub: 'Earn your licences in a stunt plane, a seaplane, a helicopter and a jet. Land on the carrier, win dogfights and race the rings over four maps.' },
-  kit: { name: 'Kit’s Quest', tag: 'Platformer', c: '#ff5ea8', tabs: [['sprite', '⚔️ Adventure'], ['ui', '🛒 Shop and gear']],
+  kit: { name: 'Kit’s Quest', tag: 'Platformer', c: '#ff5ea8', screens: { sprite: '⚔️ Adventure', ui: '🛒 Shop and gear' },
     sub: 'Run, jump and fight through five lands and their bosses. Spend your gold on gear in the shop, then build your own levels and share them.' },
-  beat: { name: 'Beat Drive', tag: 'Rhythm', c: '#ffd83d', tabs: [['rhythm', '🥁 Play'], ['sound', '🎛️ Studio']],
+  beat: { name: 'Beat Drive', tag: 'Rhythm', c: '#ffd83d', screens: { rhythm: '🥁 Play', sound: '🎛️ Studio' },
     sub: 'Hit the notes as they cross the line. Three songs, three difficulties, your own charts, and online leaderboards for every song.' },
-  lab: { name: 'Smash Lab', tag: 'Sandbox', c: '#9dff5c', tabs: [['smash', '💥 Smash'], ['physics', '🧪 Playground'], ['particles', '✨ Particles']],
+  lab: { name: 'Smash Lab', tag: 'Sandbox', c: '#9dff5c', screens: { smash: '💥 Smash', physics: '🧪 Playground', particles: '✨ Particles' },
     sub: 'A physics sandbox: build things out of blocks and knock them down, play with water, jelly, ragdolls and Rube Goldberg machines, and fill the sky with 200,000 particles.' },
 };
+// buttons that float over each screen in the Showcase; in the games they move into the pause menu
+const CONTROLS = { drive: ['#drTools'], flight: ['#flTools'], smash: ['#smAct'], physics: ['#clReset', '#pgRun', '#pgSlow', '#pgReset', '#pgClear'], particles: ['#ptAuto', '#ptClear'] };
 const id = window.DW_GAME, G = GAMES[id]; if (!G) return { GAMES };
-const ids = G.tabs.map(t => t[0]), FULL = new Set(['drive', 'model', 'flight', 'sprite', 'rhythm', 'smash', 'particles', 'physics']);
+const ids = Object.keys(G.screens), SEC = DW.SEC, first = ids[0];
+// the games use their own names and tips, not the Showcase ones
+ids.forEach(s => { if (SEC[s]) SEC[s].name = s === first ? G.name : G.screens[s].replace(/^\S+ /, ''); });
+const TIPS = { model: 'Pick any of the 14 vehicles, then try Upgrades and Tune. Whatever you build here is what you drive.',
+  sprite: 'Buy gear in the shop (pause menu → Shop and gear) and Kit fights with it. The Frost Spear gives her reach.',
+  ui: 'Drag items onto Kit to equip them. The shopkeeper will happily take your gold.',
+  smash: 'Pick Tower, then open the pause menu (Esc) for the Wrecking ball and Slow-mo.',
+  physics: 'Pause it, add ramps and dominoes, then press Play to run your own Rube Goldberg machine.' };
+Object.entries(TIPS).forEach(([k, t]) => { if (SEC[k] && ids.includes(k)) SEC[k].tip = t; });
 document.body.classList.add('dw-game'); document.documentElement.dataset.game = id; document.documentElement.style.setProperty('--gc', G.c);
-// the game bar: logo back to the site, the game's name, its screens, and your coins and settings
-const bar = el('div', 'gm-bar'); bar.innerHTML = `<a class="gm-logo" href="../" title="More Driftwire games"><b>D</b></a><span class="gm-name">${G.name}</span><nav class="gm-tabs">${G.tabs.map(([s, t]) => `<a href="#${s}" data-s="${s}">${t}</a>`).join('')}</nav><span class="gm-right"></span>`;
-document.body.prepend(bar); const right = bar.querySelector('.gm-right');
-// keep the coin / profile, trophies and settings buttons from the Showcase header
-const moveBtns = () => { $$('header.bar .dw-hbtn').forEach(b => { if (!/All demos|Music/.test(b.textContent)) right.append(b); }); }; moveBtns(); setTimeout(moveBtns, 500);
-const fs = el('button', 'dw-hbtn', '⛶'); fs.title = 'Full screen'; fs.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} }; right.append(fs);
-// only this game's screens: anything else (or the Showcase home) goes to the first one
-function fix() { const h = decodeURIComponent(location.hash.slice(1)); if (!ids.includes(h)) { location.replace('#' + ids[0]); return; } $$('.gm-tabs a').forEach(a => a.classList.toggle('on', a.dataset.s === h)); document.body.classList.toggle('gm-full', FULL.has(h)); document.title = `${G.name} · Driftwire`; }
+let started = false; const cur = () => { const h = decodeURIComponent(location.hash.slice(1)); return ids.includes(h) ? h : first; };
+// ---------- real full screen whenever you start or resume
+const goFull = () => { try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {} };
+// ---------- only this game's screens
+function fix() { const h = decodeURIComponent(location.hash.slice(1)); if (!ids.includes(h)) { location.replace('#' + first); return; } document.title = `${G.name}`; ids.forEach(s => SEC[s] && SEC[s].el && SEC[s].el.classList.toggle('gm-on', s === h)); }
 addEventListener('hashchange', fix); fix();
-// each screen's start menu becomes the game's title screen
-function titles() { for (const s of ids) { const card = document.querySelector(`#${s} .dw-mcard`); if (!card || card.dataset.gm) continue; card.dataset.gm = 1; const h = card.querySelector('h3'), n = card.querySelector('.dw-mnum');
-    if (s === ids[0]) { h.textContent = G.name; if (n) n.textContent = `${G.tag} · a Driftwire game`; const p = card.querySelector('p'); if (p) p.textContent = G.sub; card.classList.add('gm-title'); }
-    else { if (n) n.textContent = G.name; } } }
-titles(); setTimeout(titles, 300); setTimeout(titles, 1500);
-return { GAMES, id, G };
+// ---------- the pause button on every screen
+for (const s of ids) { const S = SEC[s]; if (!S || !S.el) continue; const host = S.stage && ['drive', 'model', 'flight', 'sprite', 'rhythm', 'smash', 'particles', 'physics'].includes(s) ? S.stage : S.el;
+  const b = el('button', 'gm-pause'); b.type = 'button'; b.title = 'Pause menu (Esc)'; b.setAttribute('aria-label', 'Pause menu'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  b.addEventListener('pointerdown', e => e.stopPropagation()); b.onclick = e => { e.stopPropagation(); pause(s); }; host.append(b); }
+// ---------- pause / resume
+function menuOf(s) { return SEC[s] && SEC[s].stage && SEC[s].stage.querySelector('.dw-menu') || (SEC[s] && SEC[s].el.querySelector('.dw-menu')); }
+function pause(s = cur()) { if (s === 'rhythm') { const R = window.RH && RH.R; if (R && R.mode === 'play') R.pause(); else showRh(); return; }
+  if (window.MENUS) MENUS.open(s); }
+function resume(s = cur()) { if (window.MENUS) MENUS.close(s); DW.hold(s, false); goFull(); const S = SEC[s]; if (S && S.stage) S.stage.focus({ preventScroll: true }); }
+function showRh() { const m = document.querySelector('#rhMenu'); if (m) m.classList.add('on'); }
+// while a menu is open after the game has started, the game is paused
+for (const s of ids) { const m = menuOf(s); if (!m) continue; new MutationObserver(() => { const open = !m.classList.contains('off'); if (started) DW.hold(s, open); }).observe(m, { attributes: true, attributeFilter: ['class'] }); }
+DW.on('menu', () => { started = true; document.body.classList.add('gm-started'); goFull(); });
+// Esc or P opens and closes the pause menu (captured before the games see the key)
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k !== 'escape' && k !== 'p') return; const s = cur(); if (s === 'rhythm' || document.querySelector('.dw-modal.on,.dw-ov.on,.sp-ed.on,.dr-season.on,.fl-career.on,.vx-craft.on')) return; if (k === 'p' && /input|textarea|select/i.test((e.target.tagName || ''))) return;
+  const m = menuOf(s); if (!m) return; e.preventDefault(); e.stopImmediatePropagation(); if (m.classList.contains('off')) pause(s); else if (started) resume(s); }, true);
+// ---------- the pause menu: title, the game's own options, its controls, and the game's settings
+function group(card, label, nodes, cls = '') { const g = el('div', 'dw-mg gm-g ' + cls); g.innerHTML = `<span class="lbl">${label}</span><div class="dw-mslot"></div>`; const slot = g.querySelector('.dw-mslot'); nodes.forEach(n => n && slot.append(n)); card.querySelector('.dw-mgroups').append(g); return g; }
+const btn = (t, fn, cls = '') => { const b = el('button', 'btn ' + cls, t); b.type = 'button'; b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+function build() { for (const s of ids) { const m = menuOf(s); if (!m) continue; const card = m.querySelector('.dw-mcard'); if (!card || card.dataset.gm) continue; card.dataset.gm = 1;
+    const h = card.querySelector('h3'), n = card.querySelector('.dw-mnum'), p = card.querySelector('p');
+    if (s === first) { h.textContent = G.name; if (n) n.textContent = G.tag; if (p) p.textContent = G.sub; } else { if (n) n.textContent = G.name; h.textContent = G.screens[s].replace(/^\S+ /, ''); }
+    card.classList.add('gm-card');
+    // two columns: the title and the big buttons on the left, the game's options on the right
+    const L = el('div', 'gm-l'), R = el('div', 'gm-r'), gs = card.querySelector('.dw-mgroups');
+    // a resume button for when the game is already going
+    const play = card.querySelector('.dw-mplay'); const rb = btn('▶ Resume', () => resume(s), 'on big gm-resume'); play.prepend(rb);
+    // the controls that used to float over the screen
+    const ctl = (CONTROLS[s] || []).map(q => document.querySelector(q)).filter(Boolean); if (ctl.length) group(card, 'Controls', ctl, 'gm-ctl');
+    // other screens of this game
+    const others = ids.filter(o => o !== s), go = others.length && group(card, 'Go to', others.map(o => btn(G.screens[o], () => { location.hash = o; })), 'gm-go');
+    // the game's settings: sound, controls, help, photo mode, profile, achievements, full screen, quit
+    const S = SEC[s], tb = S.el.querySelector('.dw-tb'), tbBtn = label => tb && [...tb.querySelectorAll('button')].find(b => (b.title || '') === label);
+    const gg = group(card, 'Game', [btn('⚙️ Settings', () => DW.settings()), btn('❓ How to play', () => DW.overlay(s, 'help')), tbBtn('Restart') && btn('↻ Restart', () => { tbBtn('Restart').click(); resume(s); }), tbBtn('Photo mode') && btn('📸 Photo mode', () => { resume(s); tbBtn('Photo mode').click(); }),
+      btn('🪙 Profile & shop', () => DW.shop && DW.shop('profile')), btn('🏆 Achievements', () => DW.stats && DW.stats()), btn('⛶ Full screen', goFull), btn('🚪 Quit to Driftwire', () => { location.href = '../'; })], 'gm-game');
+    [n, h, p, play].forEach(x => x && L.append(x)); if (go) L.append(go); L.append(card.querySelector('.gm-game'));
+    R.append(gs); card.append(L); if (gs.children.length) card.append(R); else card.classList.add('gm-one');
+  } }
+build(); setTimeout(build, 400); setTimeout(build, 1500);
+// Beat Drive has its own start screen: give it the same game options
+{ const m = document.querySelector('#rhMenu > div'); if (m && ids.includes('rhythm')) { const r = el('div', 'gm-rhg'); r.append(btn('🎛️ Studio', () => { location.hash = 'sound'; }), btn('⚙️ Settings', () => DW.settings()), btn('🪙 Profile & shop', () => DW.shop && DW.shop('profile')), btn('🏆 Achievements', () => DW.stats && DW.stats()), btn('⛶ Full screen', goFull), btn('🚪 Quit', () => { location.href = '../'; })); m.append(r); const t = m.querySelector('h3'); if (t) t.textContent = 'BEAT DRIVE';
+    const pb = document.querySelector('#rhPlay'); if (pb) pb.addEventListener('click', goFull); } }
+// the Studio has no start menu, just a way back
+{ const so = SEC.sound; if (so && ids.includes('sound')) { const b = btn('← Back to Beat Drive', () => { location.hash = 'rhythm'; }, 'on gm-back'); so.el.append(b); } }
+{ const ui = SEC.ui; if (ui && ids.includes('ui')) { const b = btn('← Back to the adventure', () => { location.hash = 'sprite'; }, 'on gm-back'); ui.el.append(b); } }
+// the level editor opens over the game
+return { GAMES, id, G, pause, resume, goFull };
 })();
 window.GAME = GAME;
 </script>
