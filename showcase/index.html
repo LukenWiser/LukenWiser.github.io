@@ -819,6 +819,12 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .speedo .v small{font:800 11px var(--font);letter-spacing:2px;opacity:.8}
 .speedo .gear{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:10px;background:var(--y);color:var(--ink);border:3px solid var(--ink);display:grid;place-items:center;font-size:20px;text-shadow:none}
 .dr-hp{position:absolute;right:18px;bottom:192px;font:800 12px var(--font);background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 9px;white-space:nowrap;pointer-events:none}.dr-hp b{font:400 15px "Lilita One"}.dr-hp .bad{color:#ff7a7a}.dr-hp .mid{color:#ffb14a}
+.dr-chase{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(14,11,21,.78);border:3px solid #16131f;box-shadow:4px 4px 0 #000;border-radius:14px;padding:8px 14px;min-width:230px;text-align:center;pointer-events:none;z-index:3}
+.dr-chase.on{display:block;animation:chFl 1s steps(2) infinite}@keyframes chFl{0%{border-color:#ff2030}50%{border-color:#2a6bff}}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.ch-stars{font-size:18px;letter-spacing:2px}.ch-stars b{color:#ffd83d;font-weight:400}.ch-stars i{font-style:normal;color:rgba(255,255,255,.2)}.ch-t{font:400 22px "Lilita One";font-variant-numeric:tabular-nums}
+.ch-msg{font:800 12px var(--font);margin:2px 0 6px;opacity:.9}.ch-bars{display:flex;gap:8px}.ch-bar{flex:1;position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;display:flex;align-items:center;justify-content:center}.ch-bar i{position:absolute;inset:0 auto 0 0;width:0}.ch-bust i{background:#ff3b4a}.ch-ev i{background:#9dff5c}.ch-bar span{position:relative;font:900 9px/1 var(--font);letter-spacing:1px;color:#fff}
+.dr-chaseb{background:#3a1420!important}
+@media (max-width:640px){.dr-chase{top:74px;min-width:200px;padding:6px 10px}.ch-t{font-size:18px}}
 .laps{position:absolute;left:16px;top:14px;background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:170px}
 .laps .t{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .laps div{display:flex;justify-content:space-between;gap:12px;font:800 12px var(--font);opacity:.85;margin-top:3px}
@@ -4032,7 +4038,7 @@ DRIVE_MAPS.City = (K) => {
   const npcM = new THREE.InstancedMesh(D.M.car(), D.std({ vertexColors: true, roughness: 0.4, metalness: 0.4 }), npc.length); npcM.castShadow = true; npc.forEach((n, i) => npcM.setColorAt(i, new THREE.Color(n.c))); grp.add(npcM);
   const dyn = npc.map(() => ({ x: 0, z: 0, r: 2.2 }));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-  return { name: 'City', group: grp, laps: false, lines, spawn: { x: rc[3], z: rc[3] - 30, h: 0 }, sky: 'night', fog: [0x150f24, 60, 520], dyn, bounds: H,
+  return { name: 'City', group: grp, laps: false, lines, rc, roadW: W, spawn: { x: rc[3], z: rc[3] - 30, h: 0 }, sky: 'night', fog: [0x150f24, 60, 520], dyn, bounds: H,
     height(x, z) { for (const b of blocks) if (Math.abs(x - b.cx) < B / 2 && Math.abs(z - b.cz) < B / 2) return 0.18; return 0; },
     surface() { return 'road'; },
     update(dt, t, car) { const ph = (t % 16) / 16, nsGreen = ph < 0.42, nsYellow = ph >= 0.42 && ph < 0.5, ewGreen = ph >= 0.5 && ph < 0.92, ewYellow = ph >= 0.92; nsM.color.set(nsGreen ? 0x30ff60 : nsYellow ? 0xffc020 : 0xff2030); ewM.color.set(ewGreen ? 0x30ff60 : ewYellow ? 0xffc020 : 0xff2030);
@@ -4166,6 +4172,94 @@ DRIVE_MAPS.Moon = (K) => {
 };
 
 // =====================================================================
+// POLICE CHASE in Neon City: cruisers find their way to you along the
+// street grid, ram you, and set up roadblocks as the heat goes up.
+// Stay still next to one and you are busted; get far enough away for
+// long enough and you escape with a reward.
+// =====================================================================
+const CHASE = (() => {
+function make(api) {
+  const { scene } = api, D = DK, low = car3d.S.low;
+  // ---------- the cruiser: black and white with a light bar
+  const bodyG = D.mergeColored([[new THREE.BoxGeometry(2, 0.62, 4.6), 0x16131f, 0, 0.62, 0], [new THREE.BoxGeometry(2.03, 0.34, 2.3), 0xf4f4f6, 0, 0.95, 0.1], [new THREE.BoxGeometry(1.96, 0.14, 1.25), 0xf4f4f6, 0, 0.99, 1.62], [new THREE.BoxGeometry(1.96, 0.14, 0.9), 0xf4f4f6, 0, 0.99, -1.8], [new THREE.BoxGeometry(1.72, 0.56, 2.15), 0x1c2836, 0, 1.38, -0.15], [new THREE.BoxGeometry(1.36, 0.14, 0.34), 0x222228, 0, 1.73, -0.1],
+    [new THREE.BoxGeometry(0.46, 0.14, 0.05), 0xfff6cc, 0.62, 0.72, 2.31], [new THREE.BoxGeometry(0.46, 0.14, 0.05), 0xfff6cc, -0.62, 0.72, 2.31], [new THREE.BoxGeometry(0.4, 0.12, 0.05), 0xff2030, 0.66, 0.78, -2.31], [new THREE.BoxGeometry(0.4, 0.12, 0.05), 0xff2030, -0.66, 0.78, -2.31],
+    ...[[0.92, 1.45], [-0.92, 1.45], [0.92, -1.45], [-0.92, -1.45]].map(([x, z]) => [new THREE.CylinderGeometry(0.37, 0.37, 0.3, 14), 0x0c0c10, x, 0.37, z, 0, 1, 1, 1, 0, Math.PI / 2])]);
+  const bodyM = D.std({ vertexColors: true, roughness: 0.35, metalness: 0.3 }), redM = new THREE.MeshBasicMaterial({ color: 0xff2030 }), blueM = new THREE.MeshBasicMaterial({ color: 0x2a6bff }), offM = new THREE.MeshBasicMaterial({ color: 0x33202a }), offB = new THREE.MeshBasicMaterial({ color: 0x1c2238 });
+  const barG = new THREE.BoxGeometry(0.6, 0.16, 0.3);
+  function cruiser() { const g = new THREE.Group(), b = new THREE.Mesh(bodyG, bodyM); b.castShadow = !low; g.add(b); const r = new THREE.Mesh(barG, redM), u = new THREE.Mesh(barG, blueM); r.position.set(-0.34, 1.86, -0.1); u.position.set(0.34, 1.86, -0.1); g.add(r, u); g.userData.r = r; g.userData.u = u; scene.add(g); return g; }
+  // two shared lights that ride on the nearest cruiser (always in the scene so nothing recompiles)
+  const lR = new THREE.PointLight(0xff2030, 0, 26, 1.6), lB = new THREE.PointLight(0x2a6bff, 0, 26, 1.6); scene.add(lR, lB);
+  // ---------- state
+  const S = { on: false, stars: 0, t: 0, bust: 0, evade: 0, rams: 0, cops: [], blocks: [], next: 0, blockT: 0, sirenT: 0 };
+  const hud = el('div', 'dr-chase'); hud.innerHTML = '<div class="ch-top"><span class="ch-stars"></span><b class="ch-t">0:00</b></div><div class="ch-msg">Lose the police!</div><div class="ch-bars"><div class="ch-bar ch-bust"><i></i><span>BUSTED</span></div><div class="ch-bar ch-ev"><i></i><span>ESCAPE</span></div></div>'; api.stage.append(hud);
+  const MAP = () => api.MAP, C = api.C;
+  const near = (a, rc) => { let bi = 0, bd = 1e9; rc.forEach((v, i) => { const d = Math.abs(a - v); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
+  function spawnCop(far = true) { const M = MAP(), rc = M.rc; let best = null; for (let k = 0; k < 30; k++) { const i = Math.random() * rc.length | 0, j = Math.random() * rc.length | 0, x = rc[i], z = rc[j], d = Math.hypot(x - C.x, z - C.z), behind = (x - C.x) * Math.sin(C.h) + (z - C.z) * Math.cos(C.h) < 0;
+      if (d > (far ? 70 : 40) && d < 170 && (behind || k > 20)) { best = [x, z]; break; } }
+    if (!best) best = [rc[0], rc[0]]; const g = cruiser(); const c = { x: best[0], z: best[1], h: Math.atan2(C.x - best[0], C.z - best[1]), v: 0, stun: 0, stuck: 0, g, wob: Math.random() * 6 }; g.position.set(c.x, 0, c.z); S.cops.push(c); return c; }
+  function clearAll() { for (const c of S.cops) { scene.remove(c.g); } S.cops = []; for (const b of S.blocks) { b.gs.forEach(g => scene.remove(g)); const M = MAP(); if (M && M.dyn) b.dyn.forEach(d => { const i = M.dyn.indexOf(d); if (i >= 0) M.dyn.splice(i, 1); }); } S.blocks = []; lR.intensity = lB.intensity = 0; }
+  function start() { clearAll(); Object.assign(S, { on: true, seen: false, stars: 1, t: 0, bust: 0, evade: 0, rams: 0, next: 25, blockT: 18, sirenT: 0 }); spawnCop(); spawnCop(); hud.classList.add('on'); api.banner('🚨 The police are after you!', 1800); DW.ev('chase', 'start'); try { SFX.play('siren', 0.7); } catch (e) {} }
+  function stop(msg, ms = 2400) { S.on = false; clearAll(); hud.classList.remove('on'); if (msg) api.banner(msg, ms); }
+  function want() { return [0, 2, 3, 4, 5, 6][S.stars]; }
+  // a roadblock across the street ahead of you
+  function roadblock() { const M = MAP(), rc = M.rc, fx = Math.sin(C.h), fz = Math.cos(C.h), ax = Math.abs(fx) > Math.abs(fz); let x = C.x + fx * 85, z = C.z + fz * 85; const [i] = near(x, rc), [j] = near(z, rc);
+    // snap to the road you are heading down, between two crossings
+    if (ax) { const [jj, dz] = near(C.z, rc); if (dz > 8) return; z = rc[jj]; } else { const [ii, dx] = near(C.x, rc); if (dx > 8) return; x = rc[ii]; }
+    if (Math.abs(x) > M.bounds - 10 || Math.abs(z) > M.bounds - 10) return; const gs = [], dyn = [];
+    for (const s of [-1, 1]) { const g = cruiser(), px = x + (ax ? 0 : s * 3.4), pz = z + (ax ? s * 3.4 : 0); g.position.set(px, 0, pz); g.rotation.y = ax ? 0 : Math.PI / 2; gs.push(g); const d = { x: px, z: pz, r: 2.3 }; dyn.push(d); M.dyn.push(d); }
+    S.blocks.push({ gs, dyn, t: 40 }); api.banner('Roadblock ahead!', 1200); }
+  // ---------- each step: drive every cruiser along the grid towards you
+  const ang = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function step(dt) { if (!S.on) return; const M = MAP(); if (!M || M.name !== 'City') return stop(); const rc = M.rc, VS = api.spec(), top = Math.max(30, VS.top * (0.84 + S.stars * 0.05)), pv = Math.hypot(C.vx, C.vz);
+    S.t += dt; if ((S.next -= dt) <= 0 && S.stars < 5) { S.stars++; S.next = 25; api.banner('★'.repeat(S.stars) + ' More police!', 1200); }
+    while (S.cops.length < want()) spawnCop();
+    if (S.stars >= 3 && (S.blockT -= dt) <= 0) { S.blockT = 26 - S.stars * 2; roadblock(); }
+    for (const b of S.blocks) b.t -= dt; for (const b of S.blocks.filter(b => b.t <= 0)) { b.gs.forEach(g => scene.remove(g)); b.dyn.forEach(d => { const i = M.dyn.indexOf(d); if (i >= 0) M.dyn.splice(i, 1); }); } S.blocks = S.blocks.filter(b => b.t > 0);
+    let nearest = 1e9;
+    for (const c of S.cops) { const dx = C.x - c.x, dz = C.z - c.z, d = Math.hypot(dx, dz); nearest = Math.min(nearest, d);
+      // where to head: straight at you when close, otherwise to the next crossing that brings it closer
+      let tx = C.x + C.vx * Math.min(1, d / 30), tz = C.z + C.vz * Math.min(1, d / 30), jn = false;
+      if (d > 38) { jn = true; const [gi, ddx] = near(c.x, rc), [gj, ddz] = near(c.z, rc), [ti] = near(C.x, rc), [tj] = near(C.z, rc), onV = ddx < 7, onH = ddz < 7, sx = Math.sign(ti - gi), sz = Math.sign(tj - gj);
+        if (onV && onH) { if (gi !== ti && (gj === tj || Math.abs(C.x - c.x) > Math.abs(C.z - c.z))) { tx = rc[gi + sx]; tz = rc[gj]; } else if (gj !== tj) { tx = rc[gi]; tz = rc[gj + sz]; } }
+        else if (onV) { const f = (c.z - rc[0]) / (rc[1] - rc[0]), nj = gj === tj && Math.abs(C.x - c.x) < 8 ? gj : C.z > c.z ? Math.ceil(f) : Math.floor(f); tx = rc[gi]; tz = rc[clamp(nj, 0, rc.length - 1)]; if (gj === tj && Math.abs(C.x - c.x) < 8) { tx = C.x; tz = C.z; } }
+        else if (onH) { const f = (c.x - rc[0]) / (rc[1] - rc[0]), ni = C.x > c.x ? Math.ceil(f) : Math.floor(f); tx = rc[clamp(ni, 0, rc.length - 1)]; tz = rc[gj]; if (gi === ti && Math.abs(C.z - c.z) < 8) { tx = C.x; tz = C.z; } } }
+      const want = Math.atan2(tx - c.x, tz - c.z), diff = ang(want - c.h);
+      if (c.stun > 0) { c.stun -= dt; c.v *= Math.exp(-dt * 2); c.h += c.spin * dt; }
+      else { const turn = 2.4 * Math.min(1, c.v / 6 + 0.25); c.h += clamp(diff, -turn * dt, turn * dt); const dT = Math.hypot(tx - c.x, tz - c.z), tgtV = Math.abs(diff) > 0.6 ? 12 : d < 12 ? Math.max(pv + 4, 10) : jn ? Math.min(top, 12 + dT * 0.55) : top; c.v += clamp(tgtV - c.v, -18 * dt, 11 * dt); }
+      c.x += Math.sin(c.h) * c.v * dt; c.z += Math.cos(c.h) * c.v * dt;
+      // walls, parked cars and traffic
+      const r = M.col.resolve(c.x, c.z, 1.25); if (r) { c.x = r.x; c.z = r.z; if (c.v > 15 && c.stun <= 0) { c.stun = 1.3; c.spin = (Math.random() - 0.5) * 4; } c.v *= 0.7; }
+      for (const o of M.dyn) { const ex = c.x - o.x, ez = c.z - o.z, ed = Math.hypot(ex, ez), m = o.r + 1.3; if (ed < m && ed > 1e-6 && !S.blocks.some(b => b.dyn.includes(o))) { c.x += ex / ed * (m - ed); c.z += ez / ed * (m - ed); c.v *= 0.8; } }
+      for (const o of S.cops) if (o !== c) { const ex = c.x - o.x, ez = c.z - o.z, ed = Math.hypot(ex, ez); if (ed < 2.6 && ed > 1e-6) { c.x += ex / ed * (2.6 - ed) * 0.5; c.z += ez / ed * (2.6 - ed) * 0.5; } }
+      // ramming you: both get shoved, you take the dent
+      const m = 1.35 + api.rC(); if (d < m && d > 1e-6) { const nx = dx / d, nz = dz / d; C.x += nx * (m - d) * 0.7; C.z += nz * (m - d) * 0.7; c.x -= nx * (m - d) * 0.3; c.z -= nz * (m - d) * 0.3; const cvx = Math.sin(c.h) * c.v, cvz = Math.cos(c.h) * c.v, vn = (cvx - C.vx) * nx + (cvz - C.vz) * nz;
+        if (vn > 2) { api.impact(-nx, -nz, vn * 0.8); C.vx += nx * vn * 0.6; C.vz += nz * vn * 0.6; c.v *= 0.45; S.rams++; if (vn > 9) { c.stun = 1; c.spin = (Math.random() - 0.5) * 3; } } }
+      // stuck behind something: try again from somewhere else
+      if (c.v < 1.5 && d > 30) { if ((c.stuck += dt) > 3.5) { scene.remove(c.g); S.cops.splice(S.cops.indexOf(c), 1); spawnCop(); break; } } else c.stuck = 0;
+      if (Math.abs(c.x) > M.bounds + 6 || Math.abs(c.z) > M.bounds + 6) { c.x = clamp(c.x, -M.bounds, M.bounds); c.z = clamp(c.z, -M.bounds, M.bounds); } }
+    // busted: stopped with a cruiser right next to you; escaped: far from all of them for long enough
+    if (nearest < 7.5 && pv < 4) S.bust += dt; else S.bust = Math.max(0, S.bust - dt * 0.7);
+    if (nearest < 90) S.seen = true; if (nearest > 115 && (S.seen || S.t > 20)) S.evade += dt; else S.evade = Math.max(0, S.evade - dt * (nearest < 60 ? 2 : 0.5));
+    if (S.bust > 2.5) { const fine = Math.min(DW.wallet.n, 25 + S.stars * 15); DW.wallet.add(-fine, 'busted'); DW.ev('chase', 'busted'); stop(`🚓 BUSTED! Fined ${fine} coins`, 2800); try { SFX.play('error', 0.7); } catch (e) {} return; }
+    if (S.evade > 8) { const pay = 30 * S.stars + Math.round(S.t / 4) + S.rams * 2; DW.wallet.add(pay, 'escape'); DW.ev('chase', { escaped: true, stars: S.stars, t: S.t }); stop(`😎 ESCAPED! +${pay} coins`, 2800); try { SFX.play('levelup', 0.7); } catch (e) {} return; }
+    S.near = nearest; }
+  // ---------- each frame: move the meshes, flash the lights, sound the siren, update the HUD
+  function render(dt, t) { if (!S.on) return; let nc = null, nd = 1e9; const flash = Math.floor(t * 7) % 2;
+    for (const c of S.cops) { c.g.position.set(c.x, 0, c.z); c.g.rotation.y = c.h; c.g.rotation.z = c.stun > 0 ? Math.sin(t * 20) * 0.03 : 0; c.g.userData.r.material = flash ? redM : offM; c.g.userData.u.material = flash ? offB : blueM; const d = Math.hypot(c.x - C.x, c.z - C.z); if (d < nd) { nd = d; nc = c; } }
+    for (const b of S.blocks) for (const g of b.gs) { g.userData.r.material = flash ? redM : offM; g.userData.u.material = flash ? offB : blueM; }
+    if (nc) { lR.position.set(nc.x - 0.4, 2.4, nc.z); lB.position.set(nc.x + 0.4, 2.4, nc.z); lR.intensity = flash ? 60 : 4; lB.intensity = flash ? 4 : 60; }
+    if ((S.sirenT -= dt) <= 0 && nd < 140) { S.sirenT = 1.5; try { SFX.play('siren', clamp(1 - nd / 140, 0.08, 0.6)); } catch (e) {} }
+    const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
+    const sk = S.stars + ':' + 5; if (hud._s !== sk) { hud._s = sk; hud.querySelector('.ch-stars').innerHTML = '<b>★</b>'.repeat(S.stars) + '<i>★</i>'.repeat(5 - S.stars); } hud.querySelector('.ch-t').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    hud.querySelector('.ch-bust i').style.width = Math.min(100, S.bust / 2.5 * 100) + '%'; hud.querySelector('.ch-ev i').style.width = Math.min(100, S.evade / 8 * 100) + '%';
+    hud.querySelector('.ch-msg').textContent = S.bust > 0.3 ? 'Move or you are busted!' : S.evade > 0.5 ? 'Out of sight, keep going…' : nd < 40 ? `Cruiser ${Math.round(nd)} m behind!` : 'Lose the police!'; }
+  function mini(mm, mx, mz) { if (!S.on) return; mm.fillStyle = '#4f8bff'; for (const c of S.cops) { mm.beginPath(); mm.arc(mx(c.x), mz(c.z), 4, 0, 7); mm.fill(); } mm.fillStyle = '#ff3040'; for (const b of S.blocks) for (const d of b.dyn) mm.fillRect(mx(d.x) - 3, mz(d.z) - 3, 6, 6); }
+  return { start, stop, step, render, mini, S, get on() { return S.on; } };
+}
+return { make };
+})();
+
+// =====================================================================
 // SECTION 7 — DRIVE: the engine that runs every map
 // =====================================================================
 const drive = (() => {
@@ -4240,6 +4334,7 @@ function build() {
   const banner = (txt, ms = 1600) => { const b = $('#drBanner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); };
   function dispose(o) { o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture && !Object.values(DT).includes(m[k])) m[k].dispose(); m.dispose(); }); }); }
   function loadMap(name) {
+    if (typeof chase !== 'undefined' && chase.on) chase.stop();
     if (MAP) { scene.remove(MAP.group); dispose(MAP.group); }
     const K = { col: DK.collider() }; MAP = DRIVE_MAPS[name](K); MAP.col = K.col; mapName = name; scene.add(MAP.group);
     const P = SKY[MAP.sky]; skyU.uTop.value.set(P.top); skyU.uHor.value.set(P.hor); skyU.uGnd.value.set(P.gnd); skyU.uSunC.value.set(P.sunC); skyU.uGlow.value = P.glow; skyU.uSun.value.set(...(MAP.sunDir || P.sunPos)).normalize();
@@ -4395,7 +4490,7 @@ function build() {
   function minimap() { mm.clearRect(0, 0, 300, 220); mm.lineJoin = 'round'; mm.lineCap = 'round';
     if (MAP.name === 'Moon') { mm.fillStyle = 'rgba(255,255,255,.08)'; mm.beginPath(); mm.arc(mxf(0), mzf(0), 14, 0, 7); mm.fill(); mm.fillStyle = '#ffd83d'; for (const r of MAP.ramps) { mm.fillRect(mxf(r.x) - 3, mzf(r.z) - 3, 6, 6); } }
     for (const L of MAP.lines) { mm.lineWidth = MAP.laps ? 9 : 6; mm.strokeStyle = 'rgba(0,0,0,.5)'; mm.beginPath(); L.forEach((p, i) => i ? mm.lineTo(mxf(p.x), mzf(p.z)) : mm.moveTo(mxf(p.x), mzf(p.z))); if (MAP.laps) mm.closePath(); mm.stroke(); mm.lineWidth = MAP.laps ? 4 : 2.5; mm.strokeStyle = '#fff'; mm.stroke(); }
-    if (MAP.dyn) { mm.fillStyle = '#ff5ea8'; for (const d of MAP.dyn) mm.fillRect(mxf(d.x) - 2, mzf(d.z) - 2, 4, 4); }
+    if (MAP.dyn) { mm.fillStyle = '#ff5ea8'; for (const d of MAP.dyn) mm.fillRect(mxf(d.x) - 2, mzf(d.z) - 2, 4, 4); } chase.mini(mm, mxf, mzf);
     const cx = clamp(mxf(C.x), 6, 294), cz = clamp(mzf(C.z), 6, 214); mm.save(); mm.translate(cx, cz); mm.rotate(-C.h + Math.PI); mm.fillStyle = '#ffd83d'; mm.strokeStyle = '#16131f'; mm.lineWidth = 3; mm.beginPath(); mm.moveTo(0, -9); mm.lineTo(6, 7); mm.lineTo(-6, 7); mm.closePath(); mm.fill(); mm.stroke(); mm.restore(); }
   const gg = $('#drGauge').getContext('2d');
   function gauge() { const c = 170, r = 150, E = car3d.ENGINES[car3d.engineName()], red = E ? E.red : 8000; gg.clearRect(0, 0, 340, 340); gg.lineCap = 'round'; gg.lineWidth = 16; gg.strokeStyle = 'rgba(14,11,21,.6)'; gg.beginPath(); gg.arc(c, c, r, Math.PI * 0.75, Math.PI * 2.25); gg.stroke(); const k = clamp(C.rpm / red, 0, 1), g2 = gg.createLinearGradient(0, 340, 340, 0); g2.addColorStop(0, '#4fe3ff'); g2.addColorStop(0.7, '#ffd83d'); g2.addColorStop(1, '#ff3d6e'); gg.strokeStyle = g2; gg.beginPath(); gg.arc(c, c, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * k)); gg.stroke(); gg.lineWidth = 4; gg.strokeStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i <= 8; i++) { const a = Math.PI * (0.75 + 1.5 * i / 8); gg.beginPath(); gg.moveTo(c + Math.cos(a) * (r - 22), c + Math.sin(a) * (r - 22)); gg.lineTo(c + Math.cos(a) * (r - 34), c + Math.sin(a) * (r - 34)); gg.stroke(); } }
@@ -4430,6 +4525,7 @@ function build() {
     for (let i = 0; i < SM; i++) { const s = sm[i]; s.t += dt; const k = s.t / s.life; if (k >= 1) { smA[i] = 0; continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vx *= 0.97; s.vz *= 0.97; if (MAP.gravity) s.vy -= 0.4 * dt; smP[i * 3] = s.x; smP[i * 3 + 1] = s.y; smP[i * 3 + 2] = s.z; smA[i] = 0.5 * (1 - k); smS[i] = 1.2 + k * 5; smC.set(s.col, i * 3); }
     smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = smG.attributes.s.needsUpdate = smG.attributes.c.needsUpdate = true; smoke.material.uniforms.h.value = H * 0.9;
     MAP.update && MAP.update(dt, t, C);
+    chase.step(Math.min(dt, 0.05)); chase.render(dt, t);
     // dents catch up with the damage, a hurt engine smokes, and the condition and coins show by the speedo
     if (dentT > 0 && (dentT -= dt) <= 0) DMG.dent(car, car3d.vehicle);
     { const DP = DMG.perf(car3d.vehicle); if (DP.smoke && Math.random() < (DP.fire ? 0.7 : 0.35)) { const fz = (VI.boxMaxZ || 2) * 0.55; puff({ x: C.x + Math.sin(C.h) * fz, z: C.z + Math.cos(C.h) * fz }, { x: C.vx, z: C.vz }, DP.fire && Math.random() < 0.5 ? [1, 0.5, 0.15] : [0.22, 0.22, 0.24], C.y + (VI.hgt || 1.2) * 0.7); }
@@ -4446,8 +4542,12 @@ function build() {
   const fmt = t => t ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : '—';
   // weather: rain and snow take grip away, and the Moon has none
   const wx = WEATHER.make(scene, renderer, { box: 18, height: 12, flake: 0.18, dome: 1600, fogFar: 95, boltDist: 320, boltH: 240 }); WEATHER.buttons('drWx', wx, 'dw-dr-wx');
+  // police chases in Neon City
+  const chase = CHASE.make({ scene, C, get MAP() { return MAP; }, impact, banner, rC: () => rC, spec: () => VS, stage });
+  function startChase() { if (mapName !== 'City') loadMap('City'); chase.start(); }
+  { const b = el('button', 'btn dr-chaseb', '🚨 Chase'); b.title = 'Start a police chase in Neon City'; b.onclick = e => { e.stopPropagation(); if (chase.on) chase.stop('Chase called off'); else startChase(); stage.focus({ preventScroll: true }); }; $('#drTools').append(b); }
   refreshCar(); loadMap('Circuit');
-  return { RG, wx, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
+  return { RG, wx, chase, startChase, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
 }
 let last = 0, acc = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('drive', build); if (!vis && R) R.mute(); }), { threshold: 0.05, rootMargin: '200px 0px' }).observe(stage);
@@ -6205,7 +6305,7 @@ const T = { // titles and tags
   'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
   Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
-  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '🚨 Police chase': '🚨 Persecución', '🚨 Chase': '🚨 Persecución', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
@@ -6455,7 +6555,7 @@ const M = {
   sound: { sub: '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.', groups: [], play: [['▶ Play the song', () => { try { audio.init(); if (!audio.playing) audio.play(true); } catch (e) {} }], ['Just look around']] },
   shader: { sub: 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.', groups: [['Scene', ['#fxScenes']], ['Quality', ['#fxRes']], ['Music', ['#fxMusic']]], play: [['▶ Start']] },
   physics: { sub: 'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.', groups: [['Mode', ['#pgModes']], ['Playground scene', ['#pgScenes']], ['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
-  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Weather', ['#drWx']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go]] },
+  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Weather', ['#drWx']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go], ['🚨 Police chase', s => { go(s); const r = window.DR && DR.R; r && r.startChase && r.startChase(); }]] },
   island: { sub: 'Kit’s island village. Set the time and the weather, then walk into any house and talk to everyone.', groups: [['Time of day', ['#isStage .clock']], ['Weather', ['#isWeather']]], play: [['▶ Explore']] },
   particles: { sub: 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.', groups: [], play: [['✨ Watch the show', () => { const a = $('#ptAuto'); if (a && !a.classList.contains('on')) a.click(); }], ['🖱️ Make your own', () => { const a = $('#ptAuto'); if (a && a.classList.contains('on')) a.click(); const c = $('#ptClear'); c && c.click(); }]] },
   voxel: { sub: 'An endless world of blocks to dig and build in. It is saved in your browser.', groups: [['World', ['#vxNew', '#vxDay', '#vxFar']]], play: [['▶ Play']] },
