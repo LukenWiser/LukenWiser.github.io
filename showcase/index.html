@@ -833,6 +833,13 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .ss-r b{font:400 22px "Lilita One";color:var(--y)}.ss-r span{font:800 12px var(--font)}.ss-r small{font-size:11px;opacity:.7}.ss-r em{position:absolute;right:8px;top:6px;font-style:normal;font-size:18px}.ss-r.next{border-color:var(--y)}.ss-r.lock{opacity:.45;cursor:not-allowed}
 .ss-tab{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}.ss-tab th{text-align:left;font:900 10px var(--font);letter-spacing:1px;opacity:.6;padding:4px 6px}.ss-tab td{padding:5px 6px;border-top:1px solid rgba(255,255,255,.07)}.ss-tab td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;border:2px solid #16131f;vertical-align:-1px}.ss-tab tr.me td{color:var(--y);font-weight:800}
 .ss-champ{font:400 20px "Lilita One";color:var(--y);text-align:center}.ss-btns{display:flex;gap:8px;flex-wrap:wrap}.ss-btns .btn{flex:1}
+.te-card{position:relative;width:min(1040px,100%);max-height:100%;overflow:auto;background:#1b1626;border:3px solid #16131f;border-radius:18px;box-shadow:6px 6px 0 #000;padding:12px 16px;color:#fff}
+.te-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-right:30px}.te-head h3{font:400 24px "Lilita One";margin:0;white-space:nowrap}.te-name{flex:1;min-width:0;background:#2a2338;border:2px solid #16131f;border-radius:10px;color:#fff;font:700 14px var(--font);padding:6px 10px}
+.te-body{display:flex;gap:14px;align-items:flex-start}.te-cvw{flex:1.6;min-width:0}.te-cv{display:block;width:100%;height:auto;border:3px solid #16131f;border-radius:12px;touch-action:none;cursor:crosshair}.te-info{font:700 12px var(--font);margin-top:6px;color:#c9c1de}.te-info b{color:#ff7a7a}
+.te-side{flex:1;min-width:210px}.te-side .lbl{margin-top:8px}.te-side .grp{display:flex;flex-wrap:wrap;gap:4px}.te-side .btn{font-size:12px;padding:5px 8px}
+.te-list{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow:auto}.te-row{display:flex;gap:4px}.te-row [data-l]{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.te-row.on [data-l]{border-color:var(--y)}
+.te-go{display:flex;gap:6px;margin-top:12px}.te-go .btn{flex:1}.te-tip{font-size:12px;color:#c9c1de;margin:8px 0 0}.te-tip.warn{color:#ffb14a;font-weight:800}
+@media (max-width:820px){.te-body{flex-direction:column}.te-cvw,.te-side{width:100%}}
 @media (max-width:640px){.ss-rounds{grid-template-columns:repeat(2,1fr)}.dr-race{top:74px}.rc-pos{font-size:30px}}
 @media (max-width:640px){.dr-chase{top:74px;min-width:200px;padding:6px 10px}.ch-t{font-size:18px}}
 .laps{position:absolute;left:16px;top:14px;background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:170px}
@@ -3874,11 +3881,14 @@ function signTex(txt, bg, fg, w = 1024, h = 256, font = '900 150px "Arial Black"
 const ADS = [['DRIFTWIRE', '#ffd83d', '#16131f'], ['SUNVALE FM', '#ff5ea8', '#fff'], ['HOOKSHOT', '#16131f', '#4fe3ff'], ['CUBELANDS', '#4caf50', '#fff'], ['VANTA GT', '#14161f', '#ffd83d'], ['P-ZERO GT', '#e4202f', '#fff'], ['NIGHT DRIVE', '#2a0b3a', '#ff5ea8'], ['AETHERIA', '#0b1b3a', '#5fe1f5']];
 
 // =============================== CIRCUIT ===============================
-DRIVE_MAPS.Circuit = (K) => {
-  const D = DK, R = D.rng(7), grp = new THREE.Group();
-  const CP = [[0, 0], [80, -5], [150, 0], [200, 25], [215, 75], [190, 120], [140, 130], [110, 160], [120, 205], [170, 225], [230, 215], [270, 170], [285, 100], [300, 30], [290, -50], [240, -95], [160, -110], [80, -100], [20, -80], [-30, -45]].map(([x, z]) => new THREE.Vector3((x - 135) * 1.25, 0, (z - 55) * 1.25));
+DRIVE_MAPS.Circuit = (K) => circuitFrom(K, [[0, 0], [80, -5], [150, 0], [200, 25], [215, 75], [190, 120], [140, 130], [110, 160], [120, 205], [170, 225], [230, 215], [270, 170], [285, 100], [300, 30], [290, -50], [240, -95], [160, -110], [80, -100], [20, -80], [-30, -45]].map(([x, z]) => new THREE.Vector3((x - 135) * 1.25, 0, (z - 55) * 1.25)), {});
+// a track drawn in the editor: same builder, its own points, width and scenery
+DRIVE_MAPS.Custom = (K) => { const t = DRIVE_MAPS.custom; return circuitFrom(K, t.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), { custom: true, key: 'Custom-' + t.id, theme: t.theme, hw: t.hw, seed: (t.id % 97) + 3, title: t.name }); };
+const THEMES = { Meadow: { ground: null, hill: [0.28, 0.25, 0.32], fog: [0xbcd6ee, 180, 900], sky: 'day', trees: 1 }, Desert: { ground: 0xd9b97a, hill: [0.08, 0.45, 0.5], fog: [0xead8b8, 200, 950], sky: 'day', trees: 0 }, Snow: { ground: 0xeef2f8, hill: [0.6, 0.1, 0.8], fog: [0xdfe8f2, 150, 800], sky: 'day', trees: 2 }, Night: { ground: null, hill: [0.7, 0.2, 0.12], fog: [0x150f24, 80, 600], sky: 'night', trees: 1 } };
+function circuitFrom(K, CP, o) {
+  const D = DK, R = D.rng(o.seed || 7), grp = new THREE.Group(), TH = THEMES[o.theme] || THEMES.Meadow;
   const curve = new THREE.CatmullRomCurve3(CP, true, 'centripetal'), N = 1600, pts = curve.getSpacedPoints(N).slice(0, N), { tan, nor } = D.frames(pts);
-  const HW = 7.5, WALL = 14;
+  const HW = o.hw || 7.5, WALL = HW + 6.5;
   const curv = pts.map((_, i) => { const a = tan[(i - 10 + N) % N], b = tan[(i + 10) % N]; return Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z); });
   const dist = D.roadIndex([{ pts, hw: 0 }]);
   const clear = (x, z, r) => dist(x, z, 3) > r;           // nothing may sit within r metres of the centre line
@@ -3889,7 +3899,7 @@ DRIVE_MAPS.Circuit = (K) => {
   for (const sgn of [1, -1]) for (const [a, b] of runs(i => Math.abs(curv[i]) > 0.12)) { const [P, Nn] = sub(Math.max(0, a - 6), b + 6); const c = new THREE.Mesh(D.ribbon(P, Nn, sgn * HW, sgn * (HW + 1.4), 0.07, 0.04, 2.4, false), D.std({ map: dtex('curb'), roughness: 0.6, side: THREE.DoubleSide })); c.receiveShadow = true; grp.add(c); }
   for (const [a, b] of runs(i => Math.abs(curv[i]) > 0.16)) { const [P, Nn] = sub(Math.max(0, a - 10), b + 14), sgn = -Math.sign(curv[(a + b) >> 1]); const gt = new THREE.Mesh(D.ribbon(P, Nn, sgn * (HW + 1.4), sgn * (WALL - 0.6), 0.025, 0.025, 8, false), D.std({ map: dtex('gravel'), roughness: 1, side: THREE.DoubleSide })); gt.receiveShadow = true; grp.add(gt); }
   // grass with mowing stripes
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), D.std({ map: dtex('grass'), roughness: 1 })); grass.receiveShadow = true; grp.add(grass);
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), TH.ground ? D.std({ color: TH.ground, roughness: 1 }) : D.std({ map: dtex('grass'), roughness: 1 })); grass.receiveShadow = true; grp.add(grass);
   // barriers: armco on straights, tyre walls on corners, both at the same line so the physics wall matches what you see
   const armcoM = D.std({ map: dtex('armco'), metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide });
   const tires = [], posts = [];
@@ -3906,7 +3916,8 @@ DRIVE_MAPS.Circuit = (K) => {
   const side = (() => { const a = along(0, 40), b = along(0, -40); return dist(a.x, a.z, 4) > dist(b.x, b.z, 4) ? 1 : -1; })(); // the open side of the start straight
   const angAt = i => Math.atan2(tan[i % N].x, tan[i % N].z);
   // pit building: garages along the main straight
-  { const g = new THREE.Group(), c = along(30, side * (WALL + 14)), len = 110; g.position.copy(c); g.rotation.y = angAt(30); grp.add(g);
+  const pitsFit = !o.custom || (() => { for (let u = -60; u <= 60; u += 6) for (const w of [-10, 0, 10]) { const c = along(30, side * (WALL + 14 + w)), t = tan[30]; if (!clear(c.x + t.x * u, c.z + t.z * u, WALL + 3)) return false; } const c2 = along(92, side * (WALL + 12)); return clear(c2.x, c2.z, WALL + 5); })();
+  if (pitsFit) { const g = new THREE.Group(), c = along(30, side * (WALL + 14)), len = 110; g.position.copy(c); g.rotation.y = angAt(30); grp.add(g);
     const doors = D.tex(1024, 128, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = '#d9dce2'; x.fillRect(i * 128, 0, 128, h); x.fillStyle = ['#ffd83d', '#ff5ea8', '#4fe3ff', '#9dff5c', '#ff8a3d', '#c27bff', '#ffffff', '#e4202f'][i]; x.fillRect(i * 128 + 8, 6, 112, 22); x.fillStyle = '#16131f'; x.font = '900 18px Arial'; x.textAlign = 'center'; x.fillText('TEAM ' + (i + 1), i * 128 + 64, 23); x.fillStyle = '#8d939c'; for (let k = 0; k < 10; k++) x.fillRect(i * 128 + 12, 34 + k * 9, 104, 4); x.fillStyle = '#16131f'; x.fillRect(i * 128, 0, 4, h); } }, [len / 80, 1]);
     const glassT = D.tex(256, 64, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9fd0ff'); gr.addColorStop(1, '#1d3c66'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 8; i++) x.fillRect(i * 32, 0, 2, h); }, [len / 12, 1]);
     const body = new THREE.Mesh(new THREE.BoxGeometry(len, 5, 14), [D.std({ color: 0xd9dce2 }), D.std({ color: 0xd9dce2 }), D.std({ color: 0xbfc4cc }), D.std({ color: 0x9aa0a8 }), D.std({ map: doors }), D.std({ color: 0xd9dce2 })]); body.position.set(0, 2.5, 0); body.rotation.y = Math.PI / 2 * 0; body.castShadow = body.receiveShadow = true;
@@ -3952,15 +3963,15 @@ DRIVE_MAPS.Circuit = (K) => {
   const lights = []; for (let i = 0; i < N; i += 260) { const c = along(i, -side * (WALL + 9)); if (clear(c.x, c.z, WALL + 6)) { lights.push({ x: c.x, z: c.z }); K.col.circ(c.x, c.z, 0.8); } }
   grp.add(D.inst(D.mergeColored([[new THREE.CylinderGeometry(0.25, 0.4, 22, 8), 0x8a8f96, 0, 11, 0], [new THREE.BoxGeometry(4, 2, 0.6), 0x2a2c31, 0, 22, 0], [new THREE.BoxGeometry(3.6, 1.6, 0.1), 0xfffbe6, 0, 22, 0.32]]), D.std({ vertexColors: true }), lights));
   // trees and bushes, never near the track
-  const tr = [], pines = [], bushes = []; let tries = 0; while ((tr.length < 380 || pines.length < 260) && tries++ < 20000) { const x = (R() - 0.5) * 900, z = (R() - 0.5) * 760; if (!clear(x, z, WALL + 14) || stands.some(s => Math.hypot(s.x - x, s.z - z) < 34)) continue; const s = 0.8 + R() * 0.9; if (R() < 0.55) tr.push({ x, z, s, ry: R() * 6, c: [0x3f7a35, 0x4d8c3a, 0x2f6b34, 0x5d9a3e][(R() * 4) | 0] }); else pines.push({ x, z, s, ry: R() * 6 }); if (R() < 0.5) bushes.push({ x: x + 3, z: z + 2, s: 0.8 + R(), c: 0x46803a }); K.col.circ(x, z, 0.5 * s); }
+  const tr = [], pines = [], bushes = []; let tries = 0; while (TH.trees && (TH.trees === 2 ? pines.length < 420 : (tr.length < 380 || pines.length < 260)) && tries++ < 20000) { const x = (R() - 0.5) * 900, z = (R() - 0.5) * 760; if (!clear(x, z, WALL + 14) || stands.some(s => Math.hypot(s.x - x, s.z - z) < 34)) continue; const s = 0.8 + R() * 0.9; if (TH.trees === 1 && R() < 0.55) tr.push({ x, z, s, ry: R() * 6, c: [0x3f7a35, 0x4d8c3a, 0x2f6b34, 0x5d9a3e][(R() * 4) | 0] }); else pines.push({ x, z, s, ry: R() * 6 }); if (R() < 0.5) bushes.push({ x: x + 3, z: z + 2, s: 0.8 + R(), c: 0x46803a }); K.col.circ(x, z, 0.5 * s); }
   grp.add(D.inst(D.M.tree(0x3f7a35), D.std({ vertexColors: true }), tr.filter((t, i) => i % 2).map(t => ({ ...t, c: undefined })))); grp.add(D.inst(D.M.tree(0x5d9a3e), D.std({ vertexColors: true }), tr.filter((t, i) => !(i % 2)).map(t => ({ ...t, c: undefined }))));
   grp.add(D.inst(D.M.pine(), D.std({ vertexColors: true }), pines)); grp.add(D.inst(D.M.bush(0x46803a), D.std({ vertexColors: true }), bushes, { shadow: false }));
   // distant hills
-  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 600 + R() * 150, h = 50 + R() * 110; const m = new THREE.Mesh(new THREE.ConeGeometry(120 + R() * 100, h, 7), D.std({ color: new THREE.Color().setHSL(0.28 + R() * 0.06, 0.25, 0.32 + R() * 0.1), flatShading: true })); m.position.set(Math.cos(a) * r, h / 2 - 4, Math.sin(a) * r); grp.add(m); }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 600 + R() * 150, h = 50 + R() * 110; const m = new THREE.Mesh(new THREE.ConeGeometry(120 + R() * 100, h, 7), D.std({ color: new THREE.Color().setHSL(TH.hill[0] + R() * 0.06, TH.hill[1], TH.hill[2] + R() * 0.1), flatShading: true })); m.position.set(Math.cos(a) * r, h / 2 - 4, Math.sin(a) * r); grp.add(m); }
   // clouds
   const clouds = []; for (let i = 0; i < 18; i++) { const c = new THREE.Mesh(D.merge([[new THREE.IcosahedronGeometry(14, 1)], [new THREE.IcosahedronGeometry(10, 1), 14, -2, 3], [new THREE.IcosahedronGeometry(11, 1), -13, -3, -2]]), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.9 })); c.position.set((R() - 0.5) * 1200, 140 + R() * 60, (R() - 0.5) * 1200); c.scale.set(1.6, 0.5, 1); grp.add(c); clouds.push(c); }
   const total = curve.getLength();
-  return { name: 'Circuit', group: grp, laps: true, pts, tan, nor, N, HW, WALL, total, lines: [pts], spawn: [N - 26, 0], sky: 'day', fog: [0xbcd6ee, 180, 900],
+  return { name: o.custom ? 'Custom' : 'Circuit', key: o.key, title: o.title, group: grp, laps: true, pts, tan, nor, N, HW, WALL, total, lines: [pts], spawn: [N - 26, 0], sky: TH.sky, fog: TH.fog,
     surface(x, z, idx) { const p = pts[idx], n = nor[idx], off = Math.abs((x - p.x) * n.x + (z - p.z) * n.z); return off < HW ? 'road' : off < HW + 1.4 && Math.abs(curv[idx]) > 0.12 ? 'curb' : Math.abs(curv[idx]) > 0.16 && off < WALL ? 'gravel' : 'grass'; },
     startLights, update(dt, t) { flags.forEach((f, i) => { const p = f.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k); p.setZ(k, Math.sin(t * 6 - x * 1.6 + i) * 0.18 * x / 2.4); } p.needsUpdate = true; }); crowdMeshes.forEach(({ im, mine }) => { mine.forEach((c, k) => { _cm.makeTranslation(c.x, c.y + Math.max(0, Math.sin(t * 5 + c.ph)) * 0.18, c.z); im.setMatrixAt(k, _cm); }); im.instanceMatrix.needsUpdate = true; }); clouds.forEach(c => { c.position.x += dt * 2; if (c.position.x > 650) c.position.x = -650; }); } };
 };
@@ -4300,14 +4311,17 @@ function make(api) {
   function clearAI() { for (const a of R.ai) { scene.remove(a.g); a.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); } R.ai = []; }
   // ---------- start a round: grid, weather, lights
   let P = null; const N = () => MAP.N;
-  function start(round) { MAP = api.MAP; if (MAP.name !== 'Circuit') { api.loadMap('Circuit'); MAP = api.MAP; } clearAI(); R.round = round; const rd = ROUNDS[round]; R.laps = rd.laps; api.setWeather(rd.wx);
-    P = profile(rd.pace, rd.wx === 'Clear' || rd.wx === 'Fog' ? 1 : rd.wx === 'Rain' ? 0.86 : 0.8); const sp = MAP.spawn[0], ids = rivalIds();
+  function start(round) { MAP = api.MAP; if (MAP.name !== 'Circuit') { api.loadMap('Circuit'); MAP = api.MAP; } const rd = ROUNDS[round]; R.round = round; R.kind = 'season'; api.setWeather(rd.wx); begin(rd.laps, rd.pace, rd.wx === 'Clear' || rd.wx === 'Fog' ? 1 : rd.wx === 'Rain' ? 0.86 : 0.8, `Round ${round + 1}: ${rd.name}`); }
+  // a one-off race on whatever track is loaded (the editor's tracks use this)
+  function quick(laps = 3) { MAP = api.MAP; if (!MAP.laps) return; R.kind = 'quick'; const w = api.wx ? api.wx.mode : 'Clear'; begin(laps, 0.92, w === 'Rain' ? 0.86 : w === 'Storm' ? 0.8 : w === 'Snow' ? 0.7 : 1, `${MAP.title || 'Quick race'}: ${laps} laps`); }
+  function begin(laps, pace, grip, title) { clearAI(); R.laps = laps; R.map = MAP.key || MAP.name;
+    P = profile(pace, grip); const sp = MAP.spawn[0], ids = rivalIds();
     RIVALS.forEach(([name, col], k) => { const m = model(ids[k], col), s = sp - Math.floor(k / 2) * 11, lane = k % 2 ? 3 : -3; scene.add(m.g); R.ai.push({ name, col, ...m, s, prog: s - N(), o: lane, ot: lane, lane, v: 0, skill: 0.97 + Math.random() * 0.05 - k * 0.006, done: 0, bump: 0 }); });
     api.startLights(); const slot = sp - 2 * 11 - 11, g = at(slot); C.x = g.x + g.nx * 3; C.z = g.z + g.nz * 3; C.h = g.h; C.idx = g.i; C.prevIdx = g.i; C.vx = C.vz = 0; C.lap = 1; C.lapT = 0; C.half = false;
-    Object.assign(R, { on: true, t: 0, prog: g.i - N(), prevIdx: g.i, finished: [], youDone: false, endT: 0, results: null }); hud.classList.add('on'); hideOv(); api.banner(`Round ${round + 1}: ${rd.name}`, 2200); DW.ev('race', 'start'); }
+    Object.assign(R, { on: true, t: 0, prog: g.i - N(), prevIdx: g.i, finished: [], youDone: false, endT: 0, results: null }); hud.classList.add('on'); hideOv(); api.banner(title, 2200); DW.ev('race', 'start'); }
   function stop() { R.on = false; clearAI(); hud.classList.remove('on'); }
   // ---------- each step
-  function step(dt) { if (!R.on) return; MAP = api.MAP; if (MAP.name !== 'Circuit') return stop(); const hold = C.hold > 0;
+  function step(dt) { if (!R.on) return; MAP = api.MAP; if (!MAP.laps || (MAP.key || MAP.name) !== R.map) return stop(); const hold = C.hold > 0;
     // your progress round the lap, counted the same way as the AI's
     { let d = C.idx - R.prevIdx; if (d > N() / 2) d -= N(); if (d < -N() / 2) d += N(); R.prog += d; R.prevIdx = C.idx; }
     if (!hold) R.t += dt;
@@ -4331,9 +4345,9 @@ function make(api) {
     if (R.youDone && R.endT > 0 && (R.endT -= dt) <= 0) finish(); }
   function finish() { // everyone still running is placed by how far round they are
     const rest = R.ai.filter(a => !a.done).sort((a, b) => b.prog - a.prog); for (const a of rest) R.finished.push({ name: a.name, col: a.col, t: null, gap: Math.round((R.laps * N() - a.prog) * P.ds) });
-    const res = R.finished.slice(0, 6), pos = res.findIndex(r => r.you) + 1; res.forEach((r, i) => { season.pts[r.name] = (season.pts[r.name] || 0) + PTS[i]; });
-    const best = season.medals[R.round]; if (!best || pos < best) season.medals[R.round] = pos; DW.wallet.add(PAY[pos - 1] || 10, 'race'); DW.ev('race', { pos, round: R.round });
-    const last = R.round === ROUNDS.length - 1; if (R.round === season.round) season.round = Math.min(ROUNDS.length, season.round + 1); if (last) season.done = true; saveS();
+    const res = R.finished.slice(0, 6), pos = res.findIndex(r => r.you) + 1; let last = false; DW.wallet.add(PAY[pos - 1] || 10, 'race'); DW.ev('race', { pos, round: R.kind === 'season' ? R.round : -1 });
+    if (R.kind === 'season') { res.forEach((r, i) => { season.pts[r.name] = (season.pts[r.name] || 0) + PTS[i]; }); const best = season.medals[R.round]; if (!best || pos < best) season.medals[R.round] = pos;
+      last = R.round === ROUNDS.length - 1; if (R.round === season.round) season.round = Math.min(ROUNDS.length, season.round + 1); if (last) season.done = true; saveS(); }
     R.results = { res, pos, last }; stop(); showResults(); }
   // ---------- each frame: place the rival meshes and the race HUD
   function render(dt) { if (R.on) { for (const a of R.ai) { if (a.x == null) { const p = at(a.s); a.x = p.x + p.nx * a.o; a.z = p.z + p.nz * a.o; a.h = p.h; } a.g.position.set(a.x, MAP.height ? MAP.height(a.x, a.z) : 0, a.z); a.g.rotation.y = a.h + (a.ot - a.o) * 0.03; for (const w of a.wl) if (w.spin) w.spin.rotation.x += a.v / w.r * dt; if (a.info.lean) a.info.lean.rotation.z = 0; }
@@ -4355,14 +4369,15 @@ function make(api) {
     ov.classList.add('on'); ov.querySelector('.ss-x').onclick = hideOv; ov.querySelectorAll('.ss-r').forEach(b => b.onclick = () => { start(+b.dataset.r); api.focus(); });
     const g = ov.querySelector('[data-go]'); if (g) g.onclick = () => { start(next); api.focus(); }; ov.querySelector('[data-reset]').onclick = () => { Object.assign(season, { round: 0, pts: {}, medals: [], done: false }); saveS(); showSeason(); }; }
   function showResults() { const { res, pos, last } = R.results;
-    ov.innerHTML = `<div class="ss-card"><h3>${pos <= 3 ? MED[pos - 1] + ' ' : ''}You finished P${pos}</h3><p>${ROUNDS[R.round].name} · +${PTS[pos - 1]} points · +${PAY[pos - 1] || 10} coins</p>
-      <table class="ss-tab"><tr><th>#</th><th>Driver</th><th>Time</th><th>Pts</th></tr>${res.map((r, i) => `<tr class="${r.you ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${r.col}"></i>${r.name}</td><td>${r.t != null ? fmt(r.t) : '+' + r.gap + ' m'}</td><td>+${PTS[i]}</td></tr>`).join('')}</table>
-      <div class="ss-btns"><button class="btn on big" data-s>${last ? '🏆 Final standings' : '➡ Season standings'}</button><button class="btn" data-again>↻ Race it again</button></div></div>`;
-    ov.classList.add('on'); ov.querySelector('[data-s]').onclick = showSeason; ov.querySelector('[data-again]').onclick = () => { start(R.round); api.focus(); }; }
+    const sea = R.kind === 'season'; ov.innerHTML = `<div class="ss-card"><h3>${pos <= 3 ? MED[pos - 1] + ' ' : ''}You finished P${pos}</h3><p>${sea ? ROUNDS[R.round].name + ` · +${PTS[pos - 1]} points` : MAP.title || 'Quick race'} · +${PAY[pos - 1] || 10} coins</p>
+      <table class="ss-tab"><tr><th>#</th><th>Driver</th><th>Time</th>${sea ? '<th>Pts</th>' : ''}</tr>${res.map((r, i) => `<tr class="${r.you ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${r.col}"></i>${r.name}</td><td>${r.t != null ? fmt(r.t) : '+' + r.gap + ' m'}</td>${sea ? `<td>+${PTS[i]}</td>` : ''}</tr>`).join('')}</table>
+      <div class="ss-btns">${sea ? `<button class="btn on big" data-s>${last ? '🏆 Final standings' : '➡ Season standings'}</button>` : `<button class="btn on big" data-x>🏁 Keep driving</button>${api.edit ? '<button class="btn" data-e>✏️ Edit the track</button>' : ''}`}<button class="btn" data-again>↻ Race it again</button></div></div>`;
+    ov.classList.add('on'); const q = k => ov.querySelector(k); if (q('[data-s]')) q('[data-s]').onclick = showSeason; if (q('[data-x]')) q('[data-x]').onclick = () => { hideOv(); api.focus(); }; if (q('[data-e]')) q('[data-e]').onclick = () => { hideOv(); api.edit(); };
+    q('[data-again]').onclick = () => { if (sea) start(R.round); else quick(R.laps); api.focus(); }; }
   // ---------- ghost: your best lap on this map, replayed beside you
   let gRec = [], gBest = null, gMesh = null, gKey = '', gAt = 0, gOn = DW.LS.get('dw-ghost-on', true);
   const gMat = new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.28, depthWrite: false });
-  function gLoad() { MAP = api.MAP; const k = 'dw-ghost-' + MAP.name; if (k === gKey) return; gKey = k; gBest = DW.LS.get(k, null); if (gMesh) { scene.remove(gMesh); gMesh = null; } }
+  function gLoad() { MAP = api.MAP; const k = 'dw-ghost-' + (MAP.key || MAP.name); if (k === gKey) return; gKey = k; gBest = DW.LS.get(k, null); if (gMesh) { scene.remove(gMesh); gMesh = null; } }
   function gMake() { if (gMesh) scene.remove(gMesh); const id = gBest.v, o = id === 'vanta' ? { g: car3d.cloneCar() } : VEH.makeAs(id); gMesh = o.g; gMesh.traverse(m => { if (m.isMesh) { m.material = gMat; m.castShadow = false; } if (m.isLight) m.visible = false; }); gMesh.renderOrder = 2; scene.add(gMesh); }
   function lapTick(lapT, startNew) { MAP = api.MAP; if (!MAP.laps || R.on) { gRec = []; return; } gLoad(); if (startNew) gRec = []; else if (gRec.length < 3000 && (!gRec.length || lapT - gRec[gRec.length - 1][0] >= 0.1)) gRec.push([+lapT.toFixed(2), +C.x.toFixed(2), +C.z.toFixed(2), +C.h.toFixed(3)]); }
   function lapDone(t, best) { if (R.on || !MAP.laps) return; if (best && gRec.length > 20) { gBest = { t, v: car3d.vehicle, p: gRec }; DW.LS.set(gKey, gBest); if (gMesh) { scene.remove(gMesh); gMesh = null; } } gRec = []; }
@@ -4370,9 +4385,86 @@ function make(api) {
     const P2 = gBest.p, t = C.lapT || 0; while (gAt > 0 && P2[gAt][0] > t) gAt--; while (gAt < P2.length - 2 && P2[gAt + 1][0] <= t) gAt++; const a = P2[gAt], b = P2[gAt + 1] || a, u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0;
     let dh = b[3] - a[3]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); gMesh.visible = C.hold <= 0 && t < gBest.t; gMesh.position.set(a[1] + (b[1] - a[1]) * u, 0, a[2] + (b[2] - a[2]) * u); gMesh.rotation.y = a[3] + dh * u; }
   function ghostToggle() { gOn = !gOn; DW.LS.set('dw-ghost-on', gOn); return gOn; }
-  return { start, stop, step, render, showSeason, lapTick, lapDone, ghostToggle, get ghostOn() { return gOn; }, R, season, get on() { return R.on; } };
+  return { start, quick, stop, step, render, showSeason, lapTick, lapDone, ghostToggle, get ghostOn() { return gOn; }, R, season, get on() { return R.on; } };
 }
 return { make, ROUNDS, RIVALS };
+})();
+
+// =====================================================================
+// TRACK EDITOR: drag points to shape a loop, pick the scenery and the
+// width, then drive it or race five rivals on it. The Grand Prix
+// circuit's builder turns your points into a full track, with curbs,
+// barriers, grandstands and a start gantry placed to fit.
+// =====================================================================
+const TRACKS = (() => {
+const XW = 430, ZW = 360, MAXP = 24, THEMES = [['Meadow', '🌳'], ['Desert', '🏜️'], ['Snow', '❄️'], ['Night', '🌙']], WIDTHS = [['Narrow', 6], ['Normal', 7.5], ['Wide', 9.5]];
+function make(api) {
+  const { stage } = api; let list = DW.LS.get('dw-tracks', []), T = null, hist = [], dragI = -1, sel = -1, bad = null, len = 0, delMode = false;
+  const oval = () => ({ id: Date.now() % 1e9, name: 'My track ' + (list.length + 1), theme: 'Meadow', hw: 7.5, pts: [[-260, -40], [-120, -170], [140, -170], [280, -40], [250, 130], [40, 190], [-200, 150]] });
+  T = list[0] ? JSON.parse(JSON.stringify(list[0])) : oval();
+  // ---------- the editor screen
+  const ov = el('div', 'dr-season dr-edit'); stage.append(ov); for (const t of ['pointerdown', 'wheel', 'touchstart', 'keydown']) ov.addEventListener(t, e => e.stopPropagation(), { passive: true });
+  ov.innerHTML = `<div class="te-card"><div class="te-head"><h3>✏️ Track editor</h3><input class="te-name" maxlength="28" aria-label="Track name"><button class="ss-x" aria-label="Close">✕</button></div>
+    <div class="te-body"><div class="te-cvw"><canvas class="te-cv" width="860" height="720"></canvas><div class="te-info"></div></div>
+    <div class="te-side"><div class="lbl">Scenery</div><div class="grp te-th"></div><div class="lbl">Width</div><div class="grp te-w"></div>
+      <div class="lbl">Edit</div><div class="grp"><button class="btn" data-a="undo">↶ Undo</button><button class="btn" data-a="del">🗑 Delete point</button><button class="btn" data-a="rand">🎲 Random</button><button class="btn" data-a="new">✨ New</button></div>
+      <div class="lbl">My tracks</div><div class="te-list"></div>
+      <div class="lbl">Share</div><div class="grp"><button class="btn" data-a="copy">📋 Copy code</button><button class="btn" data-a="paste">📥 Paste code</button></div>
+      <div class="te-go"><button class="btn on big" data-a="drive">🏁 Drive it</button><button class="btn big" data-a="race">🏆 Race it</button></div></div></div>
+    <p class="te-tip">Drag a point to move it. Click the track to add a point there${matchMedia('(pointer:coarse)').matches ? '. Turn on Delete point, then tap a point to remove it' : ', double-click a point to remove it'}. The chequered line is the start.</p></div>`;
+  const cv = ov.querySelector('.te-cv'), g = cv.getContext('2d'), q = s => ov.querySelector(s), W = cv.width, H = cv.height;
+  const toC = ([x, z]) => [W / 2 + x / XW * (W / 2 - 20), H / 2 + z / ZW * (H / 2 - 20)], toW = (cx, cy) => [clamp((cx - W / 2) / (W / 2 - 20) * XW, -XW, XW), clamp((cy - H / 2) / (H / 2 - 20) * ZW, -ZW, ZW)];
+  // the same centripetal spline the 3D builder uses
+  function sample(n = 480) { const c = new THREE.CatmullRomCurve3(T.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal'); len = c.getLength(); return c.getSpacedPoints(n).slice(0, n).map(v => [v.x, v.z]); }
+  // a track may not run into itself: points far apart along the loop must stay far apart on the ground
+  function check(S) { const n = S.length, gap = 2 * (T.hw + 6.5) + 3, skip = Math.ceil(n * (gap * 2.2) / Math.max(1, len)); for (let i = 0; i < n; i += 2) for (let j = i + skip; j < n; j += 2) { if (n - (j - i) < skip) continue; const d = Math.hypot(S[i][0] - S[j][0], S[i][1] - S[j][1]); if (d < gap) return [S[i], S[j]]; } return null; }
+  function draw() { const S = sample(); bad = check(S); const k = (W / 2 - 20) / XW;
+    g.clearRect(0, 0, W, H); g.fillStyle = { Meadow: '#3d6b35', Desert: '#b8945a', Snow: '#cfd8e4', Night: '#1b1530' }[T.theme]; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; for (let x = -400; x <= 400; x += 100) { const [cx] = toC([x, 0]); g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, H); g.stroke(); } for (let z = -300; z <= 300; z += 100) { const [, cy] = toC([0, z]); g.beginPath(); g.moveTo(0, cy); g.lineTo(W, cy); g.stroke(); }
+    const path = () => { g.beginPath(); S.forEach((p, i) => { const [x, y] = toC(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+    g.lineJoin = 'round'; path(); g.strokeStyle = '#16131f'; g.lineWidth = (T.hw + 6.5) * 2 * k + 4; g.stroke(); path(); g.strokeStyle = bad ? '#7a2a34' : '#5a5868'; g.lineWidth = (T.hw + 6.5) * 2 * k; g.stroke(); path(); g.strokeStyle = '#2b2a33'; g.lineWidth = T.hw * 2 * k; g.stroke();
+    g.setLineDash([8, 10]); path(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+    // start line and direction
+    const [sx, sy] = toC(S[0]), [nx, ny] = toC(S[6]), a = Math.atan2(ny - sy, nx - sx); g.save(); g.translate(sx, sy); g.rotate(a); for (let i = -3; i < 3; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g.fillRect(j * 5 - 5, i * T.hw * k / 3, 5, T.hw * k / 3); }
+    g.fillStyle = '#ffd83d'; g.beginPath(); g.moveTo(26, 0); g.lineTo(14, -7); g.lineTo(14, 7); g.fill(); g.restore();
+    if (bad) { for (const p of bad) { const [x, y] = toC(p); g.strokeStyle = '#ff3b4a'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 18, 0, 7); g.stroke(); } }
+    T.pts.forEach((p, i) => { const [x, y] = toC(p); g.beginPath(); g.arc(x, y, i === sel ? 11 : 9, 0, 7); g.fillStyle = i === 0 ? '#ffd83d' : delMode ? '#ff5e5e' : '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#16131f'; g.stroke(); });
+    q('.te-info').innerHTML = `${Math.round(len)} m · ${T.pts.length} points${bad ? ' · <b>The track runs into itself. Pull the red spots apart.</b>' : ''}`; ['drive', 'race'].forEach(a => q(`[data-a="${a}"]`).disabled = !!bad || len < 350); }
+  // ---------- pointer: drag points, click the track to add one, double-click (or delete mode) to remove
+  const cpos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  const hitPt = (cx, cy) => T.pts.findIndex(p => { const [x, y] = toC(p); return Math.hypot(x - cx, y - cy) < 16; });
+  const push = () => { hist.push(JSON.stringify(T.pts)); if (hist.length > 40) hist.shift(); };
+  function remove(i) { if (T.pts.length <= 4) return msg('A track needs at least 4 points'); push(); T.pts.splice(i, 1); if (i === 0) T.pts.push(T.pts.shift()); sel = -1; draw(); }
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const [cx, cy] = cpos(e), i = hitPt(cx, cy); cv.setPointerCapture(e.pointerId);
+    if (i >= 0) { if (delMode) return remove(i); push(); dragI = sel = i; draw(); return; }
+    if (T.pts.length >= MAXP) return msg(`Up to ${MAXP} points`); const w = toW(cx, cy); let best = 0, bd = 1e9; for (let k = 0; k < T.pts.length; k++) { const a = T.pts[k], b = T.pts[(k + 1) % T.pts.length], ex = b[0] - a[0], ez = b[1] - a[1], u = clamp(((w[0] - a[0]) * ex + (w[1] - a[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(a[0] + ex * u - w[0], a[1] + ez * u - w[1]); if (d < bd) { bd = d; best = k; } }
+    push(); T.pts.splice(best + 1, 0, w.map(v => Math.round(v))); dragI = sel = best + 1; draw(); });
+  cv.addEventListener('pointermove', e => { if (dragI < 0) return; const [cx, cy] = cpos(e); T.pts[dragI] = toW(cx, cy).map(v => Math.round(v)); draw(); });
+  const up = () => { dragI = -1; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('dblclick', e => { const [cx, cy] = cpos(e), i = hitPt(cx, cy); if (i >= 0) remove(i); });
+  // ---------- side panel
+  const tip = q('.te-tip'), tip0 = tip.textContent; let tipT = null; function msg(t) { tip.textContent = t; tip.classList.add('warn'); clearTimeout(tipT); tipT = setTimeout(() => { tip.textContent = tip0; tip.classList.remove('warn'); }, 2600); }
+  THEMES.forEach(([n, i]) => { const b = el('button', 'btn', `${i} ${n}`); b.dataset.t = n; b.onclick = () => { T.theme = n; syncUI(); draw(); }; q('.te-th').append(b); });
+  WIDTHS.forEach(([n, w]) => { const b = el('button', 'btn', n); b.dataset.w = w; b.onclick = () => { T.hw = w; syncUI(); draw(); }; q('.te-w').append(b); });
+  q('.te-name').oninput = e => { T.name = e.target.value.slice(0, 28) || 'My track'; };
+  function syncUI() { ov.querySelectorAll('.te-th .btn').forEach(b => b.classList.toggle('on', b.dataset.t === T.theme)); ov.querySelectorAll('.te-w .btn').forEach(b => b.classList.toggle('on', +b.dataset.w === T.hw)); q('.te-name').value = T.name; q('[data-a="del"]').classList.toggle('on', delMode); listUI(); }
+  function listUI() { const L = q('.te-list'); L.innerHTML = list.length ? '' : '<p class="pnote">Saved tracks show up here.</p>'; list.forEach((t, i) => { const r = el('div', 'te-row' + (t.id === T.id ? ' on' : '')); r.innerHTML = `<button class="btn" data-l>${t.name}</button><button class="btn" data-d aria-label="Delete ${t.name}">✕</button>`; r.querySelector('[data-l]').onclick = () => { T = JSON.parse(JSON.stringify(t)); hist = []; sel = -1; syncUI(); draw(); }; r.querySelector('[data-d]').onclick = () => { list.splice(i, 1); DW.LS.set('dw-tracks', list); listUI(); }; L.append(r); }); }
+  function save() { const i = list.findIndex(t => t.id === T.id), c = JSON.parse(JSON.stringify(T)); if (i >= 0) list[i] = c; else list.unshift(c); list = list.slice(0, 8); DW.LS.set('dw-tracks', list); listUI(); }
+  function random() { for (let tries = 0; tries < 40; tries++) { const n = 7 + (Math.random() * 6 | 0), ph = Math.random() * 6, pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = 0.55 + 0.4 * Math.sin(a * 2 + ph) * Math.random() + Math.random() * 0.3; pts.push([Math.round(Math.cos(a) * r * XW * 0.85), Math.round(Math.sin(a) * r * ZW * 0.85)]); } const old = T.pts; T.pts = pts; sample(); if (!check(sample()) && len > 900) return; T.pts = old; } }
+  ov.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const a = b.dataset.a;
+    if (a === 'undo') { if (hist.length) { T.pts = JSON.parse(hist.pop()); draw(); } }
+    if (a === 'del') { delMode = !delMode; syncUI(); draw(); }
+    if (a === 'rand') { push(); random(); draw(); }
+    if (a === 'new') { T = oval(); hist = []; syncUI(); draw(); }
+    if (a === 'copy') { const code = 'DWT1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: T.name, t: T.theme, w: T.hw, p: T.pts })))); try { await navigator.clipboard.writeText(code); msg('Track code copied. Send it to a friend!'); } catch (e) { prompt('Copy this track code:', code); } }
+    if (a === 'paste') { let code = ''; try { code = await navigator.clipboard.readText(); } catch (e) {} if (!code || !code.startsWith('DWT1.')) code = prompt('Paste a track code:') || ''; try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim().slice(5))))); if (!Array.isArray(o.p) || o.p.length < 4) throw 0; T = { id: Date.now() % 1e9, name: String(o.n || 'Shared track').slice(0, 28), theme: THEMES.some(t => t[0] === o.t) ? o.t : 'Meadow', hw: WIDTHS.some(w => w[1] === o.w) ? o.w : 7.5, pts: o.p.slice(0, MAXP).map(([x, z]) => [clamp(+x || 0, -XW, XW), clamp(+z || 0, -ZW, ZW)]) }; hist = []; syncUI(); draw(); msg('Track loaded'); } catch (e) { if (code) msg('That is not a track code'); } }
+    if (a === 'drive' || a === 'race') { if (bad) return; save(); DRIVE_MAPS.custom = JSON.parse(JSON.stringify(T)); close(); api.loadMap('Custom'); api.focus(); if (a === 'race') setTimeout(() => api.race.quick(3), 50); DW.ev('track', a); } });
+  q('.ss-x').onclick = close;
+  function open() { ov.classList.add('on'); syncUI(); draw(); }
+  function close() { ov.classList.remove('on'); }
+  return { open, close, get T() { return T; }, check: () => (draw(), !bad), random };
+}
+return { make };
 })();
 
 // =====================================================================
@@ -4445,7 +4537,7 @@ function build() {
     if (!screech) { const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 3; const g = ac.createGain(); g.gain.value = 0; ns.connect(bp); bp.connect(g); g.connect(audio.bus()); ns.start(); screech = { g, bp }; } }
   // ---------- state
   const C = { x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, vy: 0, r: 0, steer: 0, idx: 0, lap: 1, lapT: 0, best: 0, last: 0, half: false, drift: 0, driftShow: 0, rpm: 900, gear: 1, shake: 0, camMode: 0, prevVf: 0, I: {}, vf: 0, slip: 0, latA: 0, accel: 0, air: false, airT: 0, pitch: 0, roll: 0, surf: 'road', hold: 0 };
-  const bestKey = () => 'dw-best-lap-' + (MAP ? MAP.name : '');
+  const bestKey = () => 'dw-best-lap-' + (MAP ? MAP.key || MAP.name : '');
   let MAP = null, mapName = 'Circuit';
   const banner = (txt, ms = 1600) => { const b = $('#drBanner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); };
   function dispose(o) { o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture && !Object.values(DT).includes(m[k])) m[k].dispose(); m.dispose(); }); }); }
@@ -4459,8 +4551,8 @@ function build() {
     headL.intensity = MAP.sky === 'day' ? 0 : 80; C.lights = headL.intensity > 0; $('#drLightsB') && $('#drLightsB').classList.toggle('on', C.lights);
     try { C.best = +localStorage.getItem(bestKey()) || 0; } catch (e) { C.best = 0; }
     clearSkids(); C.lap = 1; C.lapT = 0; C.last = 0; C.half = false; resetCar(true); minimapPrep(); $$('#drMaps .btn').forEach(b => b.classList.toggle('on', b.dataset.m === name));
-    $('#drLapBox').style.display = MAP.laps ? '' : 'none'; $('#drFree').style.display = MAP.laps ? 'none' : ''; $('#drFreeName').textContent = { Circuit: 'Grand Prix', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base' }[name];
-    banner({ Circuit: 'Grand Prix Circuit', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base: low gravity!' }[name], 1800);
+    $('#drLapBox').style.display = MAP.laps ? '' : 'none'; $('#drFree').style.display = MAP.laps ? 'none' : ''; $('#drFreeName').textContent = { Circuit: 'Grand Prix', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base' }[name] || MAP.title || name;
+    banner({ Circuit: 'Grand Prix Circuit', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base: low gravity!' }[name] || MAP.title || name, 1800);
     if (MAP.laps && live) startLights(); wx.rebase();
   }
   function resetCar(spawn) { endRag(); C.lean = C.wheelie = C.stoppie = C.wv = C.sv2 = 0; C.down = 0; C.nitro = 100; if (MAP.laps) { const i = spawn ? MAP.spawn[0] : C.idx, p = MAP.pts[i], t = MAP.tan[i]; C.x = p.x; C.z = p.z; C.h = Math.atan2(t.x, t.z); C.idx = i; } else if (spawn) { C.x = MAP.spawn.x; C.z = MAP.spawn.z; C.h = MAP.spawn.h; } C.y = MAP.height ? MAP.height(C.x, C.z) : 0; C.vx = C.vz = C.vy = C.r = 0; C.air = false; lastW[0] = lastW[1] = null; if (VI && TR) resetTrailer(); }
@@ -4663,13 +4755,16 @@ function build() {
   function startChase() { if (race.on) race.stop(); if (mapName !== 'City') loadMap('City'); chase.start(); }
   // the racing season and lap ghosts on the circuit
   const race = RACE.make({ scene, C, get MAP() { return MAP; }, impact, banner, rC: () => rC, spec: () => VS, stage, startLights, loadMap, focus: () => stage.focus({ preventScroll: true }),
-    setWeather: w => { wx.set(w, true); $$('#drWx .btn').forEach(b => b.classList.toggle('on', b.dataset.w === w)); } });
+    get wx() { return wx; }, edit: () => tracks.open(), setWeather: w => { wx.set(w, true); $$('#drWx .btn').forEach(b => b.classList.toggle('on', b.dataset.w === w)); } });
   function season() { if (chase.on) chase.stop(); race.showSeason(); }
+  // the track editor: draw a loop, drive it or race five rivals on it
+  const tracks = TRACKS.make({ stage, loadMap, race, focus: () => stage.focus({ preventScroll: true }), get map() { return mapName; } });
+  { const b = el('button', 'btn', '✏️ Track editor'); b.dataset.m = 'Custom'; b.onclick = e => { e.stopPropagation(); window.MENUS && MENUS.close('drive'); tracks.open(); }; $('#drMaps').append(b); }
   { const b = el('button', 'btn', '🏆 Season'); b.title = 'Race the season against five rivals'; b.onclick = e => { e.stopPropagation(); season(); }; $('#drTools').append(b);
     const g = el('button', 'btn' + (race.ghostOn ? ' on' : ''), '👻 Ghost'); g.title = 'Race your best lap'; g.onclick = e => { e.stopPropagation(); g.classList.toggle('on', race.ghostToggle()); stage.focus({ preventScroll: true }); }; $('#drTools').append(g); }
   { const b = el('button', 'btn dr-chaseb', '🚨 Chase'); b.title = 'Start a police chase in Neon City'; b.onclick = e => { e.stopPropagation(); if (chase.on) chase.stop('Chase called off'); else startChase(); stage.focus({ preventScroll: true }); }; $('#drTools').append(b); }
   refreshCar(); loadMap('Circuit');
-  return { RG, wx, chase, startChase, race, season, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
+  return { RG, wx, chase, startChase, race, season, tracks, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
 }
 let last = 0, acc = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('drive', build); if (!vis && R) R.mute(); }), { threshold: 0.05, rootMargin: '200px 0px' }).observe(stage);
@@ -6427,7 +6522,7 @@ const T = { // titles and tags
   'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
   Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
-  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '🚨 Police chase': '🚨 Persecución', '🚨 Chase': '🚨 Persecución', '🏆 Season': '🏆 Temporada', '👻 Ghost': '👻 Fantasma', '🏆 Racing season': '🏆 Temporada de carreras', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '🚨 Police chase': '🚨 Persecución', '🚨 Chase': '🚨 Persecución', '🏆 Season': '🏆 Temporada', '✏️ Track editor': '✏️ Editor de pistas', '🏁 Drive it': '🏁 Manejarla', '🏆 Race it': '🏆 Correrla', '🎲 Random': '🎲 Al azar', '✨ New': '✨ Nueva', '↶ Undo': '↶ Deshacer', '🗑 Delete point': '🗑 Borrar punto', '📋 Copy code': '📋 Copiar código', '📥 Paste code': '📥 Pegar código', '👻 Ghost': '👻 Fantasma', '🏆 Racing season': '🏆 Temporada de carreras', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
@@ -6706,6 +6801,7 @@ function arrive() { const id = decodeURIComponent(location.hash.slice(1)); if (!
 addEventListener('hashchange', arrive); arrive();
 return { open, close, M };
 })();
+window.MENUS = menus;
 
 // =====================================================================
 // PAGES: a home page with a button for every showcase, and each showcase
