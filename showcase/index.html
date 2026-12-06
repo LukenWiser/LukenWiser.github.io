@@ -79,7 +79,8 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 .vcard[hidden]{display:none}
 .ptabs{position:sticky;top:-6px;z-index:2;display:flex;gap:4px;padding:8px 0 6px;margin:0 -2px;background:inherit}
 .car-panel .ptabs{background:rgba(18,15,26,.96)}
-.ptabs .btn{flex:1;font-size:12px;padding:6px 4px}
+.ptabs{gap:3px!important}.ptabs .btn{flex:1 1 auto;min-width:0;font-size:11px;padding:6px 1px;letter-spacing:-.2px}
+.car-panel{overflow-x:hidden}
 .ptab{display:none}.ptab.on{display:block}
 .pnote{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.35}
 .tune-row{margin:10px 0 2px}
@@ -89,6 +90,8 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 .vnums b{display:block;color:#fff;font:400 18px "Lilita One",var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
 .vnums b i{display:block;font:800 11px var(--font);color:#9dff5c;margin-top:1px}
 .sbar{margin:7px 0}
+.rp-head{display:flex;gap:8px;margin:10px 0 4px}.rp-head>div{flex:1;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}.rp-head b{display:block;font:400 30px "Lilita One";line-height:1}.rp-head small{font:800 10px var(--font);letter-spacing:1px;text-transform:uppercase;opacity:.65}.rp-h.ok b{color:#9dff5c}.rp-h.mid b{color:#ffb14a}.rp-h.bad b{color:#ff6b6b}.rp-c b{color:var(--y)}
+.rp-bar .tr{height:9px}.btn[disabled]{opacity:.45;cursor:not-allowed}
 .sbar span{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
 .sbar .tr{position:relative;height:10px;background:#0e0b15;border:2px solid #2d2640;border-radius:6px;overflow:hidden;margin-top:3px}
 .sbar .st,.sbar .nw{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
@@ -815,6 +818,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .speedo .v b{font-size:44px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
 .speedo .v small{font:800 11px var(--font);letter-spacing:2px;opacity:.8}
 .speedo .gear{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:10px;background:var(--y);color:var(--ink);border:3px solid var(--ink);display:grid;place-items:center;font-size:20px;text-shadow:none}
+.dr-hp{position:absolute;right:18px;bottom:192px;font:800 12px var(--font);background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 9px;white-space:nowrap;pointer-events:none}.dr-hp b{font:400 15px "Lilita One"}.dr-hp .bad{color:#ff7a7a}.dr-hp .mid{color:#ffb14a}
 .laps{position:absolute;left:16px;top:14px;background:rgba(14,11,21,.66);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:170px}
 .laps .t{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .laps div{display:flex;justify-content:space-between;gap:12px;font:800 12px var(--font);opacity:.85;margin-top:3px}
@@ -848,7 +852,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 .dr-pad button.gas{height:96px;background:rgba(157,255,92,.35)}
 .dr-pad button.press{background:rgba(255,216,61,.75);color:var(--ink)}
 @media (pointer:coarse){.dr-stage.live .dr-pad{display:flex}.dr-stage.live .dr-tools,.dr-stage.live .speedo{display:none}}
-@media (max-width:640px){.dr-maps{top:auto;bottom:150px;left:10px;right:10px;transform:none;justify-content:center;flex-wrap:wrap}.dr-maps .btn{font-size:11px;padding:4px 7px}.dr-stage{aspect-ratio:3/4}.speedo{width:120px;height:120px}.speedo .v b{font-size:32px}.minimap{width:110px;height:80px}.laps{min-width:0}.laps .t{font-size:22px}.dr-tools{max-width:calc(100% - 150px)}}
+@media (max-width:640px){.dr-maps{top:auto;bottom:150px;left:10px;right:10px;transform:none;justify-content:center;flex-wrap:wrap}.dr-maps .btn{font-size:11px;padding:4px 7px}.dr-stage{aspect-ratio:3/4}.speedo{width:120px;height:120px}.dr-hp{bottom:140px;right:10px}.speedo .v b{font-size:32px}.minimap{width:110px;height:80px}.laps{min-width:0}.laps .t{font-size:22px}.dr-tools{max-width:calc(100% - 150px)}}
 </style>
 <!-- 07 -->
 <section class="sec" id="drive" style="--c:var(--y)"><div class="wrap">
@@ -861,7 +865,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
    <canvas class="minimap" id="drMap" width="300" height="220"></canvas>
    <div class="drift" id="drDrift"><b>0</b><span>DRIFT</span></div>
    <div class="banner" id="drBanner"></div>
-   <div class="speedo"><canvas id="drGauge" width="340" height="340"></canvas><div class="v"><b id="drKmh">0</b><small>KM/H</small></div><div class="gear" id="drGear">N</div></div>
+   <div class="dr-hp" id="drHp" title="Condition and coins"></div><div class="speedo"><canvas id="drGauge" width="340" height="340"></canvas><div class="v"><b id="drKmh">0</b><small>KM/H</small></div><div class="gear" id="drGear">N</div></div>
    <div class="dr-maps" id="drMaps"></div><div class="dr-tools" id="drTools"></div>
    <div class="sp-over"><span>Click to drive</span></div>
    <div class="dr-pad"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="nitro" class="nos" style="display:none">NOS</button><button data-k="hb">DRIFT</button><button data-k="brake">BRAKE</button><button class="gas" data-k="gas">GAS</button></div></div>
@@ -1377,7 +1381,9 @@ SECS.forEach(s => { if (!s.el) return; s.el.dataset.dw = s.id; if (s.stage) s.st
 paintLauncher(); apply(); addEventListener('pointerdown', () => { try { audio.vols(S.vol, S.music, S.sfx); } catch (e) {} }, { once: true, capture: true });
 // the 2D demos have no WebGL renderer, so their launcher pictures come straight from their canvases
 setInterval(() => { const s = active; if (!s || s.r || !s.canvas) return; const c = document.querySelector(s.canvas); if (c && c.width) { s.canvasPixel = s.id === 'sprite'; thumb(s, c); } }, 7000);
-return { paintLauncher: () => paintLauncher(), ev() {}, on() {}, S, LS, gl, safe, paused, key, SEC, SECS, ext: EXT, settings, get active() { return active; }, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
+// one purse of coins for the whole site: earned in the games, spent in the garage and the shops
+const wallet = (() => { let n = LS.get('dw-coins', 150); const subs = []; return { get n() { return n; }, add(k, why) { k = Math.round(k); if (!k) return; n = Math.max(0, n + k); LS.set('dw-coins', n); subs.forEach(f => { try { f(n, k, why); } catch (e) {} }); }, spend(k, why) { if (n < k) return false; this.add(-k, why); return true; }, on(f) { subs.push(f); } }; })();
+return { wallet, paintLauncher: () => paintLauncher(), ev() {}, on() {}, S, LS, gl, safe, paused, key, SEC, SECS, ext: EXT, settings, get active() { return active; }, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
 })();
 window.DW = DW;
 
@@ -1435,7 +1441,7 @@ function wheel(M, r, w, o = {}) { const pivot = new THREE.Group(), spin = new TH
 function axle(g, M, r, w, z, x, front, o = {}) { const wl = []; mirrorX(s => { const p = wheel(M, r, w, { ...o, side: s }); p.position.set(s * x, r, z); p.userData.wheel = front ? 'front' : 'rear'; g.add(p); wl.push(p); }); return wl; }
 // ---------- people: limbs solved to reach the seat, the bars or wheel, and the pegs or pedals
 function ik(a, b, l1, l2, bend) { const d = b.clone().sub(a), L = Math.min(d.length(), l1 + l2 - 1e-3), n = d.normalize(), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = bend.clone().addScaledVector(n, -bend.dot(n)).normalize(); return a.clone().addScaledVector(n, x).addScaledVector(p, h); }
-function rider(M, suit, helmet, P) { const g = new THREE.Group(), sm = new THREE.MeshStandardMaterial({ color: suit, roughness: 0.7 }), hm = new THREE.MeshPhysicalMaterial({ color: helmet, metalness: 0.3, roughness: 0.25, clearcoat: 1 }), pants = P.pants ? new THREE.MeshStandardMaterial({ color: P.pants, roughness: 0.8 }) : sm;
+function rider(M, suit, helmet, P) { const g = new THREE.Group(); g.userData.rider = true; const sm = new THREE.MeshStandardMaterial({ color: suit, roughness: 0.7 }), hm = new THREE.MeshPhysicalMaterial({ color: helmet, metalness: 0.3, roughness: 0.25, clearcoat: 1 }), pants = P.pants ? new THREE.MeshStandardMaterial({ color: P.pants, roughness: 0.8 }) : sm;
   const H = V3(0, P.hip[0], P.hip[1]), lean = P.back, S = H.clone().add(V3(0, Math.cos(lean) * 0.5, Math.sin(lean) * 0.5)), hd = lean * 0.45, head = S.clone().add(V3(0, Math.cos(hd) * 0.24, Math.sin(hd) * 0.24));
   const torso = limb(H, S, 0.15, sm, g); torso.scale.set(1.3, 1, 1);
   const hel = mesh(sph(0.15, 20, 14), hm, head.x, head.y, head.z, g); const vis = mesh(sph(0.152, 20, 10, Math.PI / 2 - 1.1, 2.2, 1.15, 0.75), M.dark, head.x, head.y, head.z, g); vis.rotation.x = hd;
@@ -2220,7 +2226,7 @@ function thumbNext() { if (!renderer.domElement.width || !renderer.domElement.he
   const url = thumbCan.toDataURL('image/jpeg', 0.82); [car.visible, alt.visible] = vis; ring.visible = contact.visible = true; if (made) { scene.remove(o); disposeTree(o); } thumbCb && thumbCb(id, url); }
 for (const p of parts) if (p.base.lengthSq() === 0) p.base = p.mesh.position.clone();
 setSpoiler('Lip'); setPlate('DRIFT 01'); setTint(0.45);
-return { showVehicle, setAltColor, setAltFinish, get vehicle() { return curId; }, get cur() { return cur; }, engineName, thumbs(ids, cb) { thumbCb = cb; ids.forEach(i => { if (!thumbQ.includes(i)) thumbQ.push(i); }); }, get target() { return controls.target; }, get version() { return version; }, get paintColor() { return paint.color; }, ENGINES, engineVoice, rev, setEngine, setSpoiler, SPOIL, setRimStyle, RIM_STYLES, setTint, setHeadColor, setUnder, setPlate, setRide, cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(cur ? altTris : triCount); }, get parts() { return cur ? altParts.length : parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
+return { get main() { return car; }, showVehicle, setAltColor, setAltFinish, get vehicle() { return curId; }, get cur() { return cur; }, engineName, thumbs(ids, cb) { thumbCb = cb; ids.forEach(i => { if (!thumbQ.includes(i)) thumbQ.push(i); }); }, get target() { return controls.target; }, get version() { return version; }, get paintColor() { return paint.color; }, ENGINES, engineVoice, rev, setEngine, setSpoiler, SPOIL, setRimStyle, RIM_STYLES, setTint, setHeadColor, setUnder, setPlate, setRide, cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(cur ? altTris : triCount); }, get parts() { return cur ? altParts.length : parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
 })();
 
 // ---------- car control panel
@@ -2346,6 +2352,86 @@ $$('#engines > *').forEach(b => { const f = b.onclick; b.onclick = () => { f(); 
 return { select, stats, dyno };
 })();
 window.GAR = garage;
+
+// =====================================================================
+// DAMAGE: knocks on the track dent the body for real and stay with the
+// vehicle, so you see them in the garage too. A smashed front hurts the
+// engine (less power, smoke), a bent side pulls the steering, and the
+// repair shop in the garage puts it all right for coins.
+// =====================================================================
+const DMG = (() => {
+const ZONES = ['front', 'rear', 'left', 'right', 'engine'], ZN = { front: 'Front', rear: 'Rear', left: 'Left side', right: 'Right side', engine: 'Engine' };
+let all = DW.LS.get('dw-dmg', {}), saveT = null;
+const zero = () => ({ front: 0, rear: 0, left: 0, right: 0, engine: 0 });
+const get = id => all[id] || (all[id] = zero());
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => DW.LS.set('dw-dmg', all), 400); };
+const total = id => { const d = get(id); return Math.min(1, (d.front + d.rear + d.left + d.right) / 4 * 0.65 + d.engine * 0.35); };
+const health = id => Math.round((1 - total(id)) * 100);
+const subs = []; const changed = id => subs.forEach(f => f(id));
+// a knock on one side; a hard one to the front reaches the engine
+function hit(id, zone, amt) { if (!(amt > 0)) return; const d = get(id); d[zone] = clamp(d[zone] + amt, 0, 1); if (zone === 'front') d.engine = clamp(d.engine + amt * 0.5, 0, 1); if (zone === 'rear') d.engine = clamp(d.engine + amt * 0.12, 0, 1); save(); changed(id); }
+function cost(id) { const d = get(id); return Math.round((d.front + d.rear + d.left + d.right) * 110 + d.engine * 240); }
+function repair(id, k = 1) { const d = get(id); for (const z of ZONES) d[z] *= 1 - k; if (k >= 1) all[id] = zero(); save(); changed(id); }
+// what the damage does to driving
+function perf(id) { const d = get(id); return { power: 1 - d.engine * 0.4, top: 1 - d.engine * 0.18 - d.front * 0.05, pull: (d.left - d.right) * 0.18, smoke: d.engine > 0.4, fire: d.engine > 0.85 }; }
+// ---------- the dents: push the body in where it was hit, worked out in the vehicle's own space
+const _m = new THREE.Matrix4(), _mi = new THREE.Matrix4(), _v = new THREE.Vector3(), _box = new THREE.Box3();
+// the undented shape of every geometry we copy, which mesh owns which copy, and each body's size (kept out of userData so cloning stays cheap)
+const ORIG = new WeakMap(), OWN = new WeakMap(), BOX = new WeakMap();
+const rnd = s => { let x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+function meshes(group) { const out = []; group.updateMatrixWorld(true); _mi.copy(group.matrixWorld).invert();
+  group.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; for (let a = o; a && a !== group; a = a.parent) if (a.userData.wheel || a.userData.rider || a.userData.noDent) return; out.push(o); }); return out; }
+function dent(group, id) { if (!group) return; const d = get(id), any = d.front + d.rear + d.left + d.right > 0.001, list = meshes(group);
+  if (!any && !list.some(o => OWN.get(o) === o.geometry)) return;
+  // the body's box, measured once in its own space
+  let B = BOX.get(group); if (!B) { B = new THREE.Box3(); for (const o of list) { const p = o.geometry.attributes.position; _m.multiplyMatrices(_mi, o.matrixWorld); const st = Math.max(1, Math.floor(p.count / 400)); for (let i = 0; i < p.count; i += st) { const P0 = ORIG.get(o.geometry); if (P0) _v.set(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); else _v.fromBufferAttribute(p, i); B.expandByPoint(_v.applyMatrix4(_m)); } } BOX.set(group, B); }
+  const L = B.max.z - B.min.z, Wd = B.max.x - B.min.x, Hh = B.max.y - B.min.y, seed = id.length * 7 + id.charCodeAt(0);
+  // where each dent sits (a little off-centre, different on every vehicle)
+  const C = { front: (rnd(seed) - 0.5) * Wd * 0.5, rear: (rnd(seed + 1) - 0.5) * Wd * 0.5, left: (rnd(seed + 2) - 0.5) * L * 0.5, right: (rnd(seed + 3) - 0.5) * L * 0.5 };
+  const depth = Math.min(0.42, L * 0.08), side = Math.min(0.2, Wd * 0.1), reach = Math.max(0.5, L * 0.2);
+  for (const o of list) { const g0 = o.geometry; if (OWN.get(o) !== g0) { if (!any) continue; const P = ORIG.get(g0) || g0.attributes.position.array.slice(); o.geometry = g0.clone(); ORIG.set(o.geometry, P); OWN.set(o, o.geometry); }
+    const p = o.geometry.attributes.position, P0 = ORIG.get(o.geometry); _m.multiplyMatrices(_mi, o.matrixWorld); const inv = _m.clone().invert();
+    for (let i = 0; i < p.count; i++) { _v.set(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]).applyMatrix4(_m); const x = _v.x, y = _v.y, z = _v.z; let dx = 0, dy = 0, dz = 0;
+      const yk = clamp((y - B.min.y) / Hh, 0, 1), crinkle = 0.75 + 0.5 * rnd(i * 0.37 + seed);
+      if (d.front > 0) { const t = (z - (B.max.z - reach)) / reach; if (t > 0) { const r = Math.abs(x - C.front) / (Wd * 0.6), w = t * t * Math.max(0, 1 - r * r) * (1 - yk * 0.5); dz -= d.front * depth * w * crinkle; dy -= d.front * 0.06 * w * crinkle; } }
+      if (d.rear > 0) { const t = ((B.min.z + reach) - z) / reach; if (t > 0) { const r = Math.abs(x - C.rear) / (Wd * 0.6), w = t * t * Math.max(0, 1 - r * r) * (1 - yk * 0.5); dz += d.rear * depth * w * crinkle; } }
+      const sr = Wd * 0.3;
+      if (d.left > 0) { const t = (x - (B.max.x - sr)) / sr; if (t > 0) { const r = Math.abs(z - C.left) / (L * 0.35), w = t * Math.max(0, 1 - r * r) * Math.sin(yk * Math.PI) ; dx -= d.left * side * w * crinkle; } }
+      if (d.right > 0) { const t = ((B.min.x + sr) - x) / sr; if (t > 0) { const r = Math.abs(z - C.right) / (L * 0.35), w = t * Math.max(0, 1 - r * r) * Math.sin(yk * Math.PI); dx += d.right * side * w * crinkle; } }
+      _v.set(x + dx, y + dy, z + dz).applyMatrix4(inv); p.array[i * 3] = _v.x; p.array[i * 3 + 1] = _v.y; p.array[i * 3 + 2] = _v.z; }
+    p.needsUpdate = true; o.geometry.computeBoundingSphere(); } }
+// free the copies made for dents (before a vehicle is thrown away)
+function release(group) { if (!group) return; group.traverse(o => { if (o.isMesh && OWN.get(o) === o.geometry) { o.geometry.dispose(); OWN.delete(o); } }); }
+return { ZONES, ZN, get, hit, total, health, cost, repair, perf, dent, release, on: f => subs.push(f), get all() { return all; } };
+})();
+window.DMG = DMG;
+
+// ---------- the repair shop, a tab in the garage
+(() => {
+const tabs = $('#ptabs'), panel = $('#carPanel'); if (!tabs || !panel) return;
+const tb = el('button', 'btn', 'Repair'); tb.dataset.t = 'repair'; tabs.append(tb);
+const box = el('div', 'ptab'); box.dataset.t = 'repair'; box.id = 'pRepair'; panel.append(box);
+tb.onclick = () => { $$('#ptabs .btn').forEach(x => x.classList.toggle('on', x === tb)); $$('#carPanel .ptab').forEach(p => p.classList.toggle('on', p.dataset.t === 'repair')); draw(); };
+// the old tab buttons were wired before this one existed, so make them hide the repair page too
+$$('#ptabs .btn').forEach(b => { if (b === tb) return; const f = b.onclick; b.onclick = e => { f && f(e); box.classList.remove('on'); tb.classList.remove('on'); }; });
+const W = () => DW.wallet;
+function draw() { const id = car3d.vehicle, d = DMG.get(id), h = DMG.health(id), c = DMG.cost(id), coins = W() ? W().n : 0, name = (VEH.ALL[id] || { name: 'Vanta GT' }).name;
+  box.innerHTML = `<div class="rp-head"><div class="rp-h ${h > 80 ? 'ok' : h > 45 ? 'mid' : 'bad'}"><b>${h}%</b><small>condition</small></div><div class="rp-c">🪙 <b>${coins.toLocaleString()}</b><small>coins</small></div></div>
+    <p class="pnote">${h >= 100 ? `The ${name} is spotless. Knocks on the track dent it for real, and the dents stay until you fix them here.` : `Every knock on the track left a mark on the ${name}. A smashed front hurts the engine, and a bent side pulls the steering.`}</p>
+    ${DMG.ZONES.map(z => `<div class="sbar rp-bar"><span>${DMG.ZN[z]}<b>${Math.round(d[z] * 100)}%</b></span><div class="tr"><div class="nw" style="width:${d[z] * 100}%;background:${d[z] > 0.6 ? '#ff5e5e' : d[z] > 0.25 ? '#ff8a3d' : '#ffd83d'}"></div></div></div>`).join('')}
+    <button class="btn on" data-fix style="width:100%;margin-top:12px" ${c && coins >= c ? '' : 'disabled'}>🔧 ${c ? `Repair everything for 🪙 ${c}` : 'Nothing to repair'}</button>
+    ${c && coins < c ? `<button class="btn" data-patch style="width:100%;margin-top:6px">🩹 Free patch-up (fixes half)</button><p class="pnote">Earn coins by driving: every lap, big jumps and distance pay out.</p>` : ''}
+    <button class="btn" data-go style="width:100%;margin-top:6px">🏁 Go to the track</button>`;
+  const fx = box.querySelector('[data-fix]'); if (fx) fx.onclick = () => { if (!c || !W() || !W().spend(c, 'repair')) return; fixed(id, 1); };
+  const pt = box.querySelector('[data-patch]'); if (pt) pt.onclick = () => fixed(id, 0.5);
+  box.querySelector('[data-go]').onclick = () => { location.hash = 'drive'; }; }
+function fixed(id, k) { DMG.repair(id, k); try { SFX.play(k >= 1 ? 'powerup' : 'equip', 0.6); } catch (e) {} DW.ev('repair', { id, k }); showDents(); draw(); }
+// keep the garage model's dents in step with the saved damage
+function showDents() { const id = car3d.vehicle, g = id === 'vanta' ? car3d.main : car3d.cur && car3d.cur.g; if (g) DMG.dent(g, id); }
+let lastV = ''; setInterval(() => { const k = car3d.vehicle + ':' + car3d.version; if (k !== lastV) { lastV = k; showDents(); if (box.classList.contains('on')) draw(); } }, 500);
+DMG.on(id => { if (id === car3d.vehicle && box.classList.contains('on')) draw(); });
+if (DW.wallet) DW.wallet.on(() => { if (box.classList.contains('on')) draw(); });
+})();
 
 // =====================================================================
 // SECTION 2 — PIXEL ART: skeleton → 32×32 pixel buffer → shade → outline
@@ -4118,9 +4204,9 @@ function build() {
   const body = new THREE.Group(); scene.add(body); let car = null, carKey = '', carAlt = false, wheels = [], VI = null, VS = null, TR = null, circ = [[0, 1.3], [0, -1.3]], rC = 1.05;
   const VANTA_I = { len: 4.62, wid: 1.98, hgt: 1.25, track: 1.62, rearZ: -1.32, frontZ: 1.38, eye: [0, 1.08, 0.6] };
   function refreshCar() { const key = car3d.vehicle + ':' + car3d.version; VS = VEH.spec(car3d.vehicle); if (car && key === carKey) return;
-    endRag(); if (car) { body.remove(car); if (carAlt) dispose(car); } if (TR) { scene.remove(TR.group); dispose(TR.group); TR = null; }
+    endRag(); if (car) { body.remove(car); DMG.release(car); if (carAlt) dispose(car); } if (TR) { scene.remove(TR.group); dispose(TR.group); TR = null; }
     if (car3d.vehicle === 'vanta') { car = car3d.cloneCar(); VI = VANTA_I; carAlt = false; } else { const o = VEH.make(car3d.vehicle); car = o.g; VI = o.info; carAlt = true; if (VI.trailer) { TR = VI.trailer; scene.add(TR.group); TR.len = TR.kingZ - TR.axleZ; resetTrailer(); } }
-    carKey = key; body.add(car); car.traverse(o => { if (o.isMesh) o.castShadow = true; }); wheels = []; const wl = o => { if (o.userData.wheel) wheels.push({ pivot: o, spin: o.children.find(c => c.userData.spin), front: o.userData.wheel === 'front', r: o.userData.wr || 0.355 }); }; car.traverse(wl); if (TR) TR.group.traverse(o => { if (o.userData.wheel) (TR.w = TR.w || []).push({ spin: o.children[0], r: o.userData.wr }); });
+    carKey = key; body.add(car); DMG.dent(car, car3d.vehicle); car.traverse(o => { if (o.isMesh) o.castShadow = true; }); wheels = []; const wl = o => { if (o.userData.wheel) wheels.push({ pivot: o, spin: o.children.find(c => c.userData.spin), front: o.userData.wheel === 'front', r: o.userData.wr || 0.355 }); }; car.traverse(wl); if (TR) TR.group.traverse(o => { if (o.userData.wheel) (TR.w = TR.w || []).push({ spin: o.children[0], r: o.userData.wr }); });
     // collision circles along the body, worked out from its size
     const bp = body.position.clone(), br = body.rotation.y; body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(car), bcz = (bb.min.z + bb.max.z) / 2, len = bb.max.z - bb.min.z; body.position.copy(bp); body.rotation.y = br; VI.boxMaxZ = bb.max.z;
     rC = clamp(VI.wid / 2 * 0.92, 0.38, 1.6); const n = Math.max(1, Math.round((len - 2 * rC) / (1.3 * rC)) + 1), span = Math.max(0, len / 2 - rC); circ = []; for (let i = 0; i < n; i++) circ.push([0, (n === 1 ? 0 : -span + 2 * span * i / (n - 1)) + bcz]); if (VI === VANTA_I) circ = [[0, 1.3], [0, -1.3]];
@@ -4211,7 +4297,8 @@ function build() {
     // this vehicle's grip on this surface: slicks love tarmac, off-road tyres love dirt, a hover car does not care
     const offK = clamp(S.off / 0.3, 0.5, 3); if (hover) { g0 = 2.2 * S.grip / 0.4; drag = 0.05; } else { g0 *= paved ? S.grip : Math.pow(Math.min(offK, 2.6), 0.7); if (!paved) drag /= Math.max(0.6, offK); if (paved) g0 *= 1 + S.df * Math.min(1, Math.abs(vf) / 50) * 0.5; g0 *= wxGrip(); }
     const nOn = S.nitro && I.nitro && C.nitro > 0 && C.down <= 0 && !C.air; C.nitro = clamp((C.nitro ?? 100) + (nOn ? -30 : 7) * dt, 0, 100); C.nOn = nOn;
-    const top = S.top * (nOn ? 1.18 : 1), acc = S.acc * (nOn ? 1.7 : 1), air = C.air;
+    if (live && C.down <= 0) { odo += Math.hypot(C.vx, C.vz) * dt; if (odo > 400) { odo -= 400; DW.wallet.add(2, 'drive'); } }
+    const DP = DMG.perf(car3d.vehicle), top = S.top * (nOn ? 1.18 : 1) * DP.top, acc = S.acc * (nOn ? 1.7 : 1) * DP.power, air = C.air;
     let aT = 0, aB = 0; const bmu = bike ? (paved ? S.grip : Math.min(1.1, 0.35 * Math.pow(offK, 0.8))) * (C.surf === 'gravel' ? 0.8 : 1) * wxGrip() : 0, rem = bike ? 9.8 * Math.max(0.6, bmu) : 1e9;
     if (!air) {
       if (I.thr && (!bike || C.stoppie < 0.05)) { aT = Math.min(rem * 1.6, I.thr * acc * Math.max(0.05, 1 - vf / top) * (!paved && drag > 0.5 ? Math.min(1, 0.6 * offK) : 1)); vf += aT * dt; }
@@ -4222,7 +4309,7 @@ function build() {
       let grip = bike ? g0 * 2.2 : g0; if (I.hb && !bike) grip = Math.min(grip, 1.1); else if (Math.abs(vs) > 5 && !bike) grip *= 0.55; if (C.down > 0) grip = 1.5;
       vs *= Math.exp(-grip * dt);
     }
-    C.steer += (I.st - C.steer) * Math.min(1, dt * 7);
+    C.steer += (clamp(I.st + (Math.abs(vf) > 3 ? DP.pull : 0), -1, 1) - C.steer) * Math.min(1, dt * 7);
     let rT;
     if (bike) { // arcade handling: steering turns the bike directly, and the lean just follows how hard you are turning
       const sp = Math.abs(vf), base = 2.7 * S.steer / 0.6, rate = base * Math.min(1, sp / 5) / (1 + sp * 0.022) * (C.wheelie > 0.25 ? 0.45 : 1);
@@ -4297,8 +4384,10 @@ function build() {
     if (p.position.y < gy) { p.position.y = gy; if (RG.v.y < -2.5) { const hard = -RG.v.y; RG.v.y = hard * 0.38; RG.v.x *= 0.72; RG.v.z *= 0.72; RG.w.multiplyScalar(0.75); for (let i = 0; i < 6; i++) puff({ x: p.position.x, z: p.position.z }, { x: RG.v.x, z: RG.v.z }, [0.6, 0.58, 0.52], gy); try { SFX.play('punch', Math.min(1, hard / 10)); } catch (e) {} } else { RG.v.y = 0; const f = Math.exp(-4.5 * dt); RG.v.x *= f; RG.v.z *= f; RG.w.multiplyScalar(Math.exp(-4 * dt)); } }
     if (RG.t > 3.0) endRag(); }
   function endRag() { if (!RG.p) return; const o = RG.o; if (RG.back) { RG.back.parent.add(o); o.position.copy(RG.back.pos); o.rotation.copy(RG.back.rot); o.scale.copy(RG.back.sc); } else dispose(o); scene.remove(RG.p); RG.p = RG.o = RG.back = null; }
-  function crash(msg) { if (C.down > 0) return; C.down = 3; eject(true); C.overT = 0; if (!C.lean) C.lean = (Math.random() < 0.5 ? -1 : 1) * 0.3; if (live) { banner(msg, 1300); DW.ev('crash', car3d.vehicle); } C.shake = DW.mot() * 0.6; try { SFX.play('punch', 0.8); } catch (e) {} rumble(0.8); }
-  function impact(nx, nz, vn) { if (VS.bike && vn > 11) crash('Crash!'); else if (!VS.bike && vn > 19 && C.down <= 0 && live) { C.down = 3; eject(false); banner('Through the windshield!', 1500); DW.ev('crash', car3d.vehicle); } C.vx -= nx * vn * 1.35; C.vz -= nz * vn * 1.35; C.vx *= 0.82; C.vz *= 0.82; if (vn > 3) { C.shake = DW.mot() * Math.min(1, vn / 20); try { SFX.play('hit', Math.min(1, vn / 15)); } catch (e) {} rumble(Math.min(1, vn / 15)); if (C.drift > 200) banner('Crash! Drift lost', 900); C.drift = 0; } }
+  function crash(msg) { if (C.down > 0) return; if (live) { DMG.hit(car3d.vehicle, ['front', 'left', 'right'][Math.random() * 3 | 0], 0.12); dentT = 0.15; } C.down = 3; eject(true); C.overT = 0; if (!C.lean) C.lean = (Math.random() < 0.5 ? -1 : 1) * 0.3; if (live) { banner(msg, 1300); DW.ev('crash', car3d.vehicle); } C.shake = DW.mot() * 0.6; try { SFX.play('punch', 0.8); } catch (e) {} rumble(0.8); }
+  function hurt(nx, nz, vn) { if (!live || vn < 5) return; const f = nx * Math.sin(C.h) + nz * Math.cos(C.h), l = nx * Math.cos(C.h) - nz * Math.sin(C.h), a = (vn - 4) * 0.022, z = Math.abs(f) >= Math.abs(l) ? (f > 0 ? 'front' : 'rear') : (l > 0 ? 'left' : 'right'); const h0 = DMG.health(car3d.vehicle); DMG.hit(car3d.vehicle, z, a); dentT = 0.15; const h1 = DMG.health(car3d.vehicle); if (h0 > 50 && h1 <= 50) banner('Badly damaged: repair it in the garage', 1600); else if (h0 > 20 && h1 <= 20) banner('Engine smoking! Get it to the repair shop', 1800); }
+  let dentT = 0, hpT = 0, odo = 0;
+  function impact(nx, nz, vn) { hurt(nx, nz, vn); if (VS.bike && vn > 11) crash('Crash!'); else if (!VS.bike && vn > 19 && C.down <= 0 && live) { C.down = 3; eject(false); banner('Through the windshield!', 1500); DW.ev('crash', car3d.vehicle); } C.vx -= nx * vn * 1.35; C.vz -= nz * vn * 1.35; C.vx *= 0.82; C.vz *= 0.82; if (vn > 3) { C.shake = DW.mot() * Math.min(1, vn / 20); try { SFX.play('hit', Math.min(1, vn / 15)); } catch (e) {} rumble(Math.min(1, vn / 15)); if (C.drift > 200) banner('Crash! Drift lost', 900); C.drift = 0; } }
   function rumble(v) { try { const a = C.pad && C.pad.vibrationActuator; if (a) a.playEffect('dual-rumble', { duration: 160, strongMagnitude: v, weakMagnitude: v * 0.6 }); else if (navigator.vibrate && matchMedia('(pointer:coarse)').matches && v > 0.3) navigator.vibrate(Math.round(30 + v * 80)); } catch (e) {} }
   // ---------- minimap
   const mm = $('#drMap').getContext('2d'); let mb, ms, mxf, mzf;
@@ -4341,6 +4430,10 @@ function build() {
     for (let i = 0; i < SM; i++) { const s = sm[i]; s.t += dt; const k = s.t / s.life; if (k >= 1) { smA[i] = 0; continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vx *= 0.97; s.vz *= 0.97; if (MAP.gravity) s.vy -= 0.4 * dt; smP[i * 3] = s.x; smP[i * 3 + 1] = s.y; smP[i * 3 + 2] = s.z; smA[i] = 0.5 * (1 - k); smS[i] = 1.2 + k * 5; smC.set(s.col, i * 3); }
     smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = smG.attributes.s.needsUpdate = smG.attributes.c.needsUpdate = true; smoke.material.uniforms.h.value = H * 0.9;
     MAP.update && MAP.update(dt, t, C);
+    // dents catch up with the damage, a hurt engine smokes, and the condition and coins show by the speedo
+    if (dentT > 0 && (dentT -= dt) <= 0) DMG.dent(car, car3d.vehicle);
+    { const DP = DMG.perf(car3d.vehicle); if (DP.smoke && Math.random() < (DP.fire ? 0.7 : 0.35)) { const fz = (VI.boxMaxZ || 2) * 0.55; puff({ x: C.x + Math.sin(C.h) * fz, z: C.z + Math.cos(C.h) * fz }, { x: C.vx, z: C.vz }, DP.fire && Math.random() < 0.5 ? [1, 0.5, 0.15] : [0.22, 0.22, 0.24], C.y + (VI.hgt || 1.2) * 0.7); }
+      if ((hpT -= dt) < 0) { hpT = 0.5; const hp = DMG.health(car3d.vehicle); $('#drHp').innerHTML = `🔧 <b class="${hp > 80 ? '' : hp > 45 ? 'mid' : 'bad'}">${hp}%</b> · 🪙 <b>${DW.wallet.n.toLocaleString()}</b>`; } }
     ragStep(dt); updCam(dt); sky.position.copy(camera.position); sky.scale.setScalar(2000); wx.update(dt, camera, mapName !== 'Moon');
     if (bloomComposer && MAP.sky !== 'day') bloomComposer.render(); else renderer.render(scene, camera);
     $('#drKmh').textContent = Math.round(Math.abs(C.vf) * 3.6); $('#drGear').textContent = C.vf < -0.5 ? 'R' : Math.abs(C.vf) < 0.5 && !C.I.thr ? 'N' : C.gear;
@@ -5911,6 +6004,8 @@ const PROG = (() => {
 const { LS, SEC, SECS, S } = DW;
 // ---------- events: the demos report what happens, this layer listens
 const subs = {}; DW.on = (n, f) => (subs[n] = subs[n] || []).push(f); DW.ev = (n, d) => { try { (subs[n] || []).forEach(f => f(d)); } catch (e) { console.error(e); } };
+// coins: laps, big jumps and landings pay out (spent at the repair shop, and more to come)
+DW.on('lap', e => { if (e && e.t > 5) DW.wallet.add(20, 'lap'); }); DW.on('air', e => { if (e && e.t > 1.2) DW.wallet.add(Math.min(15, Math.round(e.t * 3)), 'air'); }); DW.on('land', v => { if (v < 2.5) DW.wallet.add(v < 1 ? 15 : 6, 'land'); }); DW.on('course', () => DW.wallet.add(40, 'course')); DW.on('pg-win', () => DW.wallet.add(25, 'machine'));
 const cnt = LS.get('dw-cnt', {}); const bump = (k, v = 1) => { cnt[k] = (cnt[k] || 0) + v; LS.set('dw-cnt', cnt); return cnt[k]; };
 const addTo = (k, v) => { const a = new Set(cnt[k] || []); a.add(v); cnt[k] = [...a]; LS.set('dw-cnt', cnt); return a.size; };
 // ---------- the achievements, and what each one unlocks
@@ -6110,7 +6205,7 @@ const T = { // titles and tags
   'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
   Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
-  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', Repair: 'Reparar', '🏁 Go to the track': '🏁 Ir a la pista', '🩹 Free patch-up (fixes half)': '🩹 Parche gratis (arregla la mitad)', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage

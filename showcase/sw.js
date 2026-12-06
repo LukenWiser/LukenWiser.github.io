@@ -1,6 +1,6 @@
 // Driftwire Showcase service worker: the page itself is network-first (so updates arrive),
 // three.js and fonts are cache-first, and everything works offline after one visit.
-const CACHE = 'dw-showcase-v5';
+const CACHE = 'dw-showcase-v6';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
