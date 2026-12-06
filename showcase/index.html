@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Driftwire Showcase</title>
-<meta name="description" content="One page, fourteen demos, zero image or audio files: a 3D car you can drive, pixel art, game UI, music, shaders, physics, an island, GPU particles, a co-op survival game, a block world, a rhythm game, a flight sim and a destruction sandbox, all made in code.">
+<meta name="description" content="Thirteen demos, zero image or audio files: a garage of 14 vehicles you can drive, pixel art, game UI, music, shaders, physics, an island, GPU particles, a block world, a rhythm game, a flight sim and a destruction sandbox, all made in code.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -137,13 +137,13 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 <header class="bar"><div class="wrap">
  <a class="logo" href="../"><b>D</b>Driftwire</a>
  <nav class="nav" id="nav">
-  <a href="#model"><span>01</span>3D Model</a><a href="#sprite"><span>02</span>Pixel Art</a><a href="#ui"><span>03</span>Game UI</a><a href="#sound"><span>04</span>Music</a><a href="#shader"><span>05</span>Shaders</a><a href="#physics"><span>06</span>Physics</a><a href="#drive"><span>07</span>Drive</a><a href="#island"><span>08</span>Island</a><a href="#particles"><span>09</span>Particles</a><a href="#swarm"><span>10</span>Swarm</a><a href="#voxel"><span>11</span>Blocks</a><a href="#rhythm"><span>12</span>Beat Drive</a><a href="#flight"><span>13</span>Flight</a><a href="#smash"><span>14</span>Smash</a>
+  <a href="#model"><span>01</span>3D Model</a><a href="#sprite"><span>02</span>Pixel Art</a><a href="#ui"><span>03</span>Game UI</a><a href="#sound"><span>04</span>Music</a><a href="#shader"><span>05</span>Shaders</a><a href="#physics"><span>06</span>Physics</a><a href="#drive"><span>07</span>Drive</a><a href="#island"><span>08</span>Island</a><a href="#particles"><span>09</span>Particles</a><a href="#voxel"><span>10</span>Blocks</a><a href="#rhythm"><span>11</span>Beat Drive</a><a href="#flight"><span>12</span>Flight</a><a href="#smash"><span>13</span>Smash</a>
  </nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
  <h1>The <span class="hl">Showcase</span></h1>
- <p class="lead">Fourteen showcases, each one pushed as far as it goes, ending with five full games. Pick one below to open it. Every model, texture, sprite, sound and song here is made by code, with no image or audio files.</p>
+ <p class="lead">Thirteen showcases, each one pushed as far as it goes, ending with four full games. Pick one below to open it. Every model, texture, sprite, sound and song here is made by code, with no image or audio files.</p>
  <div class="stats">
   <div class="stat"><b id="stTris">0</b><small>triangles in the car</small></div>
   <div class="stat"><b id="stFrames">0</b><small>sprite frames</small></div>
@@ -921,69 +921,6 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 </div></section>
 
 <style>
-/* ---------- 10 swarm */
-.sw-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
-.sw-stage{aspect-ratio:16/9.6;min-height:400px;outline:none;touch-action:none;background:#08070d;user-select:none;-webkit-user-select:none}
-.sw-stage canvas{display:block;width:100%;height:100%}
-.sw-stage:fullscreen{aspect-ratio:auto;border:0;border-radius:0}
-.sw-hud{position:absolute;inset:0;pointer-events:none;font-family:"Lilita One",var(--font);color:#fff;text-shadow:2px 2px 0 #000}
-.sw-bars{position:absolute;left:14px;top:12px;width:min(260px,40%)}
-.sw-bar{height:14px;border-radius:99px;background:rgba(0,0,0,.55);border:2px solid #16131f;overflow:hidden;margin-top:5px;position:relative}
-.sw-bar i{position:absolute;inset:0 auto 0 0;transition:width .15s}
-.sw-bars span{font:800 12px var(--font);display:flex;justify-content:space-between}
-.sw-time{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:34px;font-variant-numeric:tabular-nums}
-.sw-stats{position:absolute;right:14px;top:12px;text-align:right;font:800 13px var(--font);line-height:1.5}
-.sw-stats b{font:400 22px "Lilita One";font-variant-numeric:tabular-nums}
-.sw-over{position:absolute;inset:0;display:none;place-items:center;background:rgba(8,7,13,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:auto;text-align:center;padding:16px}
-.sw-over.on{display:grid}
-.sw-over h3{font-size:clamp(44px,8vw,84px);line-height:.9;color:var(--y);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink)}
-.sw-over p{font:700 15px var(--font);color:#d9d3ea;margin:10px auto 16px;max-width:460px;text-shadow:none}
-.sw-over .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.sw-over .btn{font-size:16px;padding:10px 16px}
-.cards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.ucard{width:170px;background:#1c1828;border:4px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 #000;padding:14px;text-align:left;font:700 13px var(--font);color:#d9d3ea;text-shadow:none;transition:transform .15s;animation:cardIn .4s cubic-bezier(.2,1.5,.4,1) backwards}
-.ucard:nth-child(2){animation-delay:.07s}.ucard:nth-child(3){animation-delay:.14s}
-.ucard:hover,.ucard.kf{transform:translateY(-6px) rotate(-1deg);border-color:var(--y)}
-.ucard b{display:block;font:400 22px "Lilita One";color:var(--y);margin-bottom:4px}
-.ucard small{display:block;margin-top:8px;color:var(--mute);font-size:11px}
-@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.8)}}
-.sw-pad{position:absolute;inset:0;display:none;pointer-events:none}
-.sw-pad .stick{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);display:none}
-.sw-pad .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.5)}
-.sw-pad .dash{position:absolute;right:18px;bottom:150px;width:64px;height:64px;border-radius:50%;background:rgba(255,94,168,.4);border:3px solid rgba(255,255,255,.4);color:#fff;font:900 12px var(--font);pointer-events:auto;touch-action:none}
-@media (pointer:coarse){.sw-stage.playing .sw-pad{display:block}}
-.apis{display:flex;flex-direction:column;gap:8px}
-.api{background:var(--card);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 #000;padding:8px 10px;font-size:13px}
-.api b{display:flex;align-items:center;gap:7px;font-weight:900}
-.api b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#4a4064);box-shadow:0 0 0 2px #16131f;flex:none}
-.api.ok{--dot:var(--lime)}.api.warn{--dot:var(--y)}.api.off{--dot:#ff4d6d}
-.api span{display:block;color:var(--mute);font-weight:700;font-size:12px;margin-top:2px}
-.api .btn{margin-top:6px;font-size:12px;padding:4px 9px}
-@media (max-width:980px){.sw-wrap{grid-template-columns:1fr}.apis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
-@media (max-width:640px){.sw-stage{aspect-ratio:3/4}.sw-time{font-size:24px}.ucard{width:46%;padding:10px}}
-</style>
-<!-- 10 -->
-<section class="sec" id="swarm" style="--c:var(--pink)"><div class="wrap">
- <div class="sec-head"><div class="num">10</div><h2>Swarm <span class="tag">gameplay</span></h2>
- <p>A full survival game built to push a web page as far as it goes. Thousands of enemies swarm you: a second CPU thread moves them and checks every collision, and the graphics chip draws them all in one call. Level up, pick upgrades and survive. The panel on the right shows each browser feature as it works, including co-op across two browser windows.</p></div>
- <div class="sw-wrap">
-  <div class="stage sw-stage" id="swStage" tabindex="0" aria-label="Swarm game">
-   <div class="sw-hud">
-    <div class="sw-bars"><span><span>HP</span><span id="swHpT">100</span></span><div class="sw-bar"><i id="swHp" style="background:linear-gradient(90deg,#ff3d6e,#ff8a9a);width:100%"></i></div><span style="margin-top:6px"><span>LV <b id="swLv" style="font:inherit">1</b></span><span id="swXpT"></span></span><div class="sw-bar"><i id="swXp" style="background:linear-gradient(90deg,#9dff5c,#4fe3ff);width:0"></i></div></div>
-    <div class="sw-time" id="swTime">0:00</div>
-    <div class="sw-stats"><div><b id="swKills">0</b> kills</div><div><b id="swN">0</b> enemies</div></div>
-    <div class="sw-pad" id="swPad"><div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div><button class="dash" id="swDashBtn">DASH</button></div>
-    <div class="sw-over on" id="swTitle"><div><h3>SWARM</h3><p id="swTitleP">Move with <kbd>WASD</kbd> or the left stick. Aim with the mouse, the arrow keys or the right stick. You fire automatically. <kbd>Space</kbd> dashes. On a phone, drag the left side to move and the right side to aim.</p><div class="row2"><button class="btn on" id="swPlay">▶ Play</button><button class="btn" id="swCoop">👥 Open player 2 window</button></div><p id="swBest" style="margin-top:14px"></p></div></div>
-    <div class="sw-over" id="swPause"><div><h3>PAUSED</h3><p>Click or press any key to keep going.</p></div></div>
-    <div class="sw-over" id="swLevel"><div><h3 style="font-size:48px">LEVEL UP!</h3><p>Pick one. Use <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, click, or the D-pad and A.</p><div class="cards" id="swCards"></div></div></div>
-    <div class="sw-over" id="swOver"><div><h3>GAME OVER</h3><p id="swOverP"></p><div class="row2"><button class="btn on" id="swAgain">↻ Play again</button><button class="btn" id="swShare">Share score</button></div></div></div>
-   </div>
-  </div>
-  <div class="apis" id="apis"></div>
- </div>
-</div></section>
-
-<style>
 /* ---------- 11 voxel */
 .vx-stage{aspect-ratio:16/9;min-height:400px;outline:none;touch-action:none;background:#8fc6f5;user-select:none;-webkit-user-select:none}
 .vx-stage canvas.gl{display:block;width:100%;height:100%}
@@ -1017,7 +954,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 </style>
 <!-- 11 -->
 <section class="sec" id="voxel" style="--c:var(--lime)"><div class="wrap">
- <div class="sec-head"><div class="num">11</div><h2>Block World <span class="tag">web worker</span></h2>
+ <div class="sec-head"><div class="num">10</div><h2>Block World <span class="tag">web worker</span></h2>
  <p>An endless block world you can dig into and build on. Hills, beaches, snowy peaks, caves, ore and trees are all generated as you walk, chunk by chunk, on a second CPU thread so the game never stutters. Every block texture is painted by code, corners get soft shadows, and whatever you build is saved in your browser, so it is still there next time. Click to play: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, mouse to look, <kbd>Space</kbd> jump, <kbd>Shift</kbd> sprint, left click to dig, right click to place, <kbd>1</kbd>–<kbd>9</kbd> or the wheel to pick a block, <kbd>F</kbd> to fly, <kbd>Esc</kbd> to let go of the mouse.</p></div>
  <div class="stage vx-stage" id="vxStage" tabindex="0" aria-label="Block world">
   <div class="vx-hud">
@@ -1075,7 +1012,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 </style>
 <!-- 12 -->
 <section class="sec" id="rhythm" style="--c:var(--violet)"><div class="wrap">
- <div class="sec-head"><div class="num">12</div><h2>Beat Drive <span class="tag">rhythm game</span></h2>
+ <div class="sec-head"><div class="num">11</div><h2>Beat Drive <span class="tag">rhythm game</span></h2>
  <p>A rhythm game built on "Night Drive", the song from Music &amp; Sound. Nothing is pre-recorded. The song is synthesized live, and the notes come straight from its melody, bass and drums. The game keeps time from the audio clock itself, so every note lines up with what you hear. Hit notes as they cross the line: <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> or the arrow keys, hold long notes, and press <kbd>Space</kbd> to use Turbo for double points. On a phone, tap the lanes.</p></div>
  <div class="stage rh-stage" id="rhStage" tabindex="0" aria-label="Beat Drive rhythm game">
   <div class="rh-hud">
@@ -1135,7 +1072,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 </style>
 <!-- 13 -->
 <section class="sec" id="flight" style="--c:var(--cyan)"><div class="wrap">
- <div class="sec-head"><div class="num">13</div><h2>Flight <span class="tag">4 maps</span></h2>
+ <div class="sec-head"><div class="num">12</div><h2>Flight <span class="tag">4 maps</span></h2>
  <p>A stunt plane, painted to match your car from the garage, over four maps: a valley of mountains, forests and coast; a dense downtown of towers on a lakefront, where the rings run low down the avenues between skyscrapers; the same city at night with every window lit; and a desert canyon with a bridge to fly under. Crash and it goes up in the same explosion as the Particles showcase. The physics treats it like a real aircraft: lift grows with speed and angle, drag builds up, and if you fly too slowly it stalls. Take off from the airfield, fly the 12 rings against the clock, switch on the smoke for loops and rolls, then try to land it gently. Click to fly: <kbd>A</kbd><kbd>D</kbd> roll, <kbd>W</kbd><kbd>S</kbd> pitch, <kbd>Q</kbd><kbd>E</kbd> rudder, <kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle, <kbd>Space</kbd> brakes, <kbd>X</kbd> smoke, <kbd>C</kbd> camera, <kbd>T</kbd> back to the runway. On a phone, use the stick and the throttle, or tilt your phone to steer.</p></div>
  <div class="stage fl-stage" id="flStage" tabindex="0" aria-label="Flight demo">
   <div class="fl-hud">
@@ -1173,7 +1110,7 @@ body.dw-page .sec.dw-cur{padding-top:22px;border-top:0}
 </style>
 <!-- 14 -->
 <section class="sec" id="smash" style="--c:var(--orange)"><div class="wrap">
- <div class="sec-head"><div class="num">14</div><h2>Smash <span class="tag">rigid-body physics</span></h2>
+ <div class="sec-head"><div class="num">13</div><h2>Smash <span class="tag">rigid-body physics</span></h2>
  <p>Hundreds of blocks, every one a real rigid body that tips, slides, stacks and tumbles. The physics engine is written from scratch for this page, with no library: it splits each frame into a dozen tiny steps so stacks stay steady, puts pieces to sleep once they settle, and cracks blocks in two when something hits them hard enough. Pick a building, then fire the cannon, drop a bomb, swing the wrecking ball, or grab blocks and throw them. Drag the empty sky to look around.</p></div>
  <div class="stage sm-stage t-cannon" id="smStage" tabindex="0" aria-label="Destruction physics sandbox">
   <div class="sm-hud">
@@ -1260,10 +1197,6 @@ const K = (...k) => k, SECS = [
     kb: [[K('Click'), 'Place the effect'], [K('Drag'), 'Orbit']], pad: [], touch: [[K('Tap'), 'Place the effect'], [K('Drag'), 'Orbit']],
     tip: 'Pick Explosion, then click the ground a few times in a row.',
     how: ['The CPU only writes down where and when each particle is born. The graphics chip works out where it is right now from that alone, so 200,000 cost about the same as 200.', [['Spawn', 'birth data'], ['Ring', 'buffer reuse'], ['GPU', 'position from time'], ['Blend', 'glow']]] },
-  { id: 'swarm', st: '#swStage', name: 'Swarm', tag: 'Co-op game', c: '#ff5ea8', three: true, photo: true, rot: true, restart: () => { const R = window.SWM && SWM.R; R && R.start && R.start(); },
-    kb: [[K('W', 'A', 'S', 'D'), 'Move'], [K('Mouse', 'Arrows'), 'Aim'], [K('Space'), 'Dash'], [K('1', '2', '3'), 'Pick an upgrade']], pad: [[K('Left stick'), 'Move'], [K('Right stick'), 'Aim'], [K('A'), 'Dash']], touch: [[K('Left drag'), 'Move'], [K('Right drag'), 'Aim'], [K('DASH'), 'Dash']],
-    tip: 'Open a second window of this page to add player 2, it works like couch co-op.',
-    how: ['A second CPU thread moves every enemy and checks every hit, while the page only draws. The graphics chip then draws thousands of enemies in three calls.', [['Worker', 'enemy brains'], ['Grid', 'fast collisions'], ['Instancing', '3 draw calls'], ['Glow', 'bloom']]] },
   { id: 'voxel', st: '#vxStage', name: 'Block World', tag: 'Endless', c: '#9dff5c', three: true, photo: true, pause: true, rot: true, restart: () => { const R = window.VX && VX.R; if (R) R.P.spawned = false; },
     kb: [[K('W', 'A', 'S', 'D'), 'Walk'], [K('Mouse'), 'Look'], [K('Space'), 'Jump'], [K('Shift'), 'Sprint'], [K('Left click'), 'Dig'], [K('Right click'), 'Place'], [K('1–9'), 'Pick a block'], [K('F'), 'Fly']], pad: [[K('Left stick'), 'Walk'], [K('Right stick'), 'Look'], [K('A'), 'Jump'], [K('RT'), 'Dig'], [K('LT'), 'Place'], [K('LB', 'RB'), 'Pick a block'], [K('Y'), 'Fly']], touch: [[K('Stick'), 'Walk'], [K('Drag right side'), 'Look'], [K('DIG', 'PLACE'), 'Build'], [K('JUMP', 'FLY'), 'Move']],
     tip: 'Your builds are saved in this browser. Press F to fly and get a view of everything you made.',
@@ -1314,7 +1247,7 @@ function overlay(s, kind) { let o = s.stage.querySelector('.dw-ov'); if (!o) { o
 overlay.wire = (s, o) => { o.querySelectorAll('.dw-keyc').forEach(c => c.onclick = e => { e.stopPropagation(); o.querySelectorAll('.dw-keyc').forEach(x => x.classList.remove('wait')); c.classList.add('wait'); c.textContent = 'Press a key…'; waitKey = { s, orig: c.dataset.orig === 'space' ? ' ' : c.dataset.orig }; }); const rk = o.querySelector('[data-act=rk]'); if (rk) rk.onclick = e => { e.stopPropagation(); delete remaps[s.id]; LS.set('dw-keys', remaps); o.innerHTML = helpHTML(s, 'kb'); overlay.wire(s, o); }; o.querySelector('.x').onclick = () => closeOv(s); o.querySelectorAll('.dw-tabs button').forEach(b => b.onclick = () => { o.innerHTML = helpHTML(s, b.dataset.m); overlay.wire(s, o); }); };
 function closeOv(s) { const o = s.stage.querySelector('.dw-ov'); if (o) o.classList.remove('on'); if (!s.ovWasHold) setHold(s, false); s.stage.focus({ preventScroll: true }); }
 const MODES = { kb: 'Keyboard & mouse', pad: 'Controller', touch: 'Touch' };
-const REMAP = ['sprite', 'drive', 'island', 'swarm', 'voxel', 'rhythm', 'flight'], remaps = LS.get('dw-keys', {});
+const REMAP = ['sprite', 'drive', 'island', 'voxel', 'rhythm', 'flight'], remaps = LS.get('dw-keys', {});
 const KEYOF = { Space: ' ', Espacio: ' ', '←': 'arrowleft', '→': 'arrowright', '↑': 'arrowup', '↓': 'arrowdown', Shift: 'shift', Ctrl: 'control', Esc: 'escape', Enter: 'enter' };
 const keyOf = d => KEYOF[d] || (d.length === 1 ? d.toLowerCase() : null), showKey = k => ({ ' ': 'Space', arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', shift: 'Shift', control: 'Ctrl', escape: 'Esc', enter: 'Enter' }[k] || k.toUpperCase());
 let waitKey = null; const synth = new WeakSet();
@@ -1362,7 +1295,7 @@ const io = new IntersectionObserver(es => { for (const e of es) ratio[e.target.d
 function setActive(s) { if (s === active) return; active = s; if (!s) return; clearTimeout(setActive.t); setActive.t = setTimeout(() => { if (active !== s) return; if (!visited[s.id]) { visited[s.id] = 1; LS.set('dw-visited', visited); paintLauncher(); } LS.set('dw-last', s.id);
     if (!seenTips[s.id]) { const go = () => { if (active !== s) return; if (s.three && !s.loaded && !s.failed) return setTimeout(go, 600); toast(s, '💡 ' + s.tip, () => { seenTips[s.id] = 1; LS.set('dw-tips', seenTips); }); seenTips[s.id] = 1; LS.set('dw-tips', seenTips); }; setTimeout(go, 900); } }, 1500); }
 // ---------- GPU sleep: demos far off screen hand back their graphics memory and wake as you come back
-const SLEEPY = ['physics', 'island', 'particles', 'swarm', 'voxel', 'rhythm', 'smash'];
+const SLEEPY = ['physics', 'island', 'particles', 'voxel', 'rhythm', 'smash'];
 const far = new IntersectionObserver(es => { for (const e of es) { const s = SEC[e.target.dataset.dw]; if (!s || !SLEEPY.includes(s.id)) continue; clearTimeout(s.sleepT);
     if (e.isIntersecting) { if (s.asleep && s.r) { s.asleep = false; try { s.r.forceContextRestore(); } catch (er) {} } } else if (s.r && !s.asleep) s.sleepT = setTimeout(() => { if (s.photoOn) return; try { s.r.forceContextLoss(); s.asleep = true; } catch (er) {} }, 20000); } }, { rootMargin: '150% 0px' });
 // ---------- settings
@@ -2259,7 +2192,7 @@ function altFrame(dt, t) { for (const p of altParts) p.o.position.copy(p.base).a
   if (!I.hover) cur.g.rotation.z = I.lean ? 0 : -S.steer * mv * 0.012; }
 // little pictures of every vehicle for the picker, drawn on this stage one per frame (only you never see them)
 const thumbQ = [], thumbCam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 500), thumbCan = document.createElement('canvas'); thumbCan.width = 320; thumbCan.height = 180; let thumbCb = null;
-function thumbNext() { const id = thumbQ[0]; if (id === 'vanta' && (S.explode > 0.01 || S.xray)) return; thumbQ.shift(); const made = id === 'vanta' ? null : VEH.make(id), o = made ? made.g : car, vis = [car.visible, alt.visible];
+function thumbNext() { if (!renderer.domElement.width || !renderer.domElement.height) return; const id = thumbQ[0]; if (id === 'vanta' && (S.explode > 0.01 || S.xray)) return; thumbQ.shift(); const made = id === 'vanta' ? null : VEH.make(id), o = made ? made.g : car, vis = [car.visible, alt.visible];
   alt.visible = false; car.visible = !made; ring.visible = contact.visible = false; if (made) scene.add(o); o.updateMatrixWorld(true);
   _box.setFromObject(o); const c = _box.getCenter(new THREE.Vector3()), sz = _box.getSize(_s), r = Math.max(sz.x * 1.2, sz.y * 1.5, sz.z), cw = renderer.domElement.width, ch = renderer.domElement.height, asp = cw / ch, d = 1.25 * r / (0.536 * Math.min(16 / 9, asp)) + 0.6;
   thumbCam.aspect = asp; thumbCam.position.copy(c).add(new THREE.Vector3(0.72, 0.3, 0.68).normalize().multiplyScalar(d)); thumbCam.lookAt(c.x, c.y * 0.85, c.z); thumbCam.updateProjectionMatrix();
@@ -4826,337 +4759,6 @@ return { get R() { return R; } };
 window.PT = particles;
 
 // =====================================================================
-// SECTION 10 — SWARM: a survival game that leans on the whole web platform
-// =====================================================================
-// The enemy simulation runs in a Web Worker, built from this function's source.
-function swarmWorker() {
-  const ARENA = 60, CELL = 2, GW = Math.ceil(ARENA * 2 / CELL);
-  const TYPES = [{ spd: 5.2, hp: 1, r: 0.55, dmg: 12 }, { spd: 9.5, hp: 1, r: 0.42, dmg: 9 }, { spd: 3.0, hp: 8, r: 1.05, dmg: 25 }];
-  let MAX = 0, n = 0, ex, ez, evx, evz, ehp, ety, efl;
-  const BM = 2000; let bn = 0; const bx = new Float32Array(BM), bz = new Float32Array(BM), bvx = new Float32Array(BM), bvz = new Float32Array(BM), bl = new Float32Array(BM), bd = new Float32Array(BM), bp = new Float32Array(BM), bh = new Int32Array(BM);
-  const head = new Int32Array(GW * GW); let next;
-  let spawnAcc = 0;
-  function alloc(m) { MAX = m; ex = new Float32Array(m); ez = new Float32Array(m); evx = new Float32Array(m); evz = new Float32Array(m); ehp = new Float32Array(m); ety = new Uint8Array(m); efl = new Float32Array(m); next = new Int32Array(m); n = 0; }
-  alloc(6000);
-  const clampA = v => v < -ARENA + 0.5 ? -ARENA + 0.5 : v > ARENA - 0.5 ? ARENA - 0.5 : v;
-  const cell = v => { let c = ((v + ARENA) / CELL) | 0; return c < 0 ? 0 : c >= GW ? GW - 1 : c; };
-  function each(x, z, r, fn) { const c0 = cell(x - r), c1 = cell(x + r), r0 = cell(z - r), r1 = cell(z + r); for (let gz = r0; gz <= r1; gz++) for (let gx = c0; gx <= c1; gx++) for (let j = head[gz * GW + gx]; j >= 0; j = next[j]) fn(j); }
-  onmessage = e => { const m = e.data; if (m.type === 'reset') { if (m.max !== MAX) alloc(m.max); n = 0; bn = 0; spawnAcc = 0; return; } if (m.type === 'step') step(m); };
-  function step(m) {
-    const t0 = performance.now(), dt = m.dt, P = m.players;
-    // spawn on a ring around a random player
-    spawnAcc += m.rate * dt; const live = P.filter(p => p.alive);
-    while (spawnAcc >= 1 && n < MAX && live.length) { spawnAcc--; const p = live[(Math.random() * live.length) | 0], a = Math.random() * 6.2832, d = 30 + Math.random() * 14, r = Math.random(), ty = r < m.tank ? 2 : r < m.tank + m.runner ? 1 : 0;
-      ex[n] = clampA(p.x + Math.cos(a) * d); ez[n] = clampA(p.z + Math.sin(a) * d); evx[n] = evz[n] = 0; ety[n] = ty; ehp[n] = TYPES[ty].hp * m.hpMul; efl[n] = 0; n++; }
-    if (spawnAcc > 1) spawnAcc = 1;
-    for (const b of m.bullets) if (bn < BM) { bx[bn] = b[0]; bz[bn] = b[1]; bvx[bn] = b[2]; bvz[bn] = b[3]; bl[bn] = b[4]; bd[bn] = b[5]; bp[bn] = b[6]; bh[bn] = -1; bn++; }
-    // spatial hash
-    head.fill(-1); for (let i = 0; i < n; i++) { const c = cell(ez[i]) * GW + cell(ex[i]); next[i] = head[c]; head[c] = i; }
-    // steer toward the nearest player, push apart from neighbours
-    for (let i = 0; i < n; i++) { const T = TYPES[ety[i]]; let best = -1, bd2 = 1e12; for (let k = 0; k < P.length; k++) { if (!P[k].alive) continue; const dx = P[k].x - ex[i], dz = P[k].z - ez[i], d = dx * dx + dz * dz; if (d < bd2) { bd2 = d; best = k; } }
-      let ax = 0, az = 0; if (best >= 0) { const d = Math.sqrt(bd2) || 1; ax = (P[best].x - ex[i]) / d; az = (P[best].z - ez[i]) / d; }
-      let sx = 0, sz = 0; const xi = ex[i], zi = ez[i], ri = T.r;
-      each(xi, zi, 2.2, j => { if (j === i) return; const dx = xi - ex[j], dz = zi - ez[j], rr = ri + TYPES[ety[j]].r, d2 = dx * dx + dz * dz; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), f = (rr - d) / d; sx += dx * f; sz += dz * f; } });
-      const k = Math.min(1, dt * 3); evx[i] += (ax * T.spd - evx[i]) * k; evz[i] += (az * T.spd - evz[i]) * k;
-      ex[i] = clampA(xi + evx[i] * dt + sx * 0.45); ez[i] = clampA(zi + evz[i] * dt + sz * 0.45); efl[i] = Math.max(0, efl[i] - dt * 7); }
-    head.fill(-1); for (let i = 0; i < n; i++) { const c = cell(ez[i]) * GW + cell(ex[i]); next[i] = head[c]; head[c] = i; }
-    // touching a player hurts
-    const dmg = P.map(() => 0);
-    P.forEach((p, k) => { if (!p.alive || p.dash) return; each(p.x, p.z, 2, j => { const T = TYPES[ety[j]], dx = p.x - ex[j], dz = p.z - ez[j], rr = T.r + 0.6; if (dx * dx + dz * dz < rr * rr) dmg[k] += T.dmg * dt; }); });
-    // orbiting blades and nova blasts
-    for (const b of m.blades) each(b[0], b[1], b[2] + 1.2, j => { const dx = b[0] - ex[j], dz = b[1] - ez[j], rr = b[2] + TYPES[ety[j]].r; if (dx * dx + dz * dz < rr * rr) { ehp[j] -= b[3] * dt; efl[j] = 1; } });
-    for (const v of m.novas) each(v[0], v[1], v[2], j => { const dx = v[0] - ex[j], dz = v[1] - ez[j]; if (dx * dx + dz * dz < v[2] * v[2]) { ehp[j] -= v[3]; efl[j] = 1; const d = Math.sqrt(dx * dx + dz * dz) || 1; ex[j] = clampA(ex[j] - dx / d * 2.5); ez[j] = clampA(ez[j] - dz / d * 2.5); } });
-    // bullets
-    let hits = 0;
-    for (let b = bn - 1; b >= 0; b--) { bx[b] += bvx[b] * dt; bz[b] += bvz[b] * dt; bl[b] -= dt; let dead = bl[b] <= 0 || Math.abs(bx[b]) > ARENA || Math.abs(bz[b]) > ARENA;
-      if (!dead) { const x = bx[b], z = bz[b]; let done = false; each(x, z, 1.4, j => { if (done || j === bh[b] || ehp[j] <= 0) return; const dx = x - ex[j], dz = z - ez[j], rr = TYPES[ety[j]].r + 0.3; if (dx * dx + dz * dz < rr * rr) { ehp[j] -= bd[b]; efl[j] = 1; hits++; ex[j] = clampA(ex[j] + bvx[b] * 0.004); ez[j] = clampA(ez[j] + bvz[b] * 0.004); bh[b] = j; bp[b]--; if (bp[b] < 0) done = true; } }); dead = done; }
-      if (dead) { bn--; bx[b] = bx[bn]; bz[b] = bz[bn]; bvx[b] = bvx[bn]; bvz[b] = bvz[bn]; bl[b] = bl[bn]; bd[b] = bd[bn]; bp[b] = bp[bn]; bh[b] = bh[bn]; } }
-    // remove the dead and report kills
-    const kills = []; for (let i = n - 1; i >= 0; i--) if (ehp[i] <= 0) { kills.push(ex[i], ez[i], ety[i]); n--; ex[i] = ex[n]; ez[i] = ez[n]; evx[i] = evx[n]; evz[i] = evz[n]; ehp[i] = ehp[n]; ety[i] = ety[n]; efl[i] = efl[n]; }
-    const E = new Float32Array(n * 5); for (let i = 0; i < n; i++) { const o = i * 5; E[o] = ex[i]; E[o + 1] = ez[i]; E[o + 2] = ety[i]; E[o + 3] = efl[i]; E[o + 4] = Math.atan2(evx[i], evz[i]); }
-    const B = new Float32Array(bn * 4); for (let i = 0; i < bn; i++) { const o = i * 4; B[o] = bx[i]; B[o + 1] = bz[i]; B[o + 2] = bvx[i]; B[o + 3] = bvz[i]; }
-    postMessage({ E, B, n, bn, kills, dmg, hits, ms: performance.now() - t0 }, [E.buffer, B.buffer]);
-  }
-}
-const swarm = (() => {
-const stage = $('#swStage'), api = {};
-// ---------- feature panel
-const API = [['worker', 'Web Worker', 'A second CPU thread moves every enemy'], ['inst', 'WebGL instancing', 'Every enemy drawn in one call'], ['pad', 'Gamepad API', 'Plug in a controller and move the left stick'], ['rumble', 'Controller rumble', 'Shakes the controller when you get hit'], ['vib', 'Vibration API', 'Buzzes your phone when you get hit'], ['bc', 'BroadcastChannel co-op', 'Open a second window to add player 2'], ['fs', 'Fullscreen API', ''], ['wake', 'Screen Wake Lock', 'Keeps the screen on while you play'], ['visp', 'Page Visibility', 'Pauses when you switch tabs'], ['audio', 'Web Audio panning', 'Hits sound from where they happen'], ['store', 'localStorage', 'Saves your best run'], ['share', 'Web Share', 'Sends your score to friends']];
-API.forEach(([k, t, d]) => { const a = el('div', 'api', `<b>${t}</b><span>${d}</span>`); $('#apis').append(a); api[k] = a; });
-function setApi(k, state, txt) { const a = api[k]; a.classList.remove('ok', 'warn', 'off'); if (state) a.classList.add(state); if (txt != null) a.querySelector('span').textContent = txt; }
-{ const fb = el('button', 'btn', '⛶ Go fullscreen'); fb.onclick = () => { const f = stage.requestFullscreen || stage.webkitRequestFullscreen; if (document.fullscreenElement) document.exitFullscreen(); else if (f) f.call(stage).catch(() => {}); stage.focus(); }; api.fs.append(fb); setApi('fs', (stage.requestFullscreen || stage.webkitRequestFullscreen) ? 'ok' : 'off', ''); }
-setApi('vib', navigator.vibrate ? 'ok' : 'off', navigator.vibrate ? 'Buzzes your phone when you get hit' : 'Not supported in this browser');
-setApi('wake', 'wakeLock' in navigator ? 'warn' : 'off', 'wakeLock' in navigator ? 'Ready. Turns on while you play' : 'Not supported in this browser');
-setApi('visp', 'ok'); setApi('share', navigator.share ? 'ok' : 'warn', navigator.share ? 'Sends your score to friends' : 'Copies your score to the clipboard instead'); setApi('audio', 'warn', 'Waiting for your first click');
-let best = 0; try { best = +localStorage.getItem('dw-swarm-best') || 0; setApi('store', 'ok', best ? `Best: ${best.toLocaleString()} points` : 'No best run yet'); } catch (e) { setApi('store', 'off', 'Storage is blocked'); }
-document.addEventListener('fullscreenchange', () => { setApi('fs', 'ok', document.fullscreenElement ? 'Fullscreen on. Press Esc to leave' : ''); });
-// ---------- co-op across windows
-const me = Math.random().toString(36).slice(2, 8), guest = location.hash === '#swarm-p2'; let bc = null, peer = null, lastPeer = 0;
-try { bc = new BroadcastChannel('driftwire-swarm'); setApi('bc', 'warn', guest ? 'Looking for player 1…' : 'Open a second window to add player 2'); } catch (e) { setApi('bc', 'off', 'Not supported in this browser'); }
-let R = null, vis = false;
-// ---------- shared models for the host and the guest window
-const SWK = (() => {
-  // merge parts into one geometry with a grey level (tinted per enemy) and a glow amount (eyes, cores)
-  function mk(parts) { const gs = parts.map(([geo, grey, glow = 0, tf]) => { let g = geo.index ? geo.toNonIndexed() : geo.clone(); if (tf) tf(g); g.deleteAttribute('uv'); const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(grey), w = new Float32Array(n).fill(glow); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('glow', new THREE.BufferAttribute(w, 1)); return g; }); return mergeGeometries(gs); }
-  const T = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => g => { g.scale(sx, sy, sz); g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); };
-  const eGeos = () => {
-    // Mite: a little beetle with legs, mandibles and two glowing eyes
-    const mite = [[new THREE.SphereGeometry(0.75, 12, 8), 1.05, 0.12, T(0, 0, -0.1, 0, 0, 0, 1, 0.62, 1.15)], [new THREE.SphereGeometry(0.42, 10, 8), 0.7, 0, T(0, 0.05, 0.75)], [new THREE.SphereGeometry(0.12, 8, 6), 1, 1, T(-0.18, 0.18, 1.08)], [new THREE.SphereGeometry(0.12, 8, 6), 1, 1, T(0.18, 0.18, 1.08)],
-      [new THREE.BoxGeometry(0.06, 0.5, 0.8), 0.35, 0, T(0, 0.38, -0.15, 0.1)]];
-    for (const sx of [-1, 1]) { for (let k = 0; k < 3; k++) mite.push([new THREE.BoxGeometry(0.75, 0.08, 0.1), 0.35, 0, T(sx * 0.85, -0.2, -0.45 + k * 0.4, 0, sx * (k - 1) * 0.4, sx * -0.5)]); mite.push([new THREE.ConeGeometry(0.08, 0.45, 6), 0.4, 0, T(sx * 0.2, -0.05, 1.18, Math.PI / 2, 0, sx * 0.4)]); }
-    // Dart: a fast arrowhead with swept fins and a hot tail
-    const dart = [[new THREE.ConeGeometry(0.5, 2, 6), 1.1, 0.15, T(0, 0, 0.2, Math.PI / 2, 0, 0, 1, 1, 0.55)], [new THREE.BoxGeometry(1.8, 0.07, 0.6), 0.8, 0, T(0, -0.05, -0.55, 0, 0, 0)], [new THREE.BoxGeometry(0.07, 0.6, 0.6), 0.8, 0, T(0, 0.25, -0.6, -0.3)], [new THREE.SphereGeometry(0.28, 8, 6), 1, 1.4, T(0, 0, -0.85, 0, 0, 0, 1, 0.6, 1.3)], [new THREE.SphereGeometry(0.1, 8, 6), 1, 1, T(0, 0.17, 0.55)]];
-    // Brute: an armored core covered in spikes with one big eye
-    const brute = [[new THREE.DodecahedronGeometry(0.85, 0), 0.85, 0.1, T(0, 0, 0)], [new THREE.SphereGeometry(0.34, 12, 10), 1, 1.3, T(0, 0.15, 0.68, 0, 0, 0, 1, 1, 0.6)], [new THREE.TorusGeometry(0.4, 0.07, 6, 16), 0.3, 0, T(0, 0.15, 0.72)], [new THREE.BoxGeometry(1.9, 0.35, 0.5), 0.4, 0, T(0, -0.2, -0.1)]];
-    const sp = [[0, 1, 0], [0.8, 0.5, -0.3], [-0.8, 0.5, -0.3], [0.6, 0.6, 0.5], [-0.6, 0.6, 0.5], [0, 0.6, -0.9], [1, -0.2, 0.3], [-1, -0.2, 0.3], [0.5, 0.2, -0.9], [-0.5, 0.2, -0.9]];
-    for (const [x, y, z] of sp) { const v = new THREE.Vector3(x, y, z).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); brute.push([new THREE.ConeGeometry(0.16, 0.6, 6), 1.1, 0.35, g => { g.translate(0, 0.3, 0); g.applyQuaternion(q); g.translate(v.x * 0.75, v.y * 0.75, v.z * 0.75); }]); }
-    return [mk(mite), mk(dart), mk(brute)]; };
-  // instance colour tints the grey; eyes and cores glow
-  const eMat = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * 1.6;'); }; return m; };
-  // the player ship: lathe hull, swept wings, twin engines with flickering exhaust
-  function ship(color, scene) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.35, flatShading: true }), dark = new THREE.MeshStandardMaterial({ color: 0x2a2438, metalness: 0.7, roughness: 0.3 }), glass = new THREE.MeshStandardMaterial({ color: 0x4fe3ff, emissive: 0x1a6a80, metalness: 0.2, roughness: 0.05 });
-    const prof = [[0, -1.1], [0.3, -1.05], [0.42, -0.5], [0.45, 0.2], [0.34, 0.8], [0.16, 1.35], [0, 1.6]].map(([r, y]) => new THREE.Vector2(r, y));
-    const hull = new THREE.Mesh(new THREE.LatheGeometry(prof, 8).rotateX(Math.PI / 2).scale(1, 0.7, 1), m); g.add(hull);
-    const ws = new THREE.Shape(); ws.moveTo(0, 0.6); ws.lineTo(1.7, -0.6); ws.lineTo(1.75, -1.0); ws.lineTo(0, -0.7); ws.closePath(); const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.08, bevelEnabled: false }).rotateX(Math.PI / 2);
-    for (const sx of [-1, 1]) { const w = new THREE.Mesh(wg, m); w.scale.x = sx; w.position.y = 0.02; g.add(w); const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), new THREE.MeshBasicMaterial({ color: sx < 0 ? 0xff3355 : 0x55ff88 })); tip.position.set(sx * 1.72, 0, -0.8); g.add(tip);
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.45, 0.6), dark); fin.position.set(sx * 0.55, 0.25, -0.75); fin.rotation.z = sx * -0.25; g.add(fin);
-      const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.9, 10).rotateX(Math.PI / 2), dark); eng.position.set(sx * 0.55, -0.02, -0.65); g.add(eng); }
-    const cock = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10).scale(1, 0.7, 1.6), glass); cock.position.set(0, 0.22, 0.35); g.add(cock);
-    const flame = new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }), flames = [];
-    for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1, 10).rotateX(-Math.PI / 2).translate(0, 0, -0.5), flame); f.position.set(sx * 0.55, -0.02, -1.1); g.add(f); flames.push(f); }
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.65, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5 })); ring.position.y = -0.4; g.add(ring);
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex(), color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); pool.position.y = -0.75; g.add(pool);
-    g.userData.flames = flames; g.position.y = 0.8; scene.add(g); return g; }
-  let _gt = null; function glowTex() { if (_gt) return _gt; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); _gt = new THREE.CanvasTexture(c); return _gt; }
-  // neon floor: dark panels, fine lines, brighter lines every 4 tiles
-  function floorTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#0c0a14'; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#0f0c19' : '#110e1c'; g.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); g.fillStyle = '#1b1630'; g.fillRect(i * 128 + 60, j * 128 + 60, 8, 8); }
-    g.strokeStyle = '#2a2147'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); }
-    g.strokeStyle = '#5a3a9a'; g.lineWidth = 4; g.strokeRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7.5, 7.5); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-  function arena(scene, A) { scene.add(new THREE.Mesh(new THREE.PlaneGeometry(A * 2, A * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: floorTex() })));
-    // glowing walls fade upward
-    const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,94,168,1)'); gr.addColorStop(0.08, 'rgba(255,94,168,.6)'); gr.addColorStop(1, 'rgba(255,94,168,0)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 128); const wt = new THREE.CanvasTexture(c);
-    const wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    for (let k = 0; k < 4; k++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(A * 2, 4), wm); w.position.y = 2; const a = k * Math.PI / 2; w.position.x = Math.sin(a) * A; w.position.z = Math.cos(a) * A; w.rotation.y = a; scene.add(w); }
-    const pyl = new THREE.MeshStandardMaterial({ color: 0x2a2438, metalness: 0.6, roughness: 0.4 }), cap = new THREE.MeshBasicMaterial({ color: 0xff5ea8 });
-    for (let i = -2; i <= 2; i++) for (const [sx, sz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x2 = sx ? sx * A : i * A / 2, z2 = sz ? sz * A : i * A / 2; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 3.5, 6), pyl); p.position.set(x2, 1.75, z2); scene.add(p); const cp = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), cap); cp.position.set(x2, 4, z2); scene.add(cp); }
-    // drifting motes in the air
-    const N = 600, P = new Float32Array(N * 3); for (let i = 0; i < N; i++) { P[i * 3] = (Math.random() - 0.5) * A * 2; P[i * 3 + 1] = 1 + Math.random() * 10; P[i * 3 + 2] = (Math.random() - 0.5) * A * 2; } const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    const motes = new THREE.Points(mg, new THREE.PointsMaterial({ color: 0x8a6aff, size: 0.18, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(motes); return motes; }
-  return { eGeos, eMat, ship, glowTex, arena };
-})();
-function build() {
-  const low = car3d.S.low, MAXE = low ? 2500 : 6000;
-  const renderer = DW.gl('swarm', { antialias: !low, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1 : 1.5)); stage.prepend(renderer.domElement);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 1, 300); scene.background = new THREE.Color(0x08070d); scene.fog = new THREE.Fog(0x08070d, 50, 110);
-  scene.add(new THREE.HemisphereLight(0xb8a8ff, 0x100c18, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(10, 30, 15); scene.add(dl);
-  const ARENA = 60;
-  const motes = SWK.arena(scene, ARENA);
-  // enemies: one instanced mesh per type, colour per instance
-  const eGs = SWK.eGeos(), eMat = SWK.eMat(), EM = eGs.map(g => { const m = new THREE.InstancedMesh(g, eMat, 10000); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); return m; });
-  const ECOL = [[1, 0.24, 0.43], [1, 0.5, 0.08], [0.6, 0.4, 1]], ESZ = [0.55, 0.42, 1.05];
-  const bullets = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.15, 1.1, 2, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.4, 0.7) }), 2000); bullets.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bullets.count = 0; bullets.frustumCulled = false; scene.add(bullets);
-  const gemsM = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.34, 0).scale(1, 1.5, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 1.6, 0.45) }), 3000); gemsM.count = 0; gemsM.frustumCulled = false; scene.add(gemsM);
-  // ships
-  const ship = color => SWK.ship(color, scene);
-  const bladeG = new THREE.TetrahedronGeometry(0.55), bladeM = new THREE.MeshBasicMaterial({ color: 0x4fe3ff }); const bladeMeshes = [...Array(6)].map(() => { const b = new THREE.Mesh(bladeG, bladeM); b.visible = false; scene.add(b); return b; });
-  const novaM = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4fe3ff, transparent: true, depthWrite: false })); novaM.visible = false; novaM.position.y = 0.3; scene.add(novaM);
-  // kill sparks: a small CPU particle pool
-  const PN = 4000, pP = new Float32Array(PN * 3), pC = new Float32Array(PN * 3), pv = new Float32Array(PN * 3), pl = new Float32Array(PN); let pI = 0;
-  const pG = new THREE.BufferGeometry(); pG.setAttribute('position', new THREE.BufferAttribute(pP, 3)); pG.setAttribute('color', new THREE.BufferAttribute(pC, 3));
-  const sparks = new THREE.Points(pG, new THREE.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sparks.frustumCulled = false; scene.add(sparks);
-  function burst(x, z, c, n = 8, s = 9) { for (let i = 0; i < n; i++) { const k = pI++ % PN, a = Math.random() * 6.283, v = Math.random() * s; pP[k * 3] = x; pP[k * 3 + 1] = 0.6; pP[k * 3 + 2] = z; pv[k * 3] = Math.cos(a) * v; pv[k * 3 + 1] = Math.random() * 6; pv[k * 3 + 2] = Math.sin(a) * v; pl[k] = 0.5 + Math.random() * 0.4; pC[k * 3] = c[0]; pC[k * 3 + 1] = c[1]; pC[k * 3 + 2] = c[2]; } }
-  // explosion flashes and shockwaves
-  const FL = [...Array(40)].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: SWK.glowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sp.visible = false; sp.userData.t = 1; scene.add(sp); return sp; }); let flI = 0;
-  const RG = [...Array(12)].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); r.visible = false; r.userData.t = 1; scene.add(r); return r; }); let rgI = 0;
-  function flash(x, z, c, big) { const f = FL[flI++ % FL.length]; f.visible = true; f.userData.t = 0; f.userData.s = big ? 9 : 3.5; f.position.set(x, 1, z); f.material.color.setRGB(c[0] * 1.6, c[1] * 1.6, c[2] * 1.6);
-    if (big) { const r = RG[rgI++ % RG.length]; r.visible = true; r.userData.t = 0; r.position.set(x, 0.25, z); r.material.color.setRGB(c[0], c[1], c[2]); } }
-  function fxTick(dt) { for (const f of FL) { if (!f.visible) continue; const u = (f.userData.t += dt / 0.28); if (u >= 1) { f.visible = false; continue; } f.scale.setScalar(f.userData.s * (0.4 + u)); f.material.opacity = (1 - u) * (1 - u); }
-    for (const r of RG) { if (!r.visible) continue; const u = (r.userData.t += dt / 0.5); if (u >= 1) { r.visible = false; continue; } r.scale.setScalar(1 + u * 8); r.material.opacity = 1 - u; } }
-  let composer = null; if (!low) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.45, 0.62)); composer.addPass(new OutputPass()); }
-  // ---------- game state
-  const UP = {
-    rate: { n: 'Rapid Fire', d: 'Shoot 25% faster', max: 6 }, multi: { n: 'Spread Shot', d: '+1 bullet in a fan', max: 5 }, pierce: { n: 'Piercing', d: 'Bullets go through +1 enemy', max: 4 }, dmg: { n: 'Heavy Rounds', d: '+40% damage', max: 5 },
-    speed: { n: 'Thrusters', d: 'Move 12% faster', max: 4 }, blades: { n: 'Orbit Blades', d: '+1 spinning blade around you', max: 5 }, nova: { n: 'Nova', d: 'A shockwave blasts enemies away every few seconds', max: 4 }, magnet: { n: 'Magnet', d: 'Pull XP gems from further away', max: 3 }, heal: { n: 'Patch Up', d: 'Heal 40% and +15 max HP', max: 99 } };
-  let G;
-  function newGame(demo) { G = { mode: demo ? 'demo' : 'play', t: 0, kills: 0, lv: 1, xp: 0, xpN: 8, up: Object.fromEntries(Object.keys(UP).map(k => [k, 0])), gems: [], novaT: 4, shake: 0, score: 0,
-      P: [{ x: 0, z: 0, hp: 100, max: 100, alive: true, dash: 0, dashCd: 0, fire: 0, ax: 0, az: 1, vx: 0, vz: 0, mesh: P1mesh, col: [1, 0.85, 0.24], ai: !!demo }] };
-    if (peer) addP2(); worker.postMessage({ type: 'reset', max: MAXE }); pending = false; E = new Float32Array(0); B = new Float32Array(0); En = 0; Bn = 0; P2mesh.visible = !!peer; }
-  const P1mesh = ship(0xffd83d), P2mesh = ship(0xff5ea8); P2mesh.visible = false;
-  function addP2() { if (!G || G.P[1]) return; G.P.push({ x: 3, z: 0, hp: 100, max: 100, alive: true, dash: 0, dashCd: 0, fire: 0, ax: 0, az: 1, vx: 0, vz: 0, mesh: P2mesh, col: [1, 0.37, 0.66], remote: true, inp: { mx: 0, mz: 0, ax: 0, az: 0, dash: 0 } }); P2mesh.visible = true; }
-  // ---------- worker
-  const worker = new Worker(URL.createObjectURL(new Blob(['(' + swarmWorker.toString() + ')()'], { type: 'text/javascript' })));
-  let pending = false, E = new Float32Array(0), B = new Float32Array(0), En = 0, Bn = 0, simMs = 0, outB = [], novas = [], acc = 0, hitSnd = 0;
-  worker.onmessage = e => { const m = e.data; pending = false; E = m.E; B = m.B; En = m.n; Bn = m.bn; simMs = simMs * 0.9 + m.ms * 0.1;
-    if (G.mode === 'play' || G.mode === 'demo') { G.P.forEach((p, k) => { if (m.dmg[k] > 0 && p.alive) { p.hp -= m.dmg[k]; p.hurt = 0.15; if (!p.ai && Math.random() < 0.25) feedback(Math.min(1, m.dmg[k] / 3)); if (p.hp <= 0) { p.alive = false; p.hp = 0; burst(p.x, p.z, p.col, 80, 20); try { SFX.play('boom', 0.6); } catch (er) {} } } });
-      for (let i = 0; i < m.kills.length; i += 3) { const x = m.kills[i], z = m.kills[i + 1], ty = m.kills[i + 2]; G.kills++; G.gems.push({ x, z, v: ty === 2 ? 5 : 1 }); if (i < 90) burst(x, z, ECOL[ty], ty === 2 ? 20 : 7); if (i < 45) flash(x, z, ECOL[ty], ty === 2); if (G.mode === 'play' && hitSnd < 30 && i < 30) { hitSnd++; panBlip(x, ty); } }
-      if (G.gems.length > 2500) G.gems.splice(0, G.gems.length - 2500);
-      if (G.P.every(p => !p.alive)) G.mode === 'demo' ? newGame(true) : gameOver(); } };
-  setApi('worker', 'ok', 'A second CPU thread moves every enemy');
-  // ---------- audio: kill blips panned left or right by position
-  function panBlip(x, ty) { const ac = audio.ctx; if (!ac || ac.state !== 'running') return; if (!panOk) { panOk = true; setApi('audio', 'ok', 'Hits sound from where they happen, left or right'); } const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(); p.pan.value = clamp((x - camX) / 25, -1, 1); o.type = 'square'; o.frequency.setValueAtTime(ty === 2 ? 180 : 520 + Math.random() * 260, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.08); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); o.connect(g); g.connect(p); p.connect(audio.bus()); o.start(t); o.stop(t + 0.1); }
-  let panOk = false;
-  function feedback(v) { const gp = padObj(); try { if (gp && gp.vibrationActuator) { gp.vibrationActuator.playEffect('dual-rumble', { duration: 120, strongMagnitude: v, weakMagnitude: v }); setApi('rumble', 'ok', 'Rumbling!'); } else if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(30 + v * 50); } catch (e) {} G.shake = Math.max(G.shake, 0.3 * v * DW.mot()); }
-  // ---------- input
-  const keys = {}; let mouse = null, mouseT = -9, padIdx = -1;
-  const padObj = () => { const ps = navigator.getGamepads ? navigator.getGamepads() : []; return padIdx >= 0 ? ps[padIdx] : [...ps].find(g => g); };
-  addEventListener('gamepadconnected', e => { padIdx = e.gamepad.index; setApi('pad', 'ok', 'Connected: ' + e.gamepad.id.slice(0, 40)); setApi('rumble', e.gamepad.vibrationActuator ? 'ok' : 'warn', e.gamepad.vibrationActuator ? 'Ready. Rumbles when you get hit' : 'This controller has no rumble'); });
-  addEventListener('gamepaddisconnected', () => { padIdx = -1; setApi('pad', 'warn', 'Disconnected'); });
-  setApi('pad', 'warn', 'Plug in a controller and press a button'); setApi('rumble', 'warn', 'Needs a controller');
-  stage.addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = 1; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (G.mode === 'pause') resume(); else if (G.mode === 'level' && '123'.includes(k)) pickCard(+k - 1); else if ((k === 'escape' || k === 'p') && G.mode === 'play') pause(); });
-  stage.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
-  stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); mouse = ndc.clone(); mouseT = performance.now(); });
-  // twin touch sticks
-  const st = { L: null, R: null }, stEl = { L: $('#stL'), R: $('#stR') };
-  stage.addEventListener('pointerdown', e => { stage.focus({ preventScroll: true }); if (e.pointerType === 'mouse' || G.mode !== 'play' || e.target.closest('button')) return; const r = stage.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'L' : 'R'; if (st[side]) return; st[side] = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0 }; const s = stEl[side]; s.style.display = 'block'; s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; s.firstChild.style.transform = ''; });
-  addEventListener('pointermove', e => { for (const side of ['L', 'R']) { const s = st[side]; if (!s || s.id !== e.pointerId) continue; const dx = e.clientX - s.x, dy = e.clientY - s.y, l = Math.hypot(dx, dy), k = Math.min(1, l / 50) / (l || 1); s.vx = dx * k; s.vy = dy * k; stEl[side].firstChild.style.transform = `translate(${s.vx * 34}px,${s.vy * 34}px)`; } });
-  const stUp = e => { for (const side of ['L', 'R']) if (st[side] && st[side].id === e.pointerId) { st[side] = null; stEl[side].style.display = 'none'; } }; addEventListener('pointerup', stUp); addEventListener('pointercancel', stUp);
-  let touchDash = 0; $('#swDashBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); touchDash = 1; });
-  let padPrev = {};
-  function localInput() { let mx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), mz = (keys.s ? 1 : 0) - (keys.w ? 1 : 0), ax = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0), az = (keys.arrowdown ? 1 : 0) - (keys.arrowup ? 1 : 0), dash = keys[' '] || keys.shift || touchDash; touchDash = 0; let aimMouse = false;
-    if (st.L) { mx = st.L.vx; mz = st.L.vy; } if (st.R) { ax = st.R.vx; az = st.R.vy; }
-    const gp = padObj(); if (gp) { const a = gp.axes, b = i => gp.buttons[i] && gp.buttons[i].pressed; if (Math.hypot(a[0], a[1]) > 0.2) { mx = a[0]; mz = a[1]; } if (Math.hypot(a[2] || 0, a[3] || 0) > 0.3) { ax = a[2]; az = a[3]; } if (b(5) || b(0) || b(4)) dash = 1; if (b(9) && !padPrev.st && G.mode === 'play') pause(); else if (b(9) && !padPrev.st && G.mode === 'pause') resume(); if (G.mode === 'level') { if (b(14) && !padPrev.l) cardSel = (cardSel + 2) % 3; if (b(15) && !padPrev.r) cardSel = (cardSel + 1) % 3; $$('#swCards .ucard').forEach((c, i) => c.classList.toggle('kf', i === cardSel)); if (b(0) && !padPrev.a) pickCard(cardSel); } if ((b(0) || b(9)) && !padPrev.a && (G.mode === 'over' || G.mode === 'demo') && vis) start(); padPrev = { st: b(9), l: b(14), r: b(15), a: b(0) }; }
-    if (!ax && !az && mouse && performance.now() - mouseT < 4000) aimMouse = true;
-    return { mx, mz, ax, az, dash, aimMouse };
-  }
-  // ---------- level up cards
-  let cards = [], cardSel = 0;
-  function levelUp() { G.mode = 'level'; const pool = Object.keys(UP).filter(k => G.up[k] < UP[k].max); cards = []; while (cards.length < 3 && pool.length) cards.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]); cardSel = 0;
-    $('#swCards').innerHTML = ''; cards.forEach((k, i) => { const c = el('button', 'ucard' + (i ? '' : ' kf'), `<b>${UP[k].n}</b>${UP[k].d}<small>${k === 'heal' ? '' : 'Level ' + (G.up[k] + 1) + ' of ' + UP[k].max}</small>`); c.onclick = e => { e.stopPropagation(); pickCard(i); }; $('#swCards').append(c); }); show('swLevel'); try { SFX.play('levelup', 0.5); } catch (e) {} }
-  function pickCard(i) { const k = cards[i]; if (!k) return; G.up[k]++; if (k === 'heal') G.P.forEach(p => { p.max += 15; p.hp = Math.min(p.max, p.hp + p.max * 0.4); }); G.mode = 'play'; show(null); try { SFX.play('equip', 0.5); } catch (e) {} stage.focus({ preventScroll: true }); }
-  function show(id) { ['swTitle', 'swPause', 'swLevel', 'swOver'].forEach(x => $('#' + x).classList.toggle('on', x === id)); stage.classList.toggle('playing', !id); }
-  // ---------- flow
-  let wake = null;
-  async function wakeOn() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); setApi('wake', 'ok', 'Active: your screen will stay on'); wake.addEventListener('release', () => { wake = null; setApi('wake', 'warn', 'Released'); }); } } catch (e) { setApi('wake', 'warn', 'Could not turn on here'); } }
-  function wakeOff() { try { wake && wake.release(); } catch (e) {} wake = null; }
-  function start() { newGame(false); show(null); stage.focus({ preventScroll: true }); wakeOn(); try { audio.init(); } catch (e) {} }
-  function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; show('swPause'); wakeOff(); }
-  function resume() { if (G.mode !== 'pause') return; G.mode = 'play'; show(null); wakeOn(); }
-  function gameOver() { G.mode = 'over'; wakeOff(); const sc = G.kills * 10 + Math.floor(G.t) * 5; G.score = sc; DW.ev('swarm', { t: G.t, kills: G.kills, score: sc }); let nb = false; if (sc > best) { best = sc; nb = true; try { localStorage.setItem('dw-swarm-best', best); setApi('store', 'ok', `Best: ${best.toLocaleString()} points (saved)`); } catch (e) {} }
-    $('#swOverP').innerHTML = `${nb ? '<b style="color:#ffd83d">New best!</b> ' : ''}You survived <b>${fmtT(G.t)}</b>, reached level <b>${G.lv}</b> and stopped <b>${G.kills.toLocaleString()}</b> enemies.<br>Score <b>${sc.toLocaleString()}</b> · Best <b>${best.toLocaleString()}</b>`; show('swOver'); bestTxt(); }
-  const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  function bestTxt() { $('#swBest').textContent = best ? `Your best: ${best.toLocaleString()} points` : ''; } bestTxt();
-  $('#swPlay').onclick = e => { e.stopPropagation(); start(); }; $('#swAgain').onclick = e => { e.stopPropagation(); start(); };
-  $('#swPause').onclick = () => resume();
-  $('#swShare').onclick = async e => { e.stopPropagation(); const txt = `I survived ${fmtT(G.t)} in Driftwire Swarm and scored ${G.score.toLocaleString()}! Can you beat it?`, url = location.href.split('#')[0] + '#swarm'; try { if (navigator.share) { await navigator.share({ title: 'Driftwire Swarm', text: txt, url }); setApi('share', 'ok', 'Shared!'); } else { await navigator.clipboard.writeText(txt + ' ' + url); $('#swShare').textContent = 'Copied!'; setApi('share', 'ok', 'Copied to your clipboard'); } } catch (er) {} };
-  $('#swCoop').onclick = e => { e.stopPropagation(); const w = window.open(location.href.split('#')[0] + '#swarm-p2', 'dw-swarm-p2', 'popup,width=960,height=640'); if (!w) setApi('bc', 'warn', 'Pop-up blocked. Open this page in a new window and add #swarm-p2 to the address'); else setApi('bc', 'warn', 'Window opened. Waiting for player 2…'); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.mode === 'play' && !peer) pause(); });
-  // co-op messages
-  if (bc) bc.onmessage = e => { const m = e.data; if (!m || m.to && m.to !== me) return;
-    if (!guest) { if (m.t === 'join') { peer = m.id; lastPeer = performance.now(); bc.postMessage({ t: 'welcome', to: m.id, id: me }); addP2(); setApi('bc', 'ok', 'Player 2 is connected in another window!'); try { SFX.play('powerup', 0.4); } catch (er) {} }
-      if (m.t === 'in' && m.id === peer) { lastPeer = performance.now(); if (G.P[1]) G.P[1].inp = m; } if (m.t === 'leave' && m.id === peer) dropPeer(); } };
-  function dropPeer() { peer = null; if (G && G.P[1]) { G.P.splice(1, 1); P2mesh.visible = false; } setApi('bc', 'warn', 'Player 2 left. Open a second window to add them again'); }
-  addEventListener('beforeunload', () => { if (bc && guest) bc.postMessage({ t: 'leave', id: me }); });
-  // ---------- per frame
-  let camX = 0, camZ = 0, W = 0, H = 0, fc = 0, ft = 0, cFlash = new THREE.Color(), cTmp = new THREE.Color(), shotSnd = 0;
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), vS = new THREE.Vector3(), vP = new THREE.Vector3();
-  function aiInput(p) { // the attract-mode pilot: keep away from the crowd and shoot the closest enemy
-    let fx = 0, fz = 0, nd = 1e9, nx = 0, nz = 1; for (let i = 0; i < En; i += Math.max(1, (En / 400) | 0)) { const x = E[i * 5] - p.x, z = E[i * 5 + 1] - p.z, d2 = x * x + z * z; if (d2 < nd) { nd = d2; nx = x; nz = z; } if (d2 < 120) { fx -= x / (d2 + 1); fz -= z / (d2 + 1); } }
-    fx -= p.x * 0.01; fz -= p.z * 0.01; const l = Math.hypot(fx, fz) || 1; return { mx: fx / l, mz: fz / l, ax: nx, az: nz, dash: nd < 4 };
-  }
-  function update(dt) {
-    const g = G; if (g.mode !== 'play') localInput(); if (g.mode !== 'play' && g.mode !== 'demo') return;
-    g.t += dt; const u = g.up, shots = [];
-    g.P.forEach((p, idx) => { if (!p.alive) { p.mesh.visible = false; return; } p.mesh.visible = true;
-      const I = p.ai ? aiInput(p) : p.remote ? p.inp : localInput();
-      let mx = I.mx, mz = I.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
-      const spd = 12 * (1 + u.speed * 0.12) * (p.dash > 0 ? 2.8 : 1); p.vx += (mx * spd - p.vx) * Math.min(1, dt * 12); p.vz += (mz * spd - p.vz) * Math.min(1, dt * 12);
-      p.x = clamp(p.x + p.vx * dt, -ARENA + 1, ARENA - 1); p.z = clamp(p.z + p.vz * dt, -ARENA + 1, ARENA - 1);
-      p.dash -= dt; p.dashCd -= dt; if (I.dash && p.dashCd <= 0 && ml > 0.1) { p.dash = 0.22; p.dashCd = 1.1; burst(p.x, p.z, p.col, 14, 6); try { if (!p.ai) SFX.play('swing', 0.4); } catch (e) {} }
-      // aim: stick or keys, the mouse, or the nearest enemy
-      let ax = I.ax, az = I.az;
-      if (I.aimMouse && !p.ai) { ray.setFromCamera(mouse, camera); if (ray.ray.intersectPlane(floor, vP)) { ax = vP.x - p.x; az = vP.z - p.z; } }
-      if (Math.hypot(ax, az) < 0.2) { let nd = 1e9; for (let i = 0; i < En; i += Math.max(1, (En / 500) | 0)) { const x = E[i * 5] - p.x, z = E[i * 5 + 1] - p.z, d = x * x + z * z; if (d < nd) { nd = d; ax = x; az = z; } } }
-      const al = Math.hypot(ax, az); if (al > 0.01) { p.ax = ax / al; p.az = az / al; }
-      p.fire -= dt; const rate = 0.16 / (1 + u.rate * 0.25);
-      if (p.fire <= 0) { p.fire = rate; const nB = 1 + u.multi, spread = 0.11; const base = Math.atan2(p.ax, p.az); for (let k = 0; k < nB; k++) { const a = base + (k - (nB - 1) / 2) * spread; shots.push([p.x + Math.sin(a) * 1.2, p.z + Math.cos(a) * 1.2, Math.sin(a) * 46, Math.cos(a) * 46, 0.95, 1 * (1 + u.dmg * 0.4), u.pierce]); } if (!p.ai && g.mode === 'play' && ++shotSnd % 3 === 0) { try { SFX.play('tick', 0.25); } catch (e) {} } }
-      p.mesh.position.set(p.x, 0.8, p.z); p.mesh.rotation.y = Math.atan2(p.ax, p.az); p.mesh.rotation.z = clamp(-p.vx * 0.03, -0.4, 0.4);
-      p.hurt = Math.max(0, (p.hurt || 0) - dt); p.mesh.children[0].material.emissiveIntensity = p.hurt > 0 ? 2 : p.dash > 0 ? 1.2 : 0.35;
-      if (p.hp < p.max) p.hp = Math.min(p.max, p.hp + dt * 0.6);
-    });
-    // blades and nova
-    const blades = []; let bi = 0; g.P.forEach(p => { if (!p.alive) return; for (let k = 0; k < u.blades; k++) { const a = g.t * 3.2 + k / u.blades * 6.283, x = p.x + Math.cos(a) * 3.4, z = p.z + Math.sin(a) * 3.4; blades.push([x, z, 0.7, 7 + u.dmg * 2]); const m = bladeMeshes[bi++]; if (m) { m.visible = true; m.position.set(x, 0.8, z); m.rotation.set(g.t * 9, g.t * 7, 0); } } }); for (; bi < bladeMeshes.length; bi++) bladeMeshes[bi].visible = false;
-    if (u.nova) { g.novaT -= dt; if (g.novaT <= 0) { g.novaT = 4.5 - u.nova * 0.6; g.P.forEach(p => { if (p.alive) novas.push([p.x, p.z, 7 + u.nova * 2.5, 2 + u.nova]); }); g.novaFx = { t: 0, x: g.P[0].x, z: g.P[0].z, r: 7 + u.nova * 2.5 }; try { if (g.mode === 'play') SFX.play('laser', 0.3); } catch (e) {} if (g.mode === 'play') feedback(0.4); } }
-    if (g.novaFx) { g.novaFx.t += dt; const k = g.novaFx.t / 0.45; novaM.visible = k < 1; novaM.position.set(g.novaFx.x, 0.3, g.novaFx.z); novaM.scale.setScalar(g.novaFx.r * Math.min(1, k * 1.2)); novaM.material.opacity = 1 - k; if (k >= 1) g.novaFx = null; }
-    // gems drift to whoever is close, then level you up
-    const mag = 4 + u.magnet * 4; for (let i = g.gems.length - 1; i >= 0; i--) { const gm = g.gems[i]; for (const p of g.P) { if (!p.alive) continue; const dx = p.x - gm.x, dz = p.z - gm.z, d = Math.hypot(dx, dz); if (d < mag) { gm.x += dx / d * Math.min(d, (mag - d + 6) * 3 * dt); gm.z += dz / d * Math.min(d, (mag - d + 6) * 3 * dt); } if (d < 1.1) { g.xp += gm.v; g.gems.splice(i, 1); if (g.mode === 'play' && Math.random() < 0.4) { try { SFX.play('coin', 0.15); } catch (e) {} } break; } } }
-    if (g.xp >= g.xpN) { g.xp -= g.xpN; g.lv++; g.xpN = Math.round(g.xpN * 1.28 + 4); if (g.mode === 'play') levelUp(); else { const ks = Object.keys(UP).filter(k => g.up[k] < UP[k].max && k !== 'heal'); g.up[ks[(Math.random() * ks.length) | 0]]++; } }
-    // send a step to the worker if it is free
-    acc += dt; outB.push(...shots);
-    if (!pending) { pending = true; const st2 = Math.min(acc, 0.05); acc = 0; worker.postMessage({ type: 'step', dt: st2, players: g.P.map(p => ({ x: p.x, z: p.z, alive: p.alive, dash: p.dash > 0 })), bullets: outB, blades, novas, rate: Math.min(320, 14 + g.t * 2.8) * (g.P.length > 1 ? 1.4 : 1), hpMul: 1 + g.t / 100, runner: Math.min(0.35, g.t / 180), tank: Math.min(0.12, Math.max(0, g.t - 30) / 400) }); outB = []; novas = []; }
-    else if (outB.length > 600) outB.length = 600;
-  }
-  function draw(dt) {
-    const w = stage.clientWidth, h = stage.clientHeight; if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h); if (composer) composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-    // enemies: write matrices straight into the instance buffer
-    const t = performance.now() / 1000, cnt = [0, 0, 0];
-    for (let i = 0; i < En; i++) { const o = i * 5, x = E[o], z = E[o + 1], ty = E[o + 2], fl = E[o + 3], a = E[o + 4], s = ESZ[ty] * (1 + fl * 0.25), c = Math.cos(a) * s, sn = Math.sin(a) * s, n = cnt[ty]++, k = n * 16, bob = 0.7 + Math.sin(t * 6 + i) * 0.12, ia = EM[ty].instanceMatrix.array, ca = EM[ty].instanceColor.array;
-      ia[k] = c; ia[k + 1] = 0; ia[k + 2] = -sn; ia[k + 3] = 0; ia[k + 4] = 0; ia[k + 5] = s; ia[k + 6] = 0; ia[k + 7] = 0; ia[k + 8] = sn; ia[k + 9] = 0; ia[k + 10] = c; ia[k + 11] = 0; ia[k + 12] = x; ia[k + 13] = bob * s + 0.2; ia[k + 14] = z; ia[k + 15] = 1;
-      const C = ECOL[ty], j = n * 3; ca[j] = C[0] + (1 - C[0]) * fl; ca[j + 1] = C[1] + (1 - C[1]) * fl; ca[j + 2] = C[2] + (1 - C[2]) * fl; }
-    EM.forEach((m, k) => { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
-    for (const p of G.P) { const sp = Math.hypot(p.vx, p.vz) / 12; for (const f of p.mesh.userData.flames) f.scale.set(1, 1, 0.5 + sp * 0.9 + (p.dash > 0 ? 1.2 : 0) + Math.random() * 0.25); }
-    motes.position.y = Math.sin(t * 0.3) * 0.5; motes.rotation.y = t * 0.01; fxTick(dt);
-    const ba = bullets.instanceMatrix.array; for (let i = 0; i < Bn; i++) { const o = i * 4, a = Math.atan2(B[o + 2], B[o + 3]), c = Math.cos(a), sn = Math.sin(a), k = i * 16; ba[k] = c; ba[k + 1] = 0; ba[k + 2] = -sn; ba[k + 3] = 0; ba[k + 4] = 0; ba[k + 5] = 1; ba[k + 6] = 0; ba[k + 7] = 0; ba[k + 8] = sn; ba[k + 9] = 0; ba[k + 10] = c; ba[k + 11] = 0; ba[k + 12] = B[o]; ba[k + 13] = 0.8; ba[k + 14] = B[o + 1]; ba[k + 15] = 1; } bullets.count = Bn; bullets.instanceMatrix.needsUpdate = true;
-    const ga = G.gems, gn = Math.min(ga.length, 3000); for (let i = 0; i < gn; i++) { m4.makeRotationY(t * 3 + i); m4.setPosition(ga[i].x, 0.6 + Math.sin(t * 4 + i) * 0.15, ga[i].z); if (ga[i].v > 1) m4.scale(vS.set(1.8, 1.8, 1.8)); gemsM.setMatrixAt(i, m4); } gemsM.count = gn; gemsM.instanceMatrix.needsUpdate = true;
-    // sparks
-    for (let i = 0; i < PN; i++) { if (pl[i] <= 0) continue; pl[i] -= dt; const k = i * 3; if (pl[i] <= 0) { pP[k + 1] = -50; continue; } pv[k + 1] -= 20 * dt; pP[k] += pv[k] * dt; pP[k + 1] = Math.max(0.1, pP[k + 1] + pv[k + 1] * dt); pP[k + 2] += pv[k + 2] * dt; } pG.attributes.position.needsUpdate = pG.attributes.color.needsUpdate = true;
-    // camera follows the living players
-    const alive = G.P.filter(p => p.alive), tx = alive.length ? alive.reduce((s, p) => s + p.x, 0) / alive.length : camX, tz = alive.length ? alive.reduce((s, p) => s + p.z, 0) / alive.length : camZ;
-    const spread = alive.length > 1 ? Math.hypot(alive[0].x - alive[1].x, alive[0].z - alive[1].z) : 0;
-    camX += (tx - camX) * Math.min(1, dt * 5); camZ += (tz - camZ) * Math.min(1, dt * 5); const hgt = (W < H ? 46 : 34) + spread * 0.6;
-    camera.position.set(camX, hgt, camZ + hgt * 0.5); camera.lookAt(camX, 0, camZ);
-    if (G.shake > 0) { camera.position.x += (Math.random() - 0.5) * G.shake * 2; camera.position.z += (Math.random() - 0.5) * G.shake * 2; G.shake = Math.max(0, G.shake - dt * 2); }
-    if (composer) composer.render(); else renderer.render(scene, camera);
-    // HUD
-    const p = G.P[0]; $('#swHp').style.width = (p.hp / p.max * 100) + '%'; $('#swHpT').textContent = Math.ceil(p.hp) + ' / ' + p.max; $('#swXp').style.width = (G.xp / G.xpN * 100) + '%'; $('#swXpT').textContent = G.xp + ' / ' + G.xpN; $('#swLv').textContent = G.lv; $('#swTime').textContent = fmtT(G.t); $('#swKills').textContent = G.kills.toLocaleString(); $('#swN').textContent = En.toLocaleString();
-    fc++; const now = performance.now(); if (now - ft > 500) { setApi('worker', 'ok', `Moving ${En.toLocaleString()} enemies and ${Bn} bullets in ${simMs.toFixed(1)} ms a step`); setApi('inst', 'ok', `${En.toLocaleString()} enemies · 3 draw calls · ${Math.round(fc * 1000 / (now - ft))} fps`); fc = 0; ft = now; hitSnd = 0;
-      if (peer && now - lastPeer > 4000) dropPeer(); }
-    // host shares the world with player 2 about 30 times a second
-    if (bc && peer && (fc & 1)) bc.postMessage({ t: 'state', to: peer, E: E.slice(0, En * 5), B: B.slice(0, Bn * 4), Gm: G.gems.slice(0, 600).flatMap(g => [g.x, g.z]), P: G.P.map(q => [q.x, q.z, q.ax, q.az, q.hp, q.max, q.alive ? 1 : 0]), hud: { t: G.t, k: G.kills, lv: G.lv, xp: G.xp, xpN: G.xpN, mode: G.mode, up: G.up.blades } });
-  }
-  const worldTick = dt => { update(dt); draw(dt); };
-  newGame(true);
-  return { tick: worldTick, start, get G() { return G; }, get En() { return En; }, pause, resume, addP2, worker };
-}
-// ---------- guest mode: this window is player 2, it shows the host's world and sends input
-function buildGuest() {
-  const renderer = DW.gl('swarm', { antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); stage.prepend(renderer.domElement);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 1, 300); scene.background = new THREE.Color(0x08070d); scene.add(new THREE.HemisphereLight(0xb8a8ff, 0x100c18, 1.6));
-  SWK.arena(scene, 60); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(10, 30, 15); scene.add(dl);
-  const eMat = SWK.eMat(), EM = SWK.eGeos().map(g => { const m = new THREE.InstancedMesh(g, eMat, 10000); m.count = 0; m.frustumCulled = false; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; });
-  const bI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff1a0 }), 2000); bI.count = 0; bI.frustumCulled = false; scene.add(bI);
-  const gI = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0x9dff5c }), 600); gI.count = 0; gI.frustumCulled = false; scene.add(gI);
-  const ships = [0xffd83d, 0xff5ea8].map(c => SWK.ship(c, scene));
-  const ECOL = [new THREE.Color(1, 0.24, 0.43), new THREE.Color(1, 0.5, 0.08), new THREE.Color(0.6, 0.4, 1)], ESZ = [0.55, 0.42, 1.05], m4 = new THREE.Matrix4(), sv = new THREE.Vector3();
-  let S = null, host = null, W = 0, H = 0, lastMsg = 0; const keys = {};
-  show2('Looking for player 1…', 'Start a game of Swarm in the other window. This window joins as player 2 (pink).');
-  function show2(h, p) { $('#swTitle').classList.add('on'); $('#swTitle h3').textContent = h; $('#swTitle h3').style.fontSize = '44px'; $('#swTitleP').textContent = p; $('#swPlay').style.display = 'none'; $('#swCoop').style.display = 'none'; }
-  const hello = () => bc.postMessage({ t: 'join', id: me }); hello(); const helloT = setInterval(() => { if (!host) hello(); }, 1000);
-  bc.onmessage = e => { const m = e.data; if (!m || (m.to && m.to !== me)) return; if (m.t === 'welcome') { host = m.id; $('#swTitle').classList.remove('on'); stage.classList.add('playing'); setApi('bc', 'ok', 'Connected! You are player 2 (pink)'); stage.focus({ preventScroll: true }); } if (m.t === 'state') { S = m; lastMsg = performance.now(); } };
-  stage.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault(); }); stage.addEventListener('keyup', e => keys[e.key.toLowerCase()] = 0);
-  return { tick() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-    if (host) { let mx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), mz = (keys.s ? 1 : 0) - (keys.w ? 1 : 0), ax = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0), az = (keys.arrowdown ? 1 : 0) - (keys.arrowup ? 1 : 0), dash = keys[' '] ? 1 : 0; const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g); if (gp) { if (Math.hypot(gp.axes[0], gp.axes[1]) > 0.2) { mx = gp.axes[0]; mz = gp.axes[1]; } if (Math.hypot(gp.axes[2] || 0, gp.axes[3] || 0) > 0.3) { ax = gp.axes[2]; az = gp.axes[3]; } if (gp.buttons[0] && gp.buttons[0].pressed) dash = 1; } bc.postMessage({ t: 'in', id: me, to: host, mx, mz, ax, az, dash }); }
-    if (host && performance.now() - lastMsg > 4000) { host = null; show2('Player 1 left', 'Start a new game in the other window to play again.'); }
-    if (!S) return; const E = S.E, n = E.length / 5, cnt = [0, 0, 0]; for (let i = 0; i < n; i++) { const ty = E[i * 5 + 2], s = ESZ[ty], j = cnt[ty]++; m4.makeRotationY(E[i * 5 + 4]); m4.scale(sv.set(s, s, s)); m4.setPosition(E[i * 5], 0.7 * s + 0.2, E[i * 5 + 1]); EM[ty].setMatrixAt(j, m4); EM[ty].setColorAt(j, ECOL[ty]); } EM.forEach((m, k) => { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
-    const B = S.B, bn = B.length / 4; for (let i = 0; i < bn; i++) { m4.makeTranslation(B[i * 4], 0.8, B[i * 4 + 1]); bI.setMatrixAt(i, m4); } bI.count = bn; bI.instanceMatrix.needsUpdate = true;
-    const Gm = S.Gm; for (let i = 0; i < Gm.length / 2; i++) { m4.makeTranslation(Gm[i * 2], 0.6, Gm[i * 2 + 1]); gI.setMatrixAt(i, m4); } gI.count = Gm.length / 2; gI.instanceMatrix.needsUpdate = true;
-    S.P.forEach((p, i) => { const m = ships[i]; if (!m) return; m.visible = !!p[6]; m.position.set(p[0], 0.8, p[1]); m.rotation.y = Math.atan2(p[2], p[3]); for (const f of m.userData.flames) f.scale.z = 0.8 + Math.random() * 0.3; });
-    const me2 = S.P[1] || S.P[0]; camera.position.set(me2[0], 36, me2[1] + 18); camera.lookAt(me2[0], 0, me2[1]); renderer.render(scene, camera);
-    $('#swHp').style.width = (me2[4] / me2[5] * 100) + '%'; $('#swHpT').textContent = Math.ceil(me2[4]) + ' / ' + me2[5]; $('#swTime').textContent = `${Math.floor(S.hud.t / 60)}:${String(Math.floor(S.hud.t % 60)).padStart(2, '0')}`; $('#swKills').textContent = S.hud.k; $('#swN').textContent = n; $('#swLv').textContent = S.hud.lv; $('#swXp').style.width = (S.hud.xp / S.hud.xpN * 100) + '%';
-  } };
-}
-let last = 0;
-new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('swarm', () => guest && bc ? buildGuest() : build()); if (!vis && R && R.pause) R.pause(); }), { threshold: 0.05, rootMargin: '100px 0px' }).observe(stage);
-if (guest) setTimeout(() => stage.scrollIntoView({ block: 'center' }), 600);
-function loop(t) { requestAnimationFrame(loop); if (!vis || !R || DW.paused('swarm')) { last = t; return; } const dt = Math.min(0.05, (t - last) / 1000); last = t; R.tick(dt); }
-requestAnimationFrame(loop);
-return { get R() { return R; } };
-})();
-window.SWM = swarm;
-
-// =====================================================================
 // SECTION 12 — BEAT DRIVE: a rhythm game charted from the live-synthesized song
 // =====================================================================
 const rhythm = (() => {
@@ -6176,15 +5778,15 @@ const cnt = LS.get('dw-cnt', {}); const bump = (k, v = 1) => { cnt[k] = (cnt[k] 
 const addTo = (k, v) => { const a = new Set(cnt[k] || []); a.add(v); cnt[k] = [...a]; LS.set('dw-cnt', cnt); return a.size; };
 // ---------- the achievements, and what each one unlocks
 const A = [
-  ['explorer', '🧭', 'Explorer', 'Visit 5 demos', ['pal:midnight']], ['tourist', '🗺️', 'Grand Tour', 'Visit all 14 demos', ['bg:grid', 'paint:galaxy']],
+  ['explorer', '🧭', 'Explorer', 'Visit 5 demos', ['pal:midnight']], ['tourist', '🗺️', 'Grand Tour', 'Visit all 13 demos', ['bg:grid', 'paint:galaxy']],
   ['garage', '🔧', 'Gearhead', 'Change the paint, spoiler and engine in the garage', ['btn:sharp']], ['boss1', '⚔️', 'Boss Slayer', 'Beat a boss in Pixel Art', ['btn:pixel']],
   ['boss5', '👑', 'Legend of Kit', 'Beat all 5 bosses', ['bg:clouds', 'outfit:Royal Gold']], ['shopper', '🪙', 'Big Spender', 'Buy something from the shopkeeper', ['pal:candy']],
   ['composer', '🥁', 'Beatmaker', 'Change the drum beat in Music', ['btn:pill']], ['chrome', '🪩', 'Chrome Collector', 'Try every reflection color in Shaders', ['btn:soft']],
   ['snip', '✂️', 'Snip Snip', 'Cut the flag with the scissors', ['btn:glass']], ['flags', '🏳️', 'World Tour', 'Fly 10 different flags', ['pal:ice']],
   ['lap', '🏁', 'Lap Time', 'Finish a lap of the Grand Prix circuit', ['bg:circuit', 'livery:Racing stripes']], ['moon', '🌙', 'Moonwalker', 'Get 2 seconds of air on the Moon', ['outfit:Frost']],
   ['neighbor', '👋', 'Good Neighbor', 'Talk to all 7 villagers', ['pal:forest']], ['house', '🏡', 'House Tour', 'Walk into all 7 houses', []],
-  ['fireworks', '🎆', 'Showtime', 'Place 30 particle effects', ['bg:confetti']], ['survivor', '⏱️', 'Survivor', 'Survive 3 minutes in Swarm', ['pal:lava']],
-  ['exterminator', '💥', 'Exterminator', 'Take out 1,000 enemies in one Swarm run', ['paint:toxic']], ['builder', '🧱', 'Architect', 'Place 100 blocks in Block World', ['bg:hills', 'block:diamond']],
+  ['fireworks', '🎆', 'Showtime', 'Place 30 particle effects', ['bg:confetti']], ['survivor', '🤸', 'Stunt Double', 'Get thrown off a bike or through a windshield 10 times', ['pal:lava']],
+  ['exterminator', '🏁', 'Marathon', 'Drive 10 laps of the circuit', ['paint:toxic']], ['builder', '🧱', 'Architect', 'Place 100 blocks in Block World', ['bg:hills', 'block:diamond']],
   ['digger', '⛏️', 'Deep Dig', 'Dig down to the bottom of the world', ['block:gold']], ['fullcombo', '🎯', 'Full Combo', 'Finish Beat Drive without missing a note', ['pal:synthwave', 'block:neon']],
   ['srank', '🌟', 'S Rank', 'Get an S grade on Hard', ['bg:sunset', 'outfit:Shadow']], ['butter', '🧈', 'Butter', 'Land the plane at under 1 m/s', ['livery:Gold', 'bg:waves']],
   ['aviator', '✈️', 'Aviator', 'Fly through all 12 rings', ['paint:liquid', 'livery:Camo']], ['demolition', '🏚️', 'Demolition', 'Knock 200 blocks off their spots in Smash', ['btn:neon']],
@@ -6204,7 +5806,7 @@ function hit(id) { if (got[id] || !AID[id]) return; got[id] = Date.now(); LS.set
 let achQ = [], achOn = false; function toastAch(a) { achQ.push(a); if (achOn) return; const next = () => { const a2 = achQ.shift(); if (!a2) { achOn = false; return; } achOn = true; const t = el('div', 'dw-ach'); t.innerHTML = `<div class="ic">${a2.ic}</div><div><b>${a2.name}</b><small>${a2.desc}${a2.rw.length ? ' · Unlocked: ' + a2.rw.map(RNAME).join(', ') : ''}</small></div>`; t.onclick = () => stats(); document.body.append(t); setTimeout(() => { t.remove(); next(); }, 4200); }; next(); }
 // ---------- listening to the demos
 const visited = () => Object.keys(LS.get('dw-visited', {})).length;
-setInterval(() => { const v = visited(); if (v >= 5) hit('explorer'); if (v >= 14) hit('tourist'); const h = new Date().getHours(); if (h >= 22 || h < 5) hit('nightowl'); }, 3000);
+setInterval(() => { const v = visited(); if (v >= 5) hit('explorer'); if (v >= DW.SECS.length) hit('tourist'); const h = new Date().getHours(); if (h >= 22 || h < 5) hit('nightowl'); }, 3000);
 DW.on('car', k => { addTo('car', k); const a = new Set(cnt.car); if (['#paints', '#spoilers', '#engines'].every(x => a.has(x))) hit('garage'); });
 DW.on('boss', d => { hit('boss1'); if (addTo('boss', d.i) >= 5) hit('boss5'); });
 DW.on('buy', () => hit('shopper')); DW.on('drum', () => hit('composer')); DW.on('env', k => { if (addTo('env', k) >= 6) hit('chrome'); });
@@ -6212,7 +5814,7 @@ DW.on('cut', () => hit('snip')); DW.on('flag', k => { if (addTo('flag', k) >= 10
 DW.on('lap', d => { if (d.map === 'Circuit') hit('lap'); if (d.map === 'Circuit' && d.veh === 'mower') hit('mower'); }); DW.on('vdrive', id => { if (addTo('vdrive', id) >= 8) hit('fleet'); }); DW.on('wheelie', t => { if (t >= 3) hit('wheelie'); }); DW.on('dyno', d => { if (d.engine === 'Race') hit('tuner'); }); DW.on('air', d => { if (d.map === 'Moon' && d.t >= 2) hit('moon'); });
 DW.on('talk', n => { if (addTo('talk', n) >= 7) hit('neighbor'); }); DW.on('house', i => { if (addTo('house', i) >= 7) hit('house'); });
 DW.on('fx', () => { if (bump('fx') >= 30) hit('fireworks'); });
-DW.on('swarm', d => { if (d.t >= 180) hit('survivor'); if (d.kills >= 1000) hit('exterminator'); });
+DW.on('crash', () => { if (bump('crash') >= 10) hit('survivor'); }); DW.on('lap', d => { if (d.map === 'Circuit' && bump('laps') >= 10) hit('exterminator'); });
 DW.on('place', () => { if (bump('place') >= 100) hit('builder'); }); DW.on('dig', y => { if (y <= 1) hit('digger'); });
 DW.on('beat', d => { if (d.fc) hit('fullcombo'); if (d.grade === 'S' && d.diff === 'Hard') hit('srank'); });
 DW.on('land', v => { if (v < 1) hit('butter'); }); DW.on('course', () => hit('aviator'));
@@ -6263,7 +5865,7 @@ function stats() { let m = $('.dw-modal.st'); if (!m) { m = el('div', 'dw-modal 
    <div class="dw-rec"><span>Demos visited</span><b>${visited()} / 14</b><span>Achievements</span><b>${Object.keys(got).length} / ${A.length}</b>
    ${['Circuit', 'City', 'Town', 'Moon'].map(n => `<span>Best lap · ${n}</span><b>${fmt(lap(n))}</b>`).join('')}
    ${['Easy', 'Normal', 'Hard'].map(n => `<span>Beat Drive · ${n}</span><b>${beat[n] ? beat[n].score.toLocaleString() + ' ' + beat[n].grade : '—'}</b>`).join('')}
-   <span>Swarm best</span><b>${(LS.get('dw-swarm-best', 0) || 0).toLocaleString()}</b><span>Flight ring course</span><b>${fmt(LS.get('dw-flight-best', 0))}</b><span>Block World edits</span><b>${(vox.edits || []).length.toLocaleString()}</b><span>Bosses beaten</span><b>${(cnt.boss || []).length} / 5</b><span>Daily challenges</span><b>${cnt.daily || 0} done</b></div>
+   <span>Flight ring course</span><b>${fmt(LS.get('dw-flight-best', 0))}</b><span>Block World edits</span><b>${(vox.edits || []).length.toLocaleString()}</b><span>Bosses beaten</span><b>${(cnt.boss || []).length} / 5</b><span>Daily challenges</span><b>${cnt.daily || 0} done</b></div>
    <div class="dw-sec-t" style="margin-top:12px">Achievements</div><div class="dw-achs">${A.map(a => `<div class="dw-a ${got[a.id] ? 'got' : ''}"><span class="ic">${a.ic}</span><b>${a.name}</b>${a.desc}${a.rw.length ? `<em>→ ${a.rw.map(RNAME).join(', ')}</em>` : ''}</div>`).join('')}</div>
    <div class="dw-sec-t" style="margin-top:12px">Today</div><p style="margin:4px 0">${d.text} ${d.done ? '✅' : ''}</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-a="look">🎨 Change the look</button><button class="btn" data-a="reset" style="margin-left:auto">Reset all progress</button></div></div>`;
@@ -6277,7 +5879,6 @@ let badge = null; function paintBadge() { if (badge) badge.innerHTML = `<svg vie
 function daily() { const D = new Date(), key = D.toISOString().slice(0, 10); let s = D.getFullYear() * 400 + D.getMonth() * 31 + D.getDate(); const r = () => (s = (s * 16807 + 7) % 2147483647) / 2147483647;
   const T = [() => { const d = ['Easy', 'Normal', 'Hard'][r() * 3 | 0], n = { Easy: 30000, Normal: 50000, Hard: 80000 }[d] + (r() * 6 | 0) * 5000; return { g: 'rhythm', text: `Score ${n.toLocaleString()} or more on Beat Drive (${d}).`, ev: 'beat', ok: e => e.diff === d && e.score >= n }; },
     () => { const t = 150 + (r() * 6 | 0) * 15; return { g: 'flight', text: `Fly all 12 rings in under ${fmt(t)}.`, ev: 'course', ok: e => e.t <= t }; },
-    () => { const t = 90 + (r() * 5 | 0) * 30; return { g: 'swarm', text: `Survive ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} in Swarm.`, ev: 'swarm', ok: e => e.t >= t }; },
     () => { const n = 120 + (r() * 5 | 0) * 20, b = ['Castle', 'Tower', 'City', 'Pyramid'][r() * 4 | 0]; return { g: 'smash', text: `Knock ${n} blocks off their spots in the Smash ${b}.`, ev: 'topple', ok: e => e.build === b && e.n >= n }; },
     () => { const m = ['Circuit', 'City', 'Town'][r() * 3 | 0], t = { Circuit: 75, City: 0, Town: 0 }[m]; return m === 'Circuit' ? { g: 'drive', text: `Lap the Grand Prix circuit in under ${fmt(t + (r() * 4 | 0) * 5)}.`, ev: 'lap', ok: e => e.map === 'Circuit' && e.t <= t + 20 } : { g: 'drive', text: `Get 2 seconds of air on the Moon.`, ev: 'air', ok: e => e.map === 'Moon' && e.t >= 2 }; },
     () => { const n = 25 + (r() * 4 | 0) * 25; return { g: 'voxel', text: `Place ${n} blocks in Block World.`, ev: 'place', ok: () => (cnt['dplace-' + key] = (cnt['dplace-' + key] || 0) + 1) >= n }; },
@@ -6287,7 +5888,7 @@ function daily() { const D = new Date(), key = D.toISOString().slice(0, 10); let
 function paintDaily() { const box = $('#dwDaily'); if (!box) return; const d = daily(), s = SEC[d.g]; box.innerHTML = `<div class="dw-daily ${d.done ? 'done' : ''}"><span class="ic">${d.done ? '✅' : '📅'}</span><div><b>Today’s challenge</b><span>${d.text}</span></div><a class="btn ${d.done ? '' : 'on'}" href="#${s.id}" style="text-decoration:none">${d.done ? 'Done! Play again' : 'Go → ' + s.name}</a></div>`; }
 paintDaily();
 // ---------- challenge links: send a friend your score
-const GAMES = { rhythm: ['Beat Drive', v => v.toLocaleString() + ' points', 'beat', (e, c) => e.diff === c.d && e.score > c.v], flight: ['Flight', v => fmt(v) + ' on the ring course', 'course', (e, c) => e.t < c.v], swarm: ['Swarm', v => v.toLocaleString() + ' points', 'swarm', (e, c) => e.score > c.v], drive: ['Drive', v => fmt(v) + ' lap', 'lap', (e, c) => e.map === c.d && e.t < c.v] };
+const GAMES = { rhythm: ['Beat Drive', v => v.toLocaleString() + ' points', 'beat', (e, c) => e.diff === c.d && e.score > c.v], flight: ['Flight', v => fmt(v) + ' on the ring course', 'course', (e, c) => e.t < c.v], drive: ['Drive', v => fmt(v) + ' lap', 'lap', (e, c) => e.map === c.d && e.t < c.v] };
 function challenge(g, v, d) { const u = location.origin + location.pathname + '#vs=' + btoa(JSON.stringify({ g, v, d })).replace(/=+$/, ''), G = GAMES[g], txt = `Can you beat my ${G[1](v)}${d ? ' (' + d + ')' : ''} in ${G[0]} on the Driftwire Showcase?`;
   if (navigator.share) navigator.share({ title: 'Driftwire Showcase challenge', text: txt, url: u }).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(txt + ' ' + u).then(() => DW.toast(g, '🔗 Challenge link copied. Paste it to a friend!')); }
 DW.challenge = challenge;
@@ -6297,7 +5898,7 @@ DW.challenge = challenge;
 for (const g in GAMES) DW.on(GAMES[g][2], e => { let c = null; try { c = JSON.parse(sessionStorage.getItem('dw-vs')); } catch (er) {} if (!c || c.g !== g) return; if (GAMES[g][3](e, c)) { sessionStorage.removeItem('dw-vs'); hit('challenger'); toastAch({ ic: '🤝', name: 'Challenge beaten!', desc: `You beat your friend’s ${GAMES[g][1](c.v)}.`, rw: [] }); } });
 // share buttons where a score appears
 setInterval(() => { const add = (sel, g, val, d) => { const box = $(sel); if (!box || box.querySelector('.dw-chal')) return; const b = el('button', 'btn dw-chal', '🤝 Challenge a friend'); b.onclick = e => { e.stopPropagation(); const v = val(); if (v) challenge(g, v, d && d()); }; box.append(b); };
-  add('#rhDone .row2', 'rhythm', () => window.RH && RH.R && RH.R.G && RH.R.G.score, () => window.RH && RH.R && ['Easy', 'Normal', 'Hard'][RH.R.G.d]); add('#swOver .row2', 'swarm', () => window.SWM && SWM.R && SWM.R.G && SWM.R.G.score); }, 1000);
+  add('#rhDone .row2', 'rhythm', () => window.RH && RH.R && RH.R.G && RH.R.G.score, () => window.RH && RH.R && ['Easy', 'Normal', 'Hard'][RH.R.G.d]); }, 1000);
 // ---------- remember choices between visits
 const MEM = LS.get('dw-mem', {}); const lab = b => b.dataset.unl ? 'u:' + b.dataset.unl : (b.dataset.f || b.title || (b.childNodes[0] && b.childNodes[0].nodeType === 3 ? b.childNodes[0].textContent : b.textContent)).trim(); const REM = ['#paints', '#finish', '#spoilers', '#rimStyles', '#rims', '#calipers', '#heads', '#unders', '#envs', '#drMaps', '#rhDiffs', '#smBuild', '#ptFx', '#spPals', '#clFlags', '#fxEnv', '#flTools'];
 document.addEventListener('click', e => { for (const sel of REM) { const g = e.target.closest(sel); if (!g) continue; const b = e.target.closest('button'); if (!b || b.closest(sel) !== g) continue; if (sel === '#flTools' && !b.classList.contains('cam')) continue; const list = [...g.querySelectorAll(sel === '#flTools' ? '.cam' : ':scope > button, :scope > .btn')]; const i = list.indexOf(b); if (i < 0) continue; MEM[sel] = lab(b); LS.set('dw-mem', MEM); } }, true);
@@ -6371,7 +5972,7 @@ const T = { // titles and tags
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
   '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
-  '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
+  '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
   Looks: 'Estilo', Upgrades: 'Mejoras', Tune: 'Ajustes', Dyno: 'Dinamómetro', 'All 14': 'Los 14', Cars: 'Autos', Trucks: 'Camiones', Bikes: 'Motos', 'Weird ones': 'Raros', Finish: 'Acabado', Engine: 'Motor', Tires: 'Llantas', Suspension: 'Suspensión', Weight: 'Peso', Nitro: 'Nitro', Stock: 'De fábrica', Street: 'Calle', Sport: 'Deportivo', Race: 'Carreras', Slicks: 'Lisas', 'Off-road': 'Todoterreno', Lowered: 'Rebajada', Lifted: 'Elevada', Light: 'Ligero', Featherweight: 'Pluma', None: 'Nada',
   'Street +10%, Sport +25%, Race +45% power.': 'Calle +10%, Deportivo +25%, Carreras +45% de potencia.', 'Slicks grip best on tarmac and worst off it. Off-road tyres do the opposite.': 'Las lisas agarran mejor en asfalto y peor fuera de él. Las todoterreno, al revés.', 'Lowered grips more on smooth roads. Lifted soaks up dirt and grass.': 'Rebajada agarra más en calles lisas. Elevada aguanta tierra y pasto.', 'Lighter means quicker to speed up, stop and turn.': 'Más ligero acelera, frena y gira más rápido.', 'In Drive, hold Shift or N for a boost. The tank refills on its own.': 'En Manejo, mantén Shift o N para un impulso. El tanque se rellena solo.',
@@ -6410,7 +6011,7 @@ const TIP = { model: 'Elige cualquiera de los 14 vehículos arriba del escenario
 const HOW = { model: 'Ninguno es un modelo descargado. El Vanta se forma con 150 secciones. Los otros 13 se hacen con contornos laterales extruidos a su ancho, con los pasos de rueda recortados del contorno, y los pilotos se colocan resolviendo brazos y piernas para alcanzar el manubrio, el volante y los pedales.', sprite: 'Kit es un pequeño esqueleto. En cada cuadro, el código traza líneas gruesas sobre sus huesos en una cuadrícula de 32×32, agrega luz y sombra y luego dibuja un contorno oscuro.', ui: 'Todo este menú son elementos normales de una página web: botones, cuadrículas y texto. Tus estadísticas, objetos y oro se guardan juntos, y los íconos y el vendedor se dibujan con código.', sound: 'Aquí no hay archivos de audio. Cada golpe de batería, nota de bajo y acorde se construye con osciladores y ruido mientras suena, programado una fracción de segundo antes para que nada se trabe.', shader: 'Un pequeño programa corre en la tarjeta gráfica una vez por cada píxel, en cada cuadro. Lanza un rayo a una escena hecha solo de matemáticas, encuentra la superficie y la colorea.', physics: 'La bandera son 2,700 puntos unidos por resortes. En cada cuadro cada punto se mueve con la gravedad y el viento, y luego los resortes jalan a los vecinos a su forma, diez veces.', drive: 'Cada mapa se construye con código al elegirlo: caminos desde una curva, edificios, árboles y público colocados a lo largo y fusionados en pocas mallas grandes para que corra rápido.', island: 'La isla es una cuadrícula de alturas que puedes moldear. El agua es un shader de olas, el cielo sigue un ciclo de día y noche, y cada aldeano camina entre su casa, el pozo y los puestos.', particles: 'El procesador solo anota dónde y cuándo nace cada partícula. La tarjeta gráfica calcula dónde está ahora solo con eso, así que 200,000 cuestan casi lo mismo que 200.', swarm: 'Un segundo hilo del procesador mueve a cada enemigo y revisa cada golpe, mientras la página solo dibuja. La tarjeta gráfica dibuja miles de enemigos en tres llamadas.', voxel: 'El mundo se divide en columnas de 16×16 llamadas trozos. Un hilo aparte inventa cada una con ruido (colinas, cuevas, árboles), convierte solo las caras visibles en una malla y la devuelve.', rhythm: 'Las notas salen de la canción misma: su melodía, batería y bajo. El juego lee el tiempo directo del reloj de audio, así que lo que ves coincide con lo que escuchas.', flight: 'En cada momento el avión calcula su velocidad y su ángulo contra el viento, y luego la sustentación, la resistencia y el empuje. Si vuela muy lento, las alas dejan de sostenerlo: eso es entrar en pérdida.', smash: 'Cada bloque es un cuerpo rígido. Cada cuadro se divide en una docena de pasos: mover todo, separar los bloques que se enciman y calcular las nuevas velocidades. Los bloques quietos se duermen hasta que algo los golpea.' };
 const DESC = { 'Orbit around the vehicle': 'Girar alrededor del vehículo', 'Pick from 14 vehicles': 'Elige entre 14 vehículos', 'Looks, upgrades, tuning and dyno': 'Estilo, mejoras, ajustes y dinamómetro', 'Handbrake / wheelie': 'Freno de mano / caballito', 'Nitro (once fitted)': 'Nitro (si lo tienes)', Nitro: 'Nitro', 'Orbit around the car': 'Girar alrededor del auto', Zoom: 'Zoom', 'Paint, wheels, spoiler, engine and more': 'Pintura, rines, alerón, motor y más', Orbit: 'Girar', 'Open the garage': 'Abrir el taller', Run: 'Correr', Jump: 'Saltar', Attack: 'Atacar', 'Drink a potion': 'Beber una poción', Potion: 'Poción', Move: 'Mover', 'Pick up or place': 'Tomar o colocar', 'Use or equip': 'Usar o equipar', 'Switch tabs': 'Cambiar de pestaña', 'Move items': 'Mover objetos', 'Inventory, skills, shop, settings': 'Inventario, habilidades, tienda, ajustes', 'Play the synth': 'Tocar el sintetizador', Sharps: 'Sostenidos', 'Octave down / up': 'Octava abajo / arriba', 'Pads, keys and drum cells': 'Botones, teclas y celdas de batería', 'Steer the scene': 'Mover la escena', 'Switch scenes and colors': 'Cambiar escenas y colores', Steer: 'Dirigir', 'Scenes and colors': 'Escenas y colores', 'Grab the flag': 'Agarrar la bandera', 'Swipe to cut': 'Desliza para cortar', 'Fire a cannonball': 'Disparar una bala', 'Grab or cut': 'Agarrar o cortar', 'Tools, flags and pins': 'Herramientas, banderas y anclajes', Drive: 'Manejar', Handbrake: 'Freno de mano', Camera: 'Cámara', Lights: 'Luces', 'Reset car': 'Reiniciar auto', Gas: 'Acelerar', Brake: 'Frenar', Walk: 'Caminar', Talk: 'Hablar', 'Look around': 'Mirar alrededor', Look: 'Mirar', 'Place the effect': 'Colocar el efecto', Aim: 'Apuntar', Dash: 'Impulso', 'Pick an upgrade': 'Elegir una mejora', Sprint: 'Correr', Dig: 'Excavar', Place: 'Colocar', 'Pick a block': 'Elegir bloque', Build: 'Construir', 'Hit the 4 lanes': 'Tocar los 4 carriles', 'Also the lanes': 'También los carriles', Turbo: 'Turbo', Pause: 'Pausa', Lanes: 'Carriles', 'Also lanes': 'También carriles', 'Hit notes': 'Tocar notas', 'Double points': 'Puntos dobles', Roll: 'Alabeo', 'Pitch (W = nose down)': 'Cabeceo (W = nariz abajo)', Rudder: 'Timón', Throttle: 'Acelerador', Brakes: 'Frenos', Smoke: 'Humo', Gear: 'Tren de aterrizaje', 'Back to the runway': 'Volver a la pista', 'Roll and pitch': 'Alabeo y cabeceo', 'Slide up and down': 'Desliza arriba y abajo', 'Steer by tilting': 'Dirige inclinando', 'Fire / bomb / grab': 'Disparar / bomba / agarrar', 'Fire or bomb': 'Disparar o bomba', 'Look or grab': 'Mirar o agarrar', Randomize: 'Al azar', Paint: 'Pintura', Spoiler: 'Alerón', Engine: 'Motor', 'Play / pause': 'Reproducir / pausa', 'Song part': 'Parte de la canción', 'Reflection color': 'Color del reflejo', Scene: 'Escena', 'Throw a ball': 'Lanzar una bala', Reset: 'Reiniciar', Flag: 'Bandera', 'Pick an effect': 'Elegir efecto', 'Fire the cannon': 'Disparar el cañón', Bomb: 'Bomba', 'Wrecking ball': 'Bola de demolición', Building: 'Edificio' };
 const STEP = { Outlines: 'Contornos', 'side shapes': 'formas laterales', Arches: 'Pasos de rueda', 'cut for wheels': 'recortados', Riders: 'Pilotos', 'limbs solved': 'brazos y piernas', Specs: 'Datos', 'feed the physics': 'alimentan la física', Profiles: 'Perfiles', '150 slices': '150 cortes', Loft: 'Unión', 'stitched surface': 'superficie unida', Parts: 'Piezas', 'wheels, lights, cabin': 'rines, luces, cabina', Render: 'Render', 'reflections + bloom': 'reflejos + brillo', Skeleton: 'Esqueleto', 'bones + angles': 'huesos + ángulos', Pixels: 'Píxeles', '32×32 grid': 'cuadrícula 32×32', Shade: 'Sombra', 'light + outline': 'luz + contorno', Scale: 'Escala', 'crisp 8× zoom': 'zoom nítido 8×', Items: 'Objetos', data: 'datos', Grid: 'Cuadrícula', Drag: 'Arrastre', 'pointer events': 'eventos del puntero', Save: 'Guardar', 'shared with 02': 'compartido con 02', Notes: 'Notas', 'song data': 'datos de la canción', Synth: 'Síntesis', oscillators: 'osciladores', Mix: 'Mezcla', 'reverb, echo': 'reverb, eco', Speakers: 'Bocinas', Pixel: 'Píxel', 'one ray each': 'un rayo cada uno', March: 'Avance', 'step to surface': 'paso a la superficie', Light: 'Luz', 'normals + reflections': 'normales + reflejos', Screen: 'Pantalla', 'millions a frame': 'millones por cuadro', Points: 'Puntos', Forces: 'Fuerzas', 'wind + gravity': 'viento + gravedad', Springs: 'Resortes', '10 passes': '10 pasadas', Mesh: 'Malla', 'textured cloth': 'tela con textura', Spline: 'Curva', 'the road': 'el camino', Kit: 'Kit', 'models placed': 'modelos colocados', Merge: 'Fusión', 'few draw calls': 'pocas llamadas', 'grip + drift': 'agarre + derrape', 'Height grid': 'Cuadrícula', sculptable: 'moldeable', Waves: 'Olas', shader: 'shader', Villagers: 'Aldeanos', 'paths + talk': 'rutas + charla', Toon: 'Toon', 'outline look': 'estilo contorno', Spawn: 'Nacer', 'birth data': 'datos de nacimiento', Ring: 'Anillo', 'buffer reuse': 'búfer reciclado', GPU: 'GPU', 'position from time': 'posición por tiempo', Blend: 'Mezcla', glow: 'brillo', Worker: 'Worker', 'enemy brains': 'cerebro enemigo', 'fast collisions': 'choques rápidos', Instancing: 'Instancias', '3 draw calls': '3 llamadas', Glow: 'Brillo', bloom: 'bloom', Noise: 'Ruido', 'terrain + caves': 'terreno + cuevas', Chunk: 'Trozo', 'visible faces + AO': 'caras visibles + AO', 'your edits': 'tus cambios', Song: 'Canción', 'live synth': 'síntesis en vivo', Chart: 'Partitura', 'from the notes': 'de las notas', Clock: 'Reloj', 'audio time': 'tiempo de audio', Judge: 'Juez', '±50 ms perfect': '±50 ms perfecto', Air: 'Aire', 'speed + angle': 'velocidad + ángulo', 'lift, drag, thrust': 'sustentación, resistencia, empuje', Turn: 'Giro', 'bank + rudder': 'alabeo + timón', Ground: 'Suelo', 'land or crash': 'aterrizar o chocar', Contacts: 'Contactos', 'corners vs faces': 'esquinas vs caras', Substeps: 'Subpasos', '12 a frame': '12 por cuadro', Sleep: 'Dormir', 'settled blocks': 'bloques quietos', Fracture: 'Fractura', 'split on impact': 'se parte al golpe' };
-const ACH = { explorer: ['Explorador', 'Visita 5 demos'], tourist: ['Gran gira', 'Visita las 14 demos'], garage: ['Fierrero', 'Cambia la pintura, el alerón y el motor en el taller'], boss1: ['Cazajefes', 'Vence a un jefe en Pixel art'], boss5: ['Leyenda de Kit', 'Vence a los 5 jefes'], shopper: ['Gastador', 'Compra algo en la tienda'], composer: ['Ritmero', 'Cambia el ritmo de batería en Música'], chrome: ['Coleccionista de cromo', 'Prueba todos los colores de reflejo en Shaders'], snip: ['Tijeretazo', 'Corta la bandera con las tijeras'], flags: ['Vuelta al mundo', 'Ondea 10 banderas distintas'], lap: ['Vuelta rápida', 'Termina una vuelta en el circuito'], moon: ['Caminante lunar', 'Vuela 2 segundos en la Luna'], neighbor: ['Buen vecino', 'Habla con los 7 aldeanos'], house: ['De visita', 'Entra a las 7 casas'], fireworks: ['Función', 'Coloca 30 efectos de partículas'], survivor: ['Superviviente', 'Sobrevive 3 minutos en Enjambre'], exterminator: ['Exterminador', 'Elimina 1,000 enemigos en una partida'], builder: ['Arquitecto', 'Coloca 100 bloques en el Mundo de bloques'], digger: ['Excavación profunda', 'Excava hasta el fondo del mundo'], fullcombo: ['Combo completo', 'Termina Beat Drive sin fallar una nota'], srank: ['Rango S', 'Saca una S en Difícil'], butter: ['Mantequilla', 'Aterriza a menos de 1 m/s'], aviator: ['Aviador', 'Pasa por los 12 aros'], demolition: ['Demolición', 'Saca 200 bloques de su lugar en Destrucción'], photographer: ['Fotógrafo', 'Toma una foto en modo foto'], nightowl: ['Búho nocturno', 'Juega entre las 10 pm y las 5 am'], daily: ['Diario', 'Completa un reto diario'], challenger: ['Retador', 'Vence el reto de un amigo'] };
+const ACH = { explorer: ['Explorador', 'Visita 5 demos'], tourist: ['Gran gira', 'Visita las 13 demos'], garage: ['Fierrero', 'Cambia la pintura, el alerón y el motor en el taller'], boss1: ['Cazajefes', 'Vence a un jefe en Pixel art'], boss5: ['Leyenda de Kit', 'Vence a los 5 jefes'], shopper: ['Gastador', 'Compra algo en la tienda'], composer: ['Ritmero', 'Cambia el ritmo de batería en Música'], chrome: ['Coleccionista de cromo', 'Prueba todos los colores de reflejo en Shaders'], snip: ['Tijeretazo', 'Corta la bandera con las tijeras'], flags: ['Vuelta al mundo', 'Ondea 10 banderas distintas'], lap: ['Vuelta rápida', 'Termina una vuelta en el circuito'], moon: ['Caminante lunar', 'Vuela 2 segundos en la Luna'], neighbor: ['Buen vecino', 'Habla con los 7 aldeanos'], house: ['De visita', 'Entra a las 7 casas'], fireworks: ['Función', 'Coloca 30 efectos de partículas'], survivor: ['Superviviente', 'Sobrevive 3 minutos en Enjambre'], exterminator: ['Exterminador', 'Elimina 1,000 enemigos en una partida'], builder: ['Arquitecto', 'Coloca 100 bloques en el Mundo de bloques'], digger: ['Excavación profunda', 'Excava hasta el fondo del mundo'], fullcombo: ['Combo completo', 'Termina Beat Drive sin fallar una nota'], srank: ['Rango S', 'Saca una S en Difícil'], butter: ['Mantequilla', 'Aterriza a menos de 1 m/s'], aviator: ['Aviador', 'Pasa por los 12 aros'], demolition: ['Demolición', 'Saca 200 bloques de su lugar en Destrucción'], photographer: ['Fotógrafo', 'Toma una foto en modo foto'], nightowl: ['Búho nocturno', 'Juega entre las 10 pm y las 5 am'], daily: ['Diario', 'Completa un reto diario'], challenger: ['Retador', 'Vence el reto de un amigo'] };
 const achEN = {}; function swapAch(es) { if (!window.PROG) return; for (const a of PROG.A) { if (!achEN[a.id]) achEN[a.id] = [a.name, a.desc]; [a.name, a.desc] = es && ACH[a.id] ? ACH[a.id] : achEN[a.id]; } }
 const NAME = { model: 'Modelo 3D', sprite: 'Pixel art', ui: 'Interfaz', sound: 'Música', shader: 'Shaders', physics: 'Física', drive: 'Manejo', island: 'Isla', particles: 'Partículas', swarm: 'Enjambre', voxel: 'Bloques', rhythm: 'Beat Drive', flight: 'Vuelo', smash: 'Destrucción' };
 const RX = [[/^How to play · (.+)$/, 'Cómo jugar · $1'], [/^(\d+) \/ 14 visited · (\d+)% complete$/, '$1 / 14 visitadas · $2% completo'], [/^(\d+) \/ 14 visited$/, '$1 / 14 visitadas'], [/^Continue: (.+) →$/, 'Continuar: $1 →'], [/^Go → (.+)$/, 'Ir → $1'], [/^Showcase complete: (\d+)%$/, 'Showcase completo: $1%'], [/^Best lap · (.+)$/, 'Mejor vuelta · $1'], [/^Click any key above to change it, then press the new key\.\s*$/, 'Haz clic en una tecla para cambiarla y luego pulsa la nueva. ']];
@@ -6424,7 +6025,7 @@ const orig = new WeakMap(); let lang = 'en', busy = false;
 function trText(n) { const t = n.nodeValue, k = t.trim(); if (!k || k.length > 400) return; if (lang === 'es') { let v = T[k] || DESC[k]; if (!v) for (const [re, to] of RX) if (re.test(k)) { v = k.replace(re, to); break; } if (v && v !== k) { if (!orig.has(n)) orig.set(n, t); n.nodeValue = t.replace(k, v); } } else if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); } }
 function walk(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE|CANVAS|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); let n; while ((n = w.nextNode())) trText(n); }
 const enP = {}, enLead = $('.hero .lead') ? $('.hero .lead').innerHTML : '';
-function paras(es) { for (const id in P) { const p = document.querySelector(`#${id} .sec-head p`); if (!p) continue; if (!enP[id]) enP[id] = p.innerHTML; p.innerHTML = es ? P[id] : enP[id]; } const l = $('.hero .lead'); if (l) l.innerHTML = es ? 'Catorce demos, cada una llevada al máximo, terminando con cinco juegos completos. Elige una abajo para abrirla. Cada modelo, textura, sprite, sonido y canción está hecho con código, sin archivos de imagen ni de audio.' : enLead; }
+function paras(es) { for (const id in P) { const p = document.querySelector(`#${id} .sec-head p`); if (!p) continue; if (!enP[id]) enP[id] = p.innerHTML; p.innerHTML = es ? P[id] : enP[id]; } const l = $('.hero .lead'); if (l) l.innerHTML = es ? 'Trece demos, cada una llevada al máximo, terminando con cuatro juegos completos. Elige una abajo para abrirla. Cada modelo, textura, sprite, sonido y canción está hecho con código, sin archivos de imagen ni de audio.' : enLead; }
 const mo = new MutationObserver(ms => { if (lang !== 'es' || busy) return; busy = true; for (const m of ms) { if (m.type === 'characterData') trText(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? trText(n) : n.nodeType === 1 && !/^(SCRIPT|STYLE|CANVAS)$/.test(n.nodeName) && walk(n)); } busy = false; });
 function setLang(l) { lang = l; S.lang = l; LS.set('dw-settings', S); document.documentElement.lang = l; busy = true; swapData(l === 'es'); swapAch(l === 'es'); paras(l === 'es'); walk(document.body); busy = false; if (l === 'es') mo.observe(document.body, { childList: true, subtree: true, characterData: true }); else mo.disconnect(); }
 DW.ext.unshift({ html: () => `<div class="dw-sec-t">${lang === 'es' ? 'Idioma' : 'Language'}</div><label>${lang === 'es' ? 'Idioma' : 'Language'}<small>${lang === 'es' ? 'Textos, ayuda y consejos' : 'Page text, help and tips'}</small></label><div class="dw-seg" data-lang><button data-l="en" class="${lang === 'en' ? 'on' : ''}">English</button><button data-l="es" class="${lang === 'es' ? 'on' : ''}">Español</button></div>`,
@@ -6496,8 +6097,7 @@ const REL = {
   shader: [['sound', '🎵 Play the song'], ['particles', '✨ More effects']],
   physics: [['smash', '💥 Knock things down'], ['particles', '✨ Particles']],
   island: [['sprite', '👾 Kit in 2D'], ['voxel', '🧱 Build a world']],
-  particles: [['shader', '🌈 Shaders'], ['swarm', '👾 Blast a swarm']],
-  swarm: [['particles', '✨ How the effects work'], ['smash', '💥 Smash']],
+  particles: [['shader', '🌈 Shaders'], ['smash', '💥 Blow things up']],
   voxel: [['island', '🏝️ Visit the island'], ['smash', '💥 Smash']],
   rhythm: [['sound', '🎛️ Remix the song'], ['drive', '🏁 Drive']],
   flight: [['model', '🔧 Change your paint'], ['drive', '🏁 Drive the track']],
@@ -6507,7 +6107,7 @@ const REL = {
 SECS.forEach((s, i) => { if (!s.el) return; const w = s.el.querySelector('.wrap'); if (!w) return;
   const bar = el('div', 'dw-pbar'); bar.innerHTML = `<a class="btn dw-home" href="#">← All showcases</a><span class="dw-rels">${(REL[s.id] || []).filter(([id]) => SEC[id]).map(([id, t]) => `<a class="btn dw-rel" href="#${id}" style="--c4:${SEC[id].c}">${t}</a>`).join('')}</span>`; w.prepend(bar);
   const p = SECS[i - 1], n = SECS[i + 1], nav = el('div', 'dw-pn'); nav.innerHTML = (p ? `<a class="btn" href="#${p.id}">← ${p.num} ${p.name}</a>` : '<span></span>') + (n ? `<a class="btn on" href="#${n.id}">${n.num} ${n.name} →</a>` : `<a class="btn on" href="#">All showcases →</a>`); w.append(nav); });
-function show() { let h = decodeURIComponent(location.hash.slice(1)); if (h === 'swarm-p2') h = 'swarm'; const s = SEC[h] && h !== 'play' ? SEC[h] : null;
+function show() { let h = decodeURIComponent(location.hash.slice(1)); const s = SEC[h] && h !== 'play' ? SEC[h] : null;
   document.body.classList.toggle('dw-page', !!s); SECS.forEach(x => x.el && x.el.classList.toggle('dw-cur', x === s));
   document.title = s ? `${s.name} · ${title0}` : title0; $$('#nav a').forEach(a => a.classList.toggle('on', s && a.getAttribute('href') === '#' + s.id));
   const top = () => scrollTo({ top: 0, behavior: 'instant' }); top(); requestAnimationFrame(top); if (!s && DW.paintLauncher) DW.paintLauncher(); }
