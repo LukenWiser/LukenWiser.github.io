@@ -3628,6 +3628,80 @@ return { reset, setMode, throwBall, get P() { return P; }, get C() { return C; }
 window.SH = shaders; window.CL = cloth;
 
 // =====================================================================
+// WEATHER for the 3D maps (Drive and Flight): rain, storms with lightning,
+// snow and fog. Drops live in a box that follows the camera, so a few
+// thousand look like a downpour. Rain and snow cost grip on the road, and
+// storms push the plane around.
+// =====================================================================
+const WEATHER = (() => {
+// cloud cover, rain, snow, fog, wind, turbulence
+const MODES = { Clear: [0, 0, 0, 0, 0, 0], Rain: [0.7, 1, 0, 0.25, 1.5, 0.3], Storm: [1, 1.6, 0, 0.45, 6, 1], Snow: [0.6, 0, 1, 0.35, 1, 0.2], Fog: [0.45, 0, 0, 1, 0, 0] };
+const ICON = { Clear: '☀️ Clear', Rain: '🌧️ Rain', Storm: '⛈️ Storm', Snow: '❄️ Snow', Fog: '🌫️ Fog' };
+const snowTex = (() => { let t = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return t = new THREE.CanvasTexture(c); }; })();
+function make(scene, renderer, o = {}) {
+  const low = car3d.S.low, B = o.box || 30, HB = o.height || 26, RN = low ? 1200 : 3000, SN = low ? 1000 : 2400, fallR = o.fall || 11;
+  const st = { mode: 'Clear', cloud: 0, rain: 0, snow: 0, fog: 0, wind: 0, turb: 0, flash: 0, dim: 1, grip: 1, gust: new THREE.Vector3(), on: true };
+  // rain: short lines; snow: soft points
+  const rp = new Float32Array(RN * 3), rl = new Float32Array(RN * 6), rG = new THREE.BufferGeometry(); rG.setAttribute('position', new THREE.BufferAttribute(rl, 3));
+  const rain = new THREE.LineSegments(rG, new THREE.LineBasicMaterial({ color: 0xdfeaf8, transparent: true, opacity: 0.5, fog: false, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  const sp = new Float32Array(SN * 3), sw = new Float32Array(SN), sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SN * 3), 3));
+  const snow = new THREE.Points(sG, new THREE.PointsMaterial({ color: 0xffffff, size: o.flake || 0.14, map: snowTex(), transparent: true, depthWrite: false, fog: false })); snow.frustumCulled = false; snow.visible = false; scene.add(snow);
+  let seeded = false; const seed = c => { for (let i = 0; i < RN; i++) { rp[i * 3] = c.x + (Math.random() - 0.5) * 2 * B; rp[i * 3 + 1] = c.y + (Math.random() - 0.5) * 2 * HB; rp[i * 3 + 2] = c.z + (Math.random() - 0.5) * 2 * B; } for (let i = 0; i < SN; i++) { sp[i * 3] = c.x + (Math.random() - 0.5) * 2 * B; sp[i * 3 + 1] = c.y + (Math.random() - 0.5) * 2 * HB; sp[i * 3 + 2] = c.z + (Math.random() - 0.5) * 2 * B; sw[i] = Math.random() * 6.3; } seeded = true; };
+  const wrap = (v, c, h) => c + ((((v - c + h) % (2 * h)) + 2 * h) % (2 * h)) - h;
+  // an overcast dome that greys out the sky shader (which ignores fog)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(o.dome || 1500, 24, 12), new THREE.MeshBasicMaterial({ color: 0x8a939e, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false })); dome.renderOrder = -1; dome.visible = false; scene.add(dome);
+  // lightning: a flash of light and a jagged bolt far away
+  const fl = new THREE.HemisphereLight(0xdde6ff, 0x445066, 0); scene.add(fl);
+  const boltG = new THREE.BufferGeometry(); boltG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3));
+  const bolt = new THREE.Line(boltG, new THREE.LineBasicMaterial({ color: 0xf4f8ff, transparent: true, opacity: 0, fog: false })); bolt.frustumCulled = false; bolt.visible = false; scene.add(bolt);
+  let boltT = 4, gustT = 0; const gustTo = new THREE.Vector3(), prev = new THREE.Vector3(), cv = new THREE.Vector3(); let havePrev = false;
+  function strike(c) { st.flash = 1; const a = Math.random() * 6.28, d = (o.boltDist || 260) * (0.7 + Math.random() * 0.8), x0 = c.x + Math.cos(a) * d, z0 = c.z + Math.sin(a) * d, top = (o.ground || 0) + (o.boltH || 220), arr = boltG.attributes.position.array; let x = x0, z = z0;
+    for (let i = 0; i < 24; i++) { const y = top - (top - (o.ground || 0)) * i / 23; arr[i * 3] = x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = z; x += (Math.random() - 0.5) * (o.boltH || 220) * 0.06; z += (Math.random() - 0.5) * (o.boltH || 220) * 0.06; } boltG.attributes.position.needsUpdate = true;
+    const delay = 200 + d / (o.boltDist || 260) * 900; setTimeout(() => { try { SFX.play('thunder', 0.5 + Math.random() * 0.3); } catch (e) {} }, delay); }
+  // fog, light and exposure: measured from whatever the map set, then weather is laid on top
+  let base = null; function rebase() { const f = scene.fog; base = { near: f.near, far: f.far, col: f.color.clone(), exp: renderer.toneMappingExposure }; }
+  const tmpC = new THREE.Color(), grey = new THREE.Color();
+  // the hiss of rain, looped noise through the shared sound bus
+  let hiss = null, lastUpd = 0;
+  function ensureHiss() { const ac = audio.ctx; if (hiss || !ac || ac.state !== 'running') return; try { const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.5; const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(audio.bus()); s.start(); hiss = { g }; } catch (e) {} }
+  setInterval(() => { if (hiss && performance.now() - lastUpd > 300) hiss.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.1); }, 250);
+  function set(mode, now) { if (!MODES[mode]) mode = 'Clear'; st.mode = mode; if (now) { const T = MODES[mode]; st.cloud = T[0]; st.rain = T[1]; st.snow = T[2]; st.fog = T[3]; st.wind = T[4]; st.turb = T[5]; } }
+  function update(dt, cam, enabled = true) {
+    if (!base) rebase(); const c = cam.position, T = MODES[enabled ? st.mode : 'Clear'], k = 1 - Math.exp(-dt * 1.6);
+    st.cloud = lerp(st.cloud, T[0], k); st.rain = lerp(st.rain, T[1], k); st.snow = lerp(st.snow, T[2], k); st.fog = lerp(st.fog, T[3], k * 0.7); st.wind = lerp(st.wind, T[4], k); st.turb = lerp(st.turb, T[5], k);
+    st.grip = 1 - Math.min(1, st.rain) * 0.14 - (st.rain > 1 ? (st.rain - 1) * 0.1 : 0) - st.snow * 0.34; st.dim = 1 - st.cloud * 0.33;
+    if (!seeded) seed(c);
+    if (havePrev && dt > 0) cv.subVectors(c, prev).divideScalar(dt); else cv.set(0, 0, 0); if (cv.length() > 200) cv.setLength(200); prev.copy(c); havePrev = true;
+    // rain: each drop falls, drifts with the wind, and wraps around the box; the streak points along its speed relative to you
+    rain.visible = st.rain > 0.03; if (rain.visible) { const n = Math.floor(RN * Math.min(1, st.rain)), fall = fallR * (1 + st.rain * 0.3), wx = st.wind, ex = 0.09, dx = (wx - cv.x) * ex, dy = (-fall - cv.y) * ex, dz = -cv.z * ex, L = Math.hypot(dx, dy, dz), m = L > (o.streak || 3) ? (o.streak || 3) / L : 1;
+      for (let i = 0; i < RN; i++) { const j = i * 3, q = i * 6; if (i >= n) { rl[q + 1] = rl[q + 4] = -1e5; continue; } let x = rp[j] + wx * dt, y = rp[j + 1] - fall * dt, z = rp[j + 2]; x = wrap(x, c.x, B); y = wrap(y, c.y, HB); z = wrap(z, c.z, B); rp[j] = x; rp[j + 1] = y; rp[j + 2] = z; rl[q] = x; rl[q + 1] = y; rl[q + 2] = z; rl[q + 3] = x - dx * m; rl[q + 4] = y - dy * m; rl[q + 5] = z - dz * m; }
+      rG.attributes.position.needsUpdate = true; rain.material.opacity = 0.3 + Math.min(1, st.rain) * 0.35; }
+    snow.visible = st.snow > 0.03; if (snow.visible) { const n = Math.floor(SN * Math.min(1, st.snow)), a = sG.attributes.position.array, fall = (o.snowFall || 1.4);
+      for (let i = 0; i < SN; i++) { const j = i * 3; sw[i] += dt * 1.3; let x = sp[j] + (st.wind + Math.sin(sw[i]) * 0.8) * dt, y = sp[j + 1] - fall * dt, z = sp[j + 2] + Math.cos(sw[i] * 0.7) * 0.6 * dt; x = wrap(x, c.x, B); y = wrap(y, c.y, HB); z = wrap(z, c.z, B); sp[j] = x; sp[j + 1] = y; sp[j + 2] = z; a[j] = x; a[j + 1] = i < n ? y : -1e5; a[j + 2] = z; } sG.attributes.position.needsUpdate = true; }
+    // fog closes in and goes grey; the sky clouds over
+    const f = scene.fog, lum = base.col.r * 0.3 + base.col.g * 0.59 + base.col.b * 0.11, mix = Math.max(st.cloud * 0.75, st.fog), close = Math.max(st.fog, st.rain * 0.4, st.snow * 0.55);
+    grey.setRGB(0.6, 0.64, 0.69).multiplyScalar(clamp(lum * 1.25, 0.12, 1)); if (st.snow > 0.3) grey.lerp(tmpC.setRGB(0.82, 0.85, 0.9).multiplyScalar(clamp(lum * 1.2, 0.15, 1)), Math.min(1, st.snow));
+    f.color.copy(base.col).lerp(grey, mix); const far = lerp(base.far, Math.min(base.far, o.fogFar || 110), close); f.far = far; f.near = Math.min(base.near * far / base.far, far * 0.5);
+    dome.visible = mix > 0.01; dome.position.copy(c); dome.material.color.copy(f.color); dome.material.opacity = Math.min(1, mix * 1.05);
+    // gusts in a storm
+    if ((gustT -= dt) < 0) { gustT = 0.4 + Math.random() * 1.2; gustTo.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 2).multiplyScalar(st.turb * (o.gust || 5)); } st.gust.lerp(gustTo, Math.min(1, dt * 2));
+    // lightning
+    if (enabled && st.mode === 'Storm' && st.rain > 1) { if ((boltT -= dt) < 0) { boltT = 3 + Math.random() * 7; strike(c); } }
+    st.flash = Math.max(0, st.flash - dt * 3); const fk = st.flash > 0.7 ? 1 : st.flash > 0.45 ? 0.2 : st.flash; fl.intensity = fk * 3.5; bolt.visible = st.flash > 0.35; bolt.material.opacity = fk;
+    st.expK = st.dim * (1 + fk * 0.5); if (o.exposure !== false) renderer.toneMappingExposure = base.exp * st.expK;
+    // the hiss follows how hard it rains
+    lastUpd = performance.now(); ensureHiss(); if (hiss) hiss.g.gain.setTargetAtTime(Math.min(1.3, st.rain) * 0.05 + st.wind * 0.004, audio.ctx.currentTime, 0.3);
+    return st; }
+  return Object.assign(st, { set, update, rebase });
+}
+// weather buttons: a group that the main menu picks up
+function buttons(id, ctl, key, onPick) { const g = el('div', 'grp'); g.id = id; const saved = DW.LS.get(key, 'Clear'); ctl.set(saved, true);
+  Object.keys(MODES).forEach(m => { const b = el('button', 'btn' + (m === ctl.mode ? ' on' : ''), ICON[m]); b.dataset.w = m; b.onclick = e => { e.stopPropagation(); ctl.set(m, !!b.closest('.dw-menu')); DW.LS.set(key, m); [...g.children].forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(m); DW.ev('weather', m); }; g.append(b); });
+  const hold = el('div'); hold.style.display = 'none'; hold.append(g); document.body.append(hold); return g; }
+return { make, buttons, MODES };
+})();
+
+// =====================================================================
 // SECTION 7 — DRIVE: maps. Each map builds its own world from code.
 // =====================================================================
 const DK = (() => { // shared model kit for the drive maps
@@ -4090,7 +4164,7 @@ function build() {
     clearSkids(); C.lap = 1; C.lapT = 0; C.last = 0; C.half = false; resetCar(true); minimapPrep(); $$('#drMaps .btn').forEach(b => b.classList.toggle('on', b.dataset.m === name));
     $('#drLapBox').style.display = MAP.laps ? '' : 'none'; $('#drFree').style.display = MAP.laps ? 'none' : ''; $('#drFreeName').textContent = { Circuit: 'Grand Prix', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base' }[name];
     banner({ Circuit: 'Grand Prix Circuit', City: 'Neon City', Town: 'Maple Town', Moon: 'Moon Base: low gravity!' }[name], 1800);
-    if (MAP.laps && live) startLights();
+    if (MAP.laps && live) startLights(); wx.rebase();
   }
   function resetCar(spawn) { endRag(); C.lean = C.wheelie = C.stoppie = C.wv = C.sv2 = 0; C.down = 0; C.nitro = 100; if (MAP.laps) { const i = spawn ? MAP.spawn[0] : C.idx, p = MAP.pts[i], t = MAP.tan[i]; C.x = p.x; C.z = p.z; C.h = Math.atan2(t.x, t.z); C.idx = i; } else if (spawn) { C.x = MAP.spawn.x; C.z = MAP.spawn.z; C.h = MAP.spawn.h; } C.y = MAP.height ? MAP.height(C.x, C.z) : 0; C.vx = C.vz = C.vy = C.r = 0; C.air = false; lastW[0] = lastW[1] = null; if (VI && TR) resetTrailer(); }
   // start lights on the circuit: five reds, then go
@@ -4126,6 +4200,7 @@ function build() {
     return { thr, brk, st, hb, nitro };
   }
   const GRIP = { road: [8, 0.06], curb: [7, 0.1], gravel: [2.2, 1.6], grass: [3, 0.9], regolith: [3.4, 0.08] };
+  const wxGrip = () => (wx && mapName !== 'Moon' ? wx.grip : 1);
   function step(dt) {
     const I = input(), S = VS, bike = S.bike, hover = S.hover; if (C.hold > 0) { C.hold -= dt; I.thr = 0; I.brk = 0; I.hb = 0; I.nitro = 0; C.vx = C.vz = 0; C.r = 0; }
     if (C.down > 0) { C.down -= dt; I.thr = I.brk = I.hb = I.st = I.nitro = 0; if (C.down <= 0) { endRag(); C.lean = C.wheelie = C.stoppie = C.wv = C.sv2 = 0; C.vx *= 0.2; C.vz *= 0.2; } }
@@ -4134,10 +4209,10 @@ function build() {
     if (MAP.laps) C.idx = nearestIdx();
     C.surf = MAP.laps ? MAP.surface(C.x, C.z, C.idx) : MAP.surface(C.x, C.z); let [g0, drag] = GRIP[C.surf] || GRIP.road; const paved = C.surf === 'road' || C.surf === 'curb' || C.surf === 'regolith';
     // this vehicle's grip on this surface: slicks love tarmac, off-road tyres love dirt, a hover car does not care
-    const offK = clamp(S.off / 0.3, 0.5, 3); if (hover) { g0 = 2.2 * S.grip / 0.4; drag = 0.05; } else { g0 *= paved ? S.grip : Math.pow(Math.min(offK, 2.6), 0.7); if (!paved) drag /= Math.max(0.6, offK); if (paved) g0 *= 1 + S.df * Math.min(1, Math.abs(vf) / 50) * 0.5; }
+    const offK = clamp(S.off / 0.3, 0.5, 3); if (hover) { g0 = 2.2 * S.grip / 0.4; drag = 0.05; } else { g0 *= paved ? S.grip : Math.pow(Math.min(offK, 2.6), 0.7); if (!paved) drag /= Math.max(0.6, offK); if (paved) g0 *= 1 + S.df * Math.min(1, Math.abs(vf) / 50) * 0.5; g0 *= wxGrip(); }
     const nOn = S.nitro && I.nitro && C.nitro > 0 && C.down <= 0 && !C.air; C.nitro = clamp((C.nitro ?? 100) + (nOn ? -30 : 7) * dt, 0, 100); C.nOn = nOn;
     const top = S.top * (nOn ? 1.18 : 1), acc = S.acc * (nOn ? 1.7 : 1), air = C.air;
-    let aT = 0, aB = 0; const bmu = bike ? (paved ? S.grip : Math.min(1.1, 0.35 * Math.pow(offK, 0.8))) * (C.surf === 'gravel' ? 0.8 : 1) : 0, rem = bike ? 9.8 * Math.max(0.6, bmu) : 1e9;
+    let aT = 0, aB = 0; const bmu = bike ? (paved ? S.grip : Math.min(1.1, 0.35 * Math.pow(offK, 0.8))) * (C.surf === 'gravel' ? 0.8 : 1) * wxGrip() : 0, rem = bike ? 9.8 * Math.max(0.6, bmu) : 1e9;
     if (!air) {
       if (I.thr && (!bike || C.stoppie < 0.05)) { aT = Math.min(rem * 1.6, I.thr * acc * Math.max(0.05, 1 - vf / top) * (!paved && drag > 0.5 ? Math.min(1, 0.6 * offK) : 1)); vf += aT * dt; }
       const bmax = bike ? Math.min(S.brake * 0.4, rem * 0.98) * (1 - clamp((C.stoppie - 0.2) / 0.4, 0, 1)) : S.brake * (1 - Math.abs(S.bias - 0.5) * 0.3);
@@ -4196,6 +4271,7 @@ function build() {
     const sliding = !air && !hover && ((slip > 3.2 && speed > 6) || (I.brk > 0.5 && vf > 15 && !bike) || (I.thr > 0.8 && speed < 12 && C.rpm > red * 0.65 && !bike));
     const dusty = C.surf === 'gravel' || C.surf === 'grass' || C.surf === 'regolith';
     rear.forEach((w, i) => { if (sliding && (C.surf === 'road' || C.surf === 'curb')) { skid(i, w, side, C.y); if (Math.random() < 0.7) puff(w, { x: C.vx, z: C.vz }, [0.86, 0.86, 0.88], C.y + 0.3); } else { lastW[i] = null; if (dusty && speed > 4 && !air && Math.random() < (C.surf === 'regolith' ? 0.6 : 0.35)) puff(w, { x: C.vx, z: C.vz }, C.surf === 'regolith' ? [0.62, 0.61, 0.58] : C.surf === 'gravel' ? [0.78, 0.7, 0.55] : [0.5, 0.45, 0.35], C.y + 0.2); } });
+    if (wx.rain > 0.3 && paved && !air && !hover && speed > 9 && mapName !== 'Moon' && Math.random() < Math.min(0.9, wx.rain * 0.5)) rear.forEach(w => puff(w, { x: C.vx * 0.6, z: C.vz * 0.6 }, [0.78, 0.82, 0.88], C.y + 0.15));
     if (hover && speed > 3 && Math.random() < (dusty ? 0.5 : 0.12)) puff({ x: C.x - fx * 1.6, z: C.z - fz * 1.6 }, { x: C.vx, z: C.vz }, dusty ? [0.7, 0.62, 0.5] : [0.8, 0.85, 0.9], C.y + 0.15);
     if (bike && C.down > 0 && speed > 2 && Math.random() < 0.8) puff({ x: C.x, z: C.z }, { x: C.vx, z: C.vz }, paved ? [1, 0.75, 0.3] : [0.7, 0.6, 0.45], C.y + 0.1);
     if (nOn && Math.random() < 0.6) (VI.exhaust && VI.exhaust.length ? VI.exhaust : [[0, 0.4, rz - 0.8]]).forEach(([ex, ey, ez]) => puff({ x: C.x + Math.cos(C.h) * ex + Math.sin(C.h) * ez, z: C.z - Math.sin(C.h) * ex + Math.cos(C.h) * ez }, { x: C.vx * 0.5, z: C.vz * 0.5 }, [0.4, 0.75, 1.0], C.y + ey));
@@ -4265,7 +4341,7 @@ function build() {
     for (let i = 0; i < SM; i++) { const s = sm[i]; s.t += dt; const k = s.t / s.life; if (k >= 1) { smA[i] = 0; continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vx *= 0.97; s.vz *= 0.97; if (MAP.gravity) s.vy -= 0.4 * dt; smP[i * 3] = s.x; smP[i * 3 + 1] = s.y; smP[i * 3 + 2] = s.z; smA[i] = 0.5 * (1 - k); smS[i] = 1.2 + k * 5; smC.set(s.col, i * 3); }
     smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = smG.attributes.s.needsUpdate = smG.attributes.c.needsUpdate = true; smoke.material.uniforms.h.value = H * 0.9;
     MAP.update && MAP.update(dt, t, C);
-    ragStep(dt); updCam(dt); sky.position.copy(camera.position); sky.scale.setScalar(2000);
+    ragStep(dt); updCam(dt); sky.position.copy(camera.position); sky.scale.setScalar(2000); wx.update(dt, camera, mapName !== 'Moon');
     if (bloomComposer && MAP.sky !== 'day') bloomComposer.render(); else renderer.render(scene, camera);
     $('#drKmh').textContent = Math.round(Math.abs(C.vf) * 3.6); $('#drGear').textContent = C.vf < -0.5 ? 'R' : Math.abs(C.vf) < 0.5 && !C.I.thr ? 'N' : C.gear;
     if (MAP.laps) { $('#drTime').textContent = fmt(C.lapT || 0.0001); $('#drLast').textContent = fmt(C.last); $('#drBest').textContent = fmt(C.best); $('#drLap').textContent = C.lap; }
@@ -4275,8 +4351,10 @@ function build() {
     sound(); if (voice) { const ac = audio.ctx, tt = ac.currentTime; voice.set(C.rpm, C.I.thr || 0, tt); voice.g.gain.setTargetAtTime(vis ? (live ? 0.24 : 0.07) : 0, tt, 0.1); if (screech) { screech.g.gain.setTargetAtTime(vis && !C.air && C.slip > 3.2 && Math.hypot(C.vx, C.vz) > 6 && C.surf === 'road' ? Math.min(0.25, C.slip * 0.02) : 0, tt, 0.05); screech.bp.frequency.setTargetAtTime(1000 + C.slip * 40, tt, 0.05); } }
   }
   const fmt = t => t ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : '—';
+  // weather: rain and snow take grip away, and the Moon has none
+  const wx = WEATHER.make(scene, renderer, { box: 18, height: 12, flake: 0.18, dome: 1600, fogFar: 95, boltDist: 320, boltH: 240 }); WEATHER.buttons('drWx', wx, 'dw-dr-wx');
   refreshCar(); loadMap('Circuit');
-  return { RG, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
+  return { RG, wx, step, render, resetCar: () => resetCar(), nextCam: () => setCam((C.camMode + 1) % CAMS.length), toggleLights, loadMap, C, get MAP() { return MAP; }, onLive() { if (MAP && MAP.laps) startLights(); }, mute() { if (voice) voice.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); if (screech) screech.g.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05); } };
 }
 let last = 0, acc = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('drive', build); if (!vis && R) R.mute(); }), { threshold: 0.05, rootMargin: '200px 0px' }).observe(stage);
@@ -5451,7 +5529,7 @@ function build() {
     W = name === 'Valley' ? worldValley() : name === 'Canyon' ? worldCanyon() : worldCity(name === 'Night'); mapName = name; scene.add(W.grp); RW = W.RW; rings = W.rings; RN = rings.length; RR = W.RR; hAt = W.hAt; topAt = W.top;
     const k = W.sky; SKU.uTop.value.setRGB(...k.top); SKU.uHor.value.setRGB(...k.hor); SKU.uGnd.value.setRGB(...k.gnd); SKU.uSunC.value.setRGB(...k.sunC); SKU.uNight.value = k.night || 0; SUN.set(...k.sun).normalize(); sunL.position.copy(SUN).multiplyScalar(1000); sunL.intensity = k.sunI; hemi.color.set(k.hemi[0]); hemi.groundColor.set(k.hemi[1]); hemi.intensity = k.hemi[2];
     scene.fog.color.set(k.fog[0]); scene.fog.near = k.fog[1]; scene.fog.far = k.fog[2]; renderer.toneMappingExposure = k.exp; stage.style.background = '#' + scene.fog.color.getHexString(); water.material.color.set(k.night ? 0x0a1830 : name === 'Canyon' ? 0x3a6a6a : 0x1f5f8c);
-    if (envTex) envTex.dispose(); envTex = pm.fromScene(envScene, 0.02).texture; scene.environment = envTex; PL.nav.forEach(n => n.visible = !!k.night);
+    if (envTex) envTex.dispose(); envTex = pm.fromScene(envScene, 0.02).texture; scene.environment = envTex; PL.nav.forEach(n => n.visible = !!k.night); wx.rebase();
     try { best = +localStorage.getItem(bestKey()) || 0; } catch (e) { best = 0; } DW.LS.set('dw-fl-map', name); $$('#flMaps .btn').forEach(b => b.classList.toggle('on', b.dataset.m === name)); $('#flRingN').textContent = `0 / ${RN}`; respawn(air ?? !live); if (live) msg(MAPS[name].replace(/^\S+ /, ''), name === 'Downtown' || name === 'Night' ? 'Fly the rings down the avenues between the towers' : name === 'Canyon' ? 'Stay low in the canyon and fly under the bridge' : ''); }
   const bestKey = () => 'dw-flight-best' + (mapName === 'Valley' ? '' : '-' + mapName);
   // ---------- smoke trail puffs (the crash explosion uses the Particles engine above)
@@ -5486,7 +5564,7 @@ function build() {
     // controls, with the plane's natural tendency to point into the wind and level its wings a little
     const eff = Math.min(1.25, Math.max(0.12, V / 34)), wind = Math.min(1.6, V / 30), bank = Math.asin(Math.max(-1, Math.min(1, -Rr.y)));
     const tw = new THREE.Vector3(ST.inP * 1.35 * eff - (al - 0.05) * 3.2 * wind - (ST.stall ? 0.7 : 0), -ST.inY * 0.75 * eff - be * 2.6 * wind, -ST.inR * 2.9 * eff + (Math.abs(ST.inR) < 0.05 && !ST.stall ? bank * 0.35 : 0));
-    if (ST.ground) { tw.set(0, 0, 0); } w.lerp(tw, Math.min(1, dt * 5));
+    if (ST.ground) { tw.set(0, 0, 0); } else { tw.x += wx.gust.y * 0.03; tw.z += wx.gust.x * 0.03; acc.add(wx.gust); } w.lerp(tw, Math.min(1, dt * 5));
     vel.addScaledVector(acc, dt); pos.addScaledVector(vel, dt);
     if (!ST.ground) { const a = w.length() * dt; if (a > 1e-7) { dq.setFromAxisAngle(tmp2.copy(w).normalize(), a); q.multiply(dq).normalize(); } }
     // buildings and bridges
@@ -5575,7 +5653,7 @@ function build() {
     if (ST.ground && vel.length() > 15 && !ST.crashed && Math.random() < 0.3) emit(pos.x, pos.y - 1.3, pos.z + 1, [0.8, 0.78, 0.74], 1.2, 0, 0.5, 0);
     for (let i = 0; i < PN; i++) { if (pL[i] <= 0) continue; pL[i] -= dt; const k = i * 3; if (pL[i] <= 0) { pP[k + 1] = -9999; pM[i] = 0; continue; } pV[k] *= 0.985; pV[k + 1] *= 0.985; pV[k + 2] *= 0.985; pP[k] += pV[k] * dt; pP[k + 1] += pV[k + 1] * dt; pP[k + 2] += pV[k + 2] * dt; pM[i] = Math.min(1, pL[i] / 2); }
     pG.attributes.position.needsUpdate = pG.attributes.color.needsUpdate = pG.attributes.aS.needsUpdate = true;
-    FX.update(dt, clock, H0 * renderer.getPixelRatio() * 0.6); flash = Math.max(0, flash - dt * 2.5); renderer.toneMappingExposure = W.sky.exp * (1 + flash * 0.6);
+    FX.update(dt, clock, H0 * renderer.getPixelRatio() * 0.6); flash = Math.max(0, flash - dt * 2.5); renderer.toneMappingExposure = W.sky.exp * (1 + flash * 0.6) * (wx.expK || 1);
     rings.forEach((r, i) => { const nx = i === ST.ring && !ST.done; r.m.material.color.set(nx ? 0xffd83d : 0x4fe3ff); r.m.material.emissive.set(nx ? 0xffb020 : 0x2a8ab0); r.m.material.emissiveIntensity = nx ? 0.9 + Math.sin(clock * 6) * 0.3 : 0.4; r.m.scale.setScalar(nx ? 1 + Math.sin(clock * 4) * 0.04 : 1); });
     W.update(dt, clock); wN.offset.set(clock * 0.004, clock * 0.002);
     // cameras (kept out of the buildings)
@@ -5589,7 +5667,7 @@ function build() {
     else { if (!flyby || flyby.distanceTo(pos) > 420) { flyby = pos.clone().addScaledVector(vel.clone().normalize(), 260).add(new THREE.Vector3((Math.random() - 0.5) * 50, 0, (Math.random() - 0.5) * 50)); flyby.y = Math.max(flyby.y + (Math.random() - 0.3) * 30, topAt(flyby.x, flyby.z) + 6); } camera.position.copy(flyby); camera.up.set(0, 1, 0); camera.lookAt(pos); }
     if (shakeT > 0) { camera.position.x += (Math.random() - 0.5) * shakeT * 3; camera.position.y += (Math.random() - 0.5) * shakeT * 3; shakeT = Math.max(0, shakeT - dt); }
     if (camMode !== 0) camPos.copy(camera.position);
-    sky.position.copy(camera.position);
+    sky.position.copy(camera.position); wx.update(dt, camera);
     if (snd) { const ac = audio.ctx, t = ac.currentTime, V = vel.length(), rpm = 0.35 + ST.thr * 0.65 + V / 300; snd.o1.frequency.setTargetAtTime(30 + rpm * 62, t, 0.08); snd.o2.frequency.setTargetAtTime(60 + rpm * 124, t, 0.08); snd.lp.frequency.setTargetAtTime(500 + ST.thr * 1500, t, 0.1); snd.out.gain.setTargetAtTime(vis && !ST.crashed ? (live ? 0.13 : 0.04) * (0.5 + ST.thr * 0.5) : 0, t, 0.1); snd.wg.gain.setTargetAtTime(vis && !ST.crashed ? Math.min(0.12, V * V / 50000) * (live ? 1 : 0.3) : 0, t, 0.15); snd.bp.frequency.setTargetAtTime(400 + V * 12, t, 0.2); }
     const V = vel.length(), alt = pos.y - Math.max(0, topAt(pos.x, pos.z)); $('#flSpd').textContent = Math.round(V * 3.6); $('#flAlt').textContent = Math.round(Math.max(0, alt - 1.4)); $('#flVs').textContent = (vel.y >= 0 ? '+' : '') + vel.y.toFixed(1); $('#flThr').style.height = (ST.thr * 100) + '%'; $('#flThrL').textContent = Math.round(ST.thr * 100) + '%'; tKnob.style.bottom = (ST.thr * (tEl.clientHeight - 36)) + 'px';
     $('#flWarn').classList.toggle('on', ST.stall && !ST.crashed); drawAtt(eul.x, eul.z); const hdg = ((-eul.y * 180 / Math.PI) % 360 + 360) % 360, rp = rings[Math.min(ST.ring, RN - 1)].p, tg = ((Math.atan2(rp.x - pos.x, -(rp.z - pos.z)) * 180 / Math.PI) % 360 + 360) % 360; drawComp(hdg, ST.done ? null : tg);
@@ -5598,8 +5676,10 @@ function build() {
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) msgEl.classList.remove('on'); }
     renderer.render(scene, camera);
   }
+  // weather: low cloud, rain streaking past the canopy, and storm gusts that bump you around
+  const wx = WEATHER.make(scene, renderer, { box: 45, height: 35, fall: 14, streak: 9, flake: 0.32, snowFall: 3, dome: 9000, fogFar: 650, boltDist: 1400, boltH: 900, gust: 7, exposure: false }); WEATHER.buttons('flWx', wx, 'dw-fl-wx');
   loadMap(DW.LS.get('dw-fl-map', 'Valley'), false);
-  return { frame, fast(sec) { for (let t = 0; t < sec; t += 1 / 30) { clock += 1 / 30; input(1 / 30); for (let k = 0; k < 4; k++) step(1 / 120); } }, ST, pos, vel, q, setCam, respawn, loadMap, get map() { return mapName; }, get hAt() { return hAt; }, get top() { return topAt; }, get rings() { return rings.map(r => [r.p.x | 0, r.p.y | 0, r.p.z | 0]); }, get ringObjs() { return rings; }, get live() { return live; }, crash: () => crash(false) };
+  return { frame, wx, fast(sec) { for (let t = 0; t < sec; t += 1 / 30) { clock += 1 / 30; input(1 / 30); for (let k = 0; k < 4; k++) step(1 / 120); } }, ST, pos, vel, q, setCam, respawn, loadMap, get map() { return mapName; }, get hAt() { return hAt; }, get top() { return topAt; }, get rings() { return rings.map(r => [r.p.x | 0, r.p.y | 0, r.p.z | 0]); }, get ringObjs() { return rings; }, get live() { return live; }, crash: () => crash(false) };
 }
 let vis = false, last = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('flight', build); }), { threshold: 0.05, rootMargin: '150px 0px' }).observe(stage);
@@ -6030,7 +6110,7 @@ const T = { // titles and tags
   'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.': 'Dos juguetes de física. La bandera de tela tiene 1,380 puntos y 2,700 resortes para agarrar, cortar y lanzarle pelotas. El laboratorio tiene agua, gelatina, muñecos de trapo, cuerdas, dominós, subibajas y ventiladores, y una máquina de Rube Goldberg para armar.',
   Grab: 'Agarrar', Ball: 'Pelota', Box: 'Caja', Jelly: 'Gelatina', Ragdoll: 'Muñeco', Rope: 'Cuerda', Water: 'Agua', Ramp: 'Rampa', Domino: 'Dominó', Seesaw: 'Subibaja', Fan: 'Ventilador', Cut: 'Cortar', Erase: 'Borrar', '⏸ Pause': '⏸ Pausa', '▶ Play': '▶ Jugar', '↻ Reset': '↻ Reiniciar', '🗑 Clear': '🗑 Vaciar', 'Machine complete! 🔔': '¡Máquina completa! 🔔',
   '☰ Menu': '☰ Menú', Vehicle: 'Vehículo', Scene: 'Escena', 'Colour palette': 'Paleta de colores', Quality: 'Calidad', Music: 'Música', Flag: 'Bandera', 'Wind and gravity': 'Viento y gravedad', 'Pinned at': 'Sujeta en', World: 'Mundo', 'Time of day': 'Hora del día', Weather: 'Clima', Map: 'Mapa', Options: 'Opciones', 'What to smash': 'Qué destruir',
-  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita',
+  '🔧 Open the garage': '🔧 Abrir el taller', '▶ Play': '▶ Jugar', '▶ Open the menus': '▶ Abrir los menús', '▶ Play the song': '▶ Poner la canción', 'Just look around': 'Solo mirar', '▶ Start': '▶ Empezar', '🏁 Drive': '🏁 Manejar', '▶ Explore': '▶ Explorar', '✨ Watch the show': '✨ Ver el show', '🖱️ Make your own': '🖱️ Haz el tuyo', '✈️ Fly': '✈️ Volar', '💥 Start smashing': '💥 A destruir', '🧱 Build my own': '🧱 Construir el mío', '🧱 My build': '🧱 Mi construcción', '🧱 Build': '🧱 Construir', '⛏ Remove': '⛏ Quitar', '🌍 Gravity': '🌍 Gravedad', '🗑 Clear': '🗑 Borrar', '🏠 Starter': '🏠 Casita', '☀️ Clear': '☀️ Despejado', '🌧️ Rain': '🌧️ Lluvia', '⛈️ Storm': '⛈️ Tormenta', '❄️ Snow': '❄️ Nieve', '🌫️ Fog': '🌫️ Niebla',
   'Pick a vehicle and a backdrop, then open the garage to paint it, swap parts, upgrade and tune it.': 'Elige un vehículo y un fondo, luego abre el taller para pintarlo, cambiar piezas, mejorarlo y ajustarlo.', 'Run, jump and fight through five lands with a boss at the end of each. Your gear comes from the Game UI shop.': 'Corre, salta y pelea en cinco tierras con un jefe al final de cada una. Tu equipo viene de la tienda de Interfaz.', 'Kit\u2019s inventory, character sheet, skill tree and a shop with a very chatty shopkeeper.': 'El inventario de Kit, su ficha, su árbol de habilidades y una tienda con un vendedor muy platicador.', '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.': '"Night Drive": una canción completa donde cada nota y tambor está hecho con código. Remezcla el ritmo, la mezcla y los pads.', 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.': 'Tres escenas dibujadas por un pequeño programa en el chip gráfico. Arrastra para moverlas.', 'A cloth flag made of 2,700 points and springs. Pick a flag and set the weather, then grab it, cut it or throw balls at it.': 'Una bandera de tela hecha de 2,700 puntos y resortes. Elige una bandera y el clima, luego agárrala, córtala o lánzale pelotas.', 'Pick a world and what to drive. Your garage build comes with you.': 'Elige un mundo y qué manejar. Lo que armaste en el taller viene contigo.', 'Kit\u2019s island village. Set the time and the weather, then walk into any house and talk to everyone.': 'La aldea de Kit en la isla. Elige la hora y el clima, luego entra a cualquier casa y habla con todos.', 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.': 'Hasta 200,000 partículas en el chip gráfico: fuego, fuentes, fuegos artificiales, explosiones y una galaxia.', 'An endless world of blocks to dig and build in. It is saved in your browser.': 'Un mundo infinito de bloques para excavar y construir. Se guarda en tu navegador.', 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.': 'Elige un mapa: montañas, un centro lleno de rascacielos, la ciudad de noche o un cañón en el desierto.', 'Pick something to knock down, then use the cannon, bombs or the wrecking ball.': 'Elige algo para derribar y usa el cañón, las bombas o la bola de demolición.',
   '← All showcases': '← Todas las demos', 'All showcases →': 'Todas las demos →', '🏁 Go to the track': '🏁 Ir a la pista', '✈️ Fly a plane in your paint': '✈️ Vuela un avión con tu pintura', '🔧 Back to the garage': '🔧 Volver al taller', '✈️ Take to the sky': '✈️ Al cielo', '🛒 Shop for gear': '🛒 Compra equipo', '🏝️ Visit Kit in 3D': '🏝️ Visita a Kit en 3D', '⚔️ Use your gear': '⚔️ Usa tu equipo', '🎵 Hear the music': '🎵 Escucha la música', '🥁 Play the song as a rhythm game': '🥁 Juega la canción como juego de ritmo', '🌈 See it pulse in Shaders': '🌈 Mírala latir en Shaders', '🎵 Play the song': '🎵 Pon la canción', '✨ More effects': '✨ Más efectos', '💥 Knock things down': '💥 Derriba cosas', '✨ Particles': '✨ Partículas', '👾 Kit in 2D': '👾 Kit en 2D', '🧱 Build a world': '🧱 Construye un mundo', '🌈 Shaders': '🌈 Shaders', '👾 Blast a swarm': '👾 Destruye un enjambre', '✨ How the effects work': '✨ Cómo funcionan los efectos', '💥 Smash': '💥 Destrucción', '💥 Blow things up': '💥 Hacer explotar cosas', 'Stunt Double': 'Doble de riesgo', 'Get thrown off a bike or through a windshield 10 times': 'Sal volando de una moto o por un parabrisas 10 veces', Marathon: 'Maratón', 'Drive 10 laps of the circuit': 'Da 10 vueltas al circuito', '🏝️ Visit the island': '🏝️ Visita la isla', '🎛️ Remix the song': '🎛️ Remezcla la canción', '🏁 Drive': '🏁 Manejar', '🔧 Change your paint': '🔧 Cambia la pintura', '🏁 Drive the track': '🏁 Maneja en la pista', '🧵 Cloth physics': '🧵 Física de tela', '🧱 Block World': '🧱 Mundo de bloques',
   // garage
@@ -6280,11 +6360,11 @@ const M = {
   sound: { sub: '"Night Drive": a full song where every note and drum is made by code. Remix the beat, the mix and the sound pads.', groups: [], play: [['▶ Play the song', () => { try { audio.init(); if (!audio.playing) audio.play(true); } catch (e) {} }], ['Just look around']] },
   shader: { sub: 'Three scenes drawn by one small program on the graphics chip. Drag to steer them.', groups: [['Scene', ['#fxScenes']], ['Quality', ['#fxRes']], ['Music', ['#fxMusic']]], play: [['▶ Start']] },
   physics: { sub: 'Two physics toys. The cloth flag is 1,380 points and 2,700 springs to grab, cut and throw balls at. The playground has water, jelly, ragdolls, ropes, dominoes, seesaws and fans, and a Rube Goldberg machine to build.', groups: [['Mode', ['#pgModes']], ['Playground scene', ['#pgScenes']], ['Flag', ['#clFlags']], ['Wind and gravity', ['#clEnv']], ['Pinned at', ['#clPin']]], play: [['▶ Start']] },
-  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go]] },
+  drive: { sub: 'Pick a world and what to drive. Your garage build comes with you.', groups: [['World', ['#drMaps']], ['Weather', ['#drWx']], ['Vehicle', ['#drVeh']]], play: [['🏁 Drive', go]] },
   island: { sub: 'Kit’s island village. Set the time and the weather, then walk into any house and talk to everyone.', groups: [['Time of day', ['#isStage .clock']], ['Weather', ['#isWeather']]], play: [['▶ Explore']] },
   particles: { sub: 'Up to 200,000 particles on the graphics chip: fire, fountains, fireworks, explosions and a galaxy.', groups: [], play: [['✨ Watch the show', () => { const a = $('#ptAuto'); if (a && !a.classList.contains('on')) a.click(); }], ['🖱️ Make your own', () => { const a = $('#ptAuto'); if (a && a.classList.contains('on')) a.click(); const c = $('#ptClear'); c && c.click(); }]] },
   voxel: { sub: 'An endless world of blocks to dig and build in. It is saved in your browser.', groups: [['World', ['#vxNew', '#vxDay', '#vxFar']]], play: [['▶ Play']] },
-  flight: { sub: 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.', groups: [['Map', ['#flMaps']], ['Options', ['#flInv', '#flLiv']]], play: [['✈️ Fly', go]] },
+  flight: { sub: 'Pick a map: mountains, a dense downtown, the city at night or a desert canyon.', groups: [['Map', ['#flMaps']], ['Weather', ['#flWx']], ['Options', ['#flInv', '#flLiv']]], play: [['✈️ Fly', go]] },
   smash: { sub: 'Pick something to knock down, or build your own out of Block World blocks (up to a limit, so it stays smooth), then use the cannon, bombs or the wrecking ball.', groups: [['What to smash', ['#smBuild']]], play: [['💥 Start smashing'], ['🧱 Build my own', () => { const r = window.SM && SM.R; r && r.mine && r.mine(); }]] },
 };
 const made = {};
