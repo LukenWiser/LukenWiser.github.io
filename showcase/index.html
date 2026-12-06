@@ -94,6 +94,7 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
  .car-hud{display:none}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16131f"><link rel="apple-touch-icon" href="icon-192.png">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -106,7 +107,7 @@ kbd{font:700 12px ui-monospace,monospace;background:#2b2540;border:2px solid #3e
 
 <section class="hero"><div class="wrap">
  <h1>The <span class="hl">Showcase</span></h1>
- <p class="lead">Fourteen demos on one page, each one pushed as far as it goes, ending with five full games. Every model, texture, sprite, sound and song here is made by code. There are no image files and no audio files.</p>
+ <p class="lead">Fourteen demos on one page, each one pushed as far as it goes, ending with five full games. Every model, texture, sprite, sound and song here is made by code. The demos use no image files and no audio files.</p>
  <div class="stats">
   <div class="stat"><b id="stTris">0</b><small>triangles in the car</small></div>
   <div class="stat"><b id="stFrames">0</b><small>sprite frames</small></div>
@@ -275,9 +276,78 @@ html.dw-big .btn,html.dw-big .dw-tb button{font-size:15px!important}
 html.dw-big kbd{font-size:15px}
 @media (pointer:coarse){.btn,.dw-tb button,.dw-seg button{min-height:40px}.dw-tb button{padding:7px 12px}.dw-hbtn{min-height:40px}}
 @media (max-width:640px){.dw-tb{justify-content:flex-start}.dw-tb button span{display:none}.dw-hbtn span{display:none}.dw-player .t span{display:none}.dw-fps{top:110px}}
+
+/* ---------- themes: palette (data-pal), background (body image) and button style (data-btn) */
+:root{--bg:#13101b;--tx:#f4f0ff;--tx2:#cfc8e2;--btnBg:#2a2438;--btnHov:#383050;--chipBg:#1c1828;--dash:#2a2438;--barBg:rgba(19,16,27,.86)}
+body{background-color:var(--bg);color:var(--tx);background-attachment:fixed}
+.bar{background:var(--barBg)}.sec{border-top-color:var(--dash)}.sec-head p,.hero p.lead{color:var(--tx2)}
+.btn,.dw-tb button,.dw-hbtn,.dw-seg button,.dw-tabs button{background:var(--btnBg)}.btn:hover,.dw-tb button:hover,.dw-hbtn:hover{background:var(--btnHov)}
+.btn.on,.dw-tb button.on,.dw-hbtn.on,.dw-seg button.on,.dw-tabs button.on{background:var(--y);color:var(--ink)}
+.chip{background:var(--chipBg)}.nav a:hover{color:var(--tx)}
+html[data-pal=paper]{--bg:#fff8e1;--tx:#16131f;--tx2:#3b3548;--card:#ffffff;--btnBg:#ffffff;--btnHov:#fff1b8;--chipBg:#f3ead0;--line:#e2d6b5;--mute:#6b6478;--dash:#e6dcc0;--barBg:rgba(255,248,225,.92)}
+html[data-pal=paper] .btn,html[data-pal=paper] .dw-tb button,html[data-pal=paper] .dw-hbtn,html[data-pal=paper] .dw-seg button,html[data-pal=paper] .dw-tabs button{color:var(--ink)}
+html[data-pal=paper] .stage .btn{background:rgba(42,36,56,.88);color:#fff}html[data-pal=paper] .stage .btn.on{background:var(--y);color:var(--ink)}
+html[data-pal=paper] .dw-card,html[data-pal=paper] .card,html[data-pal=paper] .stat,html[data-pal=paper] .dw-lc,html[data-pal=paper] .dw-jump,html[data-pal=paper] .dw-player{color:var(--ink)}
+html[data-pal=paper] .dw-card h3{color:#b8860b}html[data-pal=paper] .dw-flow .st,html[data-pal=paper] .dw-jump a{background:#f7efd6;color:var(--ink)}html[data-pal=paper] .dw-set label{color:var(--ink)}
+html[data-pal=paper] .num{color:var(--bg)}html[data-pal=paper] .dw-sec-t,html[data-pal=paper] .dw-a em{color:#0a7fa0}html[data-pal=paper] .dw-a b{color:var(--ink)}html[data-pal=paper] .dw-daily b{color:#b8860b}html[data-pal=paper] .dw-lc .tx b,html[data-pal=paper] .logo{color:var(--ink)}
+html[data-pal=midnight]{--bg:#0b1020;--card:#141b33;--btnBg:#1b2442;--btnHov:#24305a;--y:#7fd1ff;--line:#2a3760;--mute:#8ea0c8;--tx2:#c8d4f0;--chipBg:#141b33;--dash:#1b2442;--barBg:rgba(11,16,32,.88)}
+html[data-pal=synthwave]{--bg:#1a0b2e;--card:#2a1046;--btnBg:#3a1660;--btnHov:#4c1d7c;--y:#ff5ea8;--line:#4a1f70;--mute:#c59ad8;--tx2:#f0d0ff;--chipBg:#2a1046;--dash:#3a1660;--barBg:rgba(26,11,46,.88)}
+html[data-pal=forest]{--bg:#0f1a12;--card:#18291c;--btnBg:#213a26;--btnHov:#2b4a31;--y:#9dff5c;--line:#2e4a33;--mute:#9cb89f;--tx2:#d0e8d2;--chipBg:#18291c;--dash:#213a26;--barBg:rgba(15,26,18,.88)}
+html[data-pal=lava]{--bg:#1a0c08;--card:#2a140e;--btnBg:#3a1a10;--btnHov:#4a2416;--y:#ff8a3d;--line:#4a2416;--mute:#c8a090;--tx2:#f3d6c8;--chipBg:#2a140e;--dash:#3a1a10;--barBg:rgba(26,12,8,.88)}
+html[data-pal=ice]{--bg:#0e1a22;--card:#16283a;--btnBg:#1e3650;--btnHov:#28466a;--y:#bff4ff;--line:#2a4a66;--mute:#9fc0d8;--tx2:#d6ecf8;--chipBg:#16283a;--dash:#1e3650;--barBg:rgba(14,26,34,.88)}
+html[data-pal=candy]{--bg:#2a1030;--card:#3b1846;--btnBg:#4f2060;--btnHov:#62297a;--y:#ffb3e6;--line:#5a2a6a;--mute:#e0b0d8;--tx2:#fbe0f6;--chipBg:#3b1846;--dash:#4f2060;--barBg:rgba(42,16,48,.88)}
+html[data-pal=mono]{--bg:#101010;--card:#1c1c1c;--btnBg:#2a2a2a;--btnHov:#383838;--y:#ffffff;--line:#3a3a3a;--mute:#9a9a9a;--tx2:#dcdcdc;--chipBg:#1c1c1c;--dash:#2a2a2a;--barBg:rgba(16,16,16,.9);--pink:#d0d0d0;--cyan:#e8e8e8;--lime:#f0f0f0;--orange:#c8c8c8;--violet:#bdbdbd}
+html[data-pal=gold]{--bg:#14110a;--card:#221c0f;--btnBg:#332811;--btnHov:#45361a;--y:#ffcf4a;--line:#4a3a1a;--mute:#c8b48a;--tx2:#f0e2c0;--chipBg:#221c0f;--dash:#332811;--barBg:rgba(20,17,10,.9)}
+/* button and card shapes */
+:root{--btnR:11px;--btnSh:3px 3px 0 #000}
+.btn,.dw-tb button,.dw-hbtn,.dw-seg button,.dw-tabs button,.dw-card .x{border-radius:var(--btnR)}
+html[data-btn=sharp]{--r:0px;--btnR:0px;--btnSh:4px 4px 0 #000}
+html[data-btn=sharp] .stat,html[data-btn=sharp] .card,html[data-btn=sharp] .dw-lc,html[data-btn=sharp] .logo b,html[data-btn=sharp] .tag,html[data-btn=sharp] .hero h1 .hl{border-radius:0}
+html[data-btn=pill]{--btnR:999px;--r:28px}html[data-btn=pill] .stat,html[data-btn=pill] .card,html[data-btn=pill] .dw-lc{border-radius:24px}html[data-btn=pill] .tag{border-radius:99px}
+html[data-btn=soft]{--btnR:14px;--btnSh:0 6px 16px rgba(0,0,0,.35)}
+html[data-btn=soft] .btn,html[data-btn=soft] .dw-tb button,html[data-btn=soft] .dw-hbtn,html[data-btn=soft] .dw-seg button,html[data-btn=soft] .dw-tabs button{border-color:transparent;box-shadow:var(--btnSh)}
+html[data-btn=soft] .stage,html[data-btn=soft] .card,html[data-btn=soft] .stat,html[data-btn=soft] .dw-lc,html[data-btn=soft] .dw-card{border-color:transparent;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+html[data-btn=glass] .btn,html[data-btn=glass] .dw-tb button,html[data-btn=glass] .dw-hbtn,html[data-btn=glass] .dw-seg button,html[data-btn=glass] .dw-tabs button{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px}
+html[data-btn=glass] .btn.on,html[data-btn=glass] .dw-tb button.on,html[data-btn=glass] .dw-hbtn.on,html[data-btn=glass] .dw-seg button.on,html[data-btn=glass] .dw-tabs button.on{background:rgba(255,216,61,.85);color:var(--ink)}
+html[data-btn=glass] .stat,html[data-btn=glass] .card,html[data-btn=glass] .dw-lc,html[data-btn=glass] .dw-card{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-btn=glass] .stage{border:1.5px solid rgba(255,255,255,.25);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+html[data-btn=pixel]{--r:0px;--btnR:0px;--btnSh:none}
+html[data-btn=pixel] .btn,html[data-btn=pixel] .dw-tb button,html[data-btn=pixel] .dw-hbtn,html[data-btn=pixel] .dw-seg button,html[data-btn=pixel] .dw-tabs button{border:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.12);clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));font-family:ui-monospace,monospace;letter-spacing:.5px}
+html[data-btn=pixel] .stat,html[data-btn=pixel] .card,html[data-btn=pixel] .dw-lc,html[data-btn=pixel] .stage,html[data-btn=pixel] .dw-card{border-radius:0;box-shadow:8px 8px 0 rgba(0,0,0,.6)}
+html[data-btn=neon]{--btnR:10px;--btnSh:0 0 12px var(--pink)}
+html[data-btn=neon] .btn,html[data-btn=neon] .dw-tb button,html[data-btn=neon] .dw-hbtn,html[data-btn=neon] .dw-seg button,html[data-btn=neon] .dw-tabs button{background:rgba(10,6,20,.7);border:2px solid var(--pink);box-shadow:0 0 10px var(--pink),inset 0 0 8px rgba(255,94,168,.35);color:#fff;text-shadow:0 0 6px var(--pink)}
+html[data-btn=neon] .btn.on,html[data-btn=neon] .dw-tb button.on,html[data-btn=neon] .dw-hbtn.on,html[data-btn=neon] .dw-seg button.on,html[data-btn=neon] .dw-tabs button.on{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan),inset 0 0 10px rgba(79,227,255,.45);background:rgba(10,6,20,.7);color:var(--cyan)}
+html[data-btn=neon] .stage{box-shadow:0 0 0 2px var(--pink),0 0 28px rgba(255,94,168,.55)}html[data-btn=neon] .stat,html[data-btn=neon] .dw-lc,html[data-btn=neon] .card{box-shadow:0 0 16px rgba(79,227,255,.35);border-color:var(--cyan)}
+/* progress: achievement toasts, stats, daily, challenges, look picker */
+.dw-ach{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:300;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--tx);border:3px solid var(--ink);border-radius:var(--btnR,14px);box-shadow:6px 6px 0 #000,0 0 0 3px var(--y);padding:8px 14px 8px 8px;max-width:calc(100vw - 24px);animation:dwAch .5s cubic-bezier(.2,1.6,.4,1)}
+.dw-ach .ic{width:44px;height:44px;border-radius:12px;background:var(--y);display:grid;place-items:center;font-size:24px;border:3px solid var(--ink);flex:none}
+.dw-ach b{display:block;font:400 18px "Lilita One";color:var(--y)}.dw-ach small{font:700 12px var(--font);color:var(--mute)}
+@keyframes dwAch{from{transform:translate(-50%,-40px);opacity:0}}
+.dw-prog{height:14px;border-radius:99px;background:var(--chipBg);border:3px solid var(--ink);overflow:hidden;margin:6px 0 12px}
+.dw-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--y),var(--pink))}
+.dw-achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.dw-a{border:2px solid var(--line);border-radius:12px;padding:8px;background:rgba(0,0,0,.15);font:600 12px/1.35 var(--font);color:var(--mute)}
+.dw-a b{display:block;color:var(--tx);font:800 13px var(--font)}.dw-a .ic{font-size:20px;float:right;filter:grayscale(1);opacity:.4}
+.dw-a.got{border-color:var(--y);background:rgba(255,216,61,.08)}.dw-a.got .ic{filter:none;opacity:1}
+.dw-a em{display:block;font-style:normal;color:var(--cyan);margin-top:3px;font-weight:800}
+.dw-rec{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font:700 13px var(--font)}.dw-rec b{font:400 16px "Lilita One";color:var(--y);text-align:right}
+.dw-daily{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:var(--r,14px);box-shadow:5px 5px 0 #000;padding:10px 14px;margin-bottom:14px}
+.dw-daily .ic{font-size:28px}.dw-daily b{display:block;font:400 20px "Lilita One";color:var(--y)}.dw-daily span{color:var(--tx2);font-weight:700;font-size:14px}
+.dw-daily .btn{margin-left:auto}.dw-daily.done{box-shadow:5px 5px 0 #000,0 0 0 3px var(--lime)}
+.dw-look{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;grid-column:1/-1}
+.dw-opt{position:relative;border:3px solid var(--ink);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--chipBg);padding:0;text-align:left;color:var(--tx)}
+.dw-opt .pv{height:52px;display:grid;place-items:center;background-size:cover;background-position:center}
+.dw-opt span{display:block;font:800 11px var(--font);padding:4px 6px}
+.dw-opt.on{box-shadow:0 0 0 3px var(--y)}
+.dw-opt.lock{cursor:not-allowed}.dw-opt.lock .pv{filter:grayscale(1) brightness(.45)}.dw-opt.lock:after{content:"🔒";position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:18px}
+.dw-opt small{display:block;padding:0 6px 5px;font:700 10px/1.2 var(--font);color:var(--mute)}
+.dw-vs{position:fixed;inset:0;z-index:260;display:grid;place-items:center;background:rgba(10,8,16,.75);padding:14px}
+.dw-keyc{cursor:pointer}.dw-keyc:hover{outline:2px solid var(--y)}.dw-keyc.wait{background:var(--y)!important;color:var(--ink)!important;animation:dwBlink .6s steps(2) infinite}
+@keyframes dwBlink{50%{opacity:.5}}
 </style>
 <section class="sec dw-launch" id="play" style="--c:var(--y)"><div class="wrap">
  <div class="sec-head"><div class="num">▶</div><h2><span data-i="Pick a demo">Pick a demo</span> <span class="tag" id="dwDone">0 / 14 visited</span></h2><p data-i="Every demo starts the moment you scroll to it. Jump straight to one here, or scroll through them all.">Every demo starts the moment you scroll to it. Jump straight to one here, or scroll through them all.</p></div>
+ <div id="dwDaily"></div>
  <div class="dw-lg" id="dwGrid"></div>
 </div></section>
 
@@ -1074,11 +1144,11 @@ const K = (...k) => k, SECS = [
     tip: 'Equip gear in section 03 and Kit fights with it here. The Frost Spear gives her reach.',
     how: ['Kit is a tiny stick skeleton. Every frame, code draws thick strokes along her bones onto a 32×32 grid, adds light and shadow, then traces a dark outline around the result.', [['Skeleton', 'bones + angles'], ['Pixels', '32×32 grid'], ['Shade', 'light + outline'], ['Scale', 'crisp 8× zoom']]] },
   { id: 'ui', st: '#gw', name: 'Game UI', tag: 'RPG menu', c: '#4fe3ff',
-    kb: [[K('←', '↑', '→', '↓'), 'Move'], [K('Enter'), 'Pick up or place'], [K('E'), 'Use or equip'], [K('1', '4'), 'Switch tabs']], pad: [[K('D-pad'), 'Move'], [K('A'), 'Pick up or place'], [K('LB', 'RB'), 'Switch tabs']], touch: [[K('Drag'), 'Move items'], [K('Double-tap'), 'Use or equip'], [K('Tabs'), 'Inventory, skills, shop, settings']],
+    kb: [[K('←', '↑', '→', '↓'), 'Move'], [K('Enter'), 'Pick up or place'], [K('E'), 'Use or equip'], [K('1–4'), 'Switch tabs']], pad: [[K('D-pad'), 'Move'], [K('A'), 'Pick up or place'], [K('LB', 'RB'), 'Switch tabs']], touch: [[K('Drag'), 'Move items'], [K('Double-tap'), 'Use or equip'], [K('Tabs'), 'Inventory, skills, shop, settings']],
     tip: 'Drag items onto Kit to equip them. The shopkeeper will happily take your gold.',
     how: ['This whole menu is ordinary web page elements: buttons, grids and text. Your stats, items and gold are saved together, and the pixel art icons and shopkeeper are drawn by code.', [['Items', 'data'], ['Grid', 'HTML + CSS'], ['Drag', 'pointer events'], ['Save', 'shared with 02']]] },
   { id: 'sound', st: '#deck', name: 'Music', tag: 'Synth song', c: '#9dff5c',
-    kb: [[K('A', 'K'), 'Play the synth'], [K('W', 'E', 'T', 'Y', 'U'), 'Sharps'], [K('Z', 'X'), 'Octave down / up']], pad: [], touch: [[K('Tap'), 'Pads, keys and drum cells']],
+    kb: [[K('A–K'), 'Play the synth'], [K('W', 'E', 'T', 'Y', 'U'), 'Sharps'], [K('Z', 'X'), 'Octave down / up']], pad: [], touch: [[K('Tap'), 'Pads, keys and drum cells']],
     tip: 'Press play, then click drum cells to change the beat while it plays.',
     how: ['No audio files here. Each drum hit, bass note and synth chord is built from oscillators and noise as it plays, scheduled a fraction of a second ahead so nothing stutters.', [['Notes', 'song data'], ['Synth', 'oscillators'], ['Mix', 'reverb, echo'], ['Speakers', 'Web Audio']]] },
   { id: 'shader', st: '#fxStage', name: 'Shaders', tag: 'GPU art', c: '#8b6bff', canvas: '#fx',
@@ -1106,7 +1176,7 @@ const K = (...k) => k, SECS = [
     tip: 'Open a second window of this page to add player 2, it works like couch co-op.',
     how: ['A second CPU thread moves every enemy and checks every hit, while the page only draws. The graphics chip then draws thousands of enemies in three calls.', [['Worker', 'enemy brains'], ['Grid', 'fast collisions'], ['Instancing', '3 draw calls'], ['Glow', 'bloom']]] },
   { id: 'voxel', st: '#vxStage', name: 'Block World', tag: 'Endless', c: '#9dff5c', three: true, photo: true, pause: true, rot: true, restart: () => { const R = window.VX && VX.R; if (R) R.P.spawned = false; },
-    kb: [[K('W', 'A', 'S', 'D'), 'Walk'], [K('Mouse'), 'Look'], [K('Space'), 'Jump'], [K('Shift'), 'Sprint'], [K('Left click'), 'Dig'], [K('Right click'), 'Place'], [K('1', '9'), 'Pick a block'], [K('F'), 'Fly']], pad: [[K('Left stick'), 'Walk'], [K('Right stick'), 'Look'], [K('A'), 'Jump'], [K('RT'), 'Dig'], [K('LT'), 'Place'], [K('LB', 'RB'), 'Pick a block'], [K('Y'), 'Fly']], touch: [[K('Stick'), 'Walk'], [K('Drag right side'), 'Look'], [K('DIG', 'PLACE'), 'Build'], [K('JUMP', 'FLY'), 'Move']],
+    kb: [[K('W', 'A', 'S', 'D'), 'Walk'], [K('Mouse'), 'Look'], [K('Space'), 'Jump'], [K('Shift'), 'Sprint'], [K('Left click'), 'Dig'], [K('Right click'), 'Place'], [K('1–9'), 'Pick a block'], [K('F'), 'Fly']], pad: [[K('Left stick'), 'Walk'], [K('Right stick'), 'Look'], [K('A'), 'Jump'], [K('RT'), 'Dig'], [K('LT'), 'Place'], [K('LB', 'RB'), 'Pick a block'], [K('Y'), 'Fly']], touch: [[K('Stick'), 'Walk'], [K('Drag right side'), 'Look'], [K('DIG', 'PLACE'), 'Build'], [K('JUMP', 'FLY'), 'Move']],
     tip: 'Your builds are saved in this browser. Press F to fly and get a view of everything you made.',
     how: ['The world is split into 16×16 columns called chunks. A background thread invents each one from noise (hills, caves, trees), turns only the visible faces into a mesh, and hands it back.', [['Noise', 'terrain + caves'], ['Chunk', '16×16×64'], ['Mesh', 'visible faces + AO'], ['Save', 'your edits']]] },
   { id: 'rhythm', st: '#rhStage', name: 'Beat Drive', tag: 'Rhythm', c: '#8b6bff', three: true, photo: true, rot: true, restart: () => { const R = window.RH && RH.R; R && R.mode !== 'menu' && R.start(); },
@@ -1151,13 +1221,23 @@ function snap(s) { if (s.r) { s.snapReq = true; if (s.hold || s.photoOn) renderO
 function renderOnce(s) { if (s.scene && s.cam && s.r) s.r.render(s.scene, s.photoOn ? s.pc : s.cam); }
 function overlay(s, kind) { let o = s.stage.querySelector('.dw-ov'); if (!o) { o = el('div', 'dw-ov'); s.stage.append(o); o.addEventListener('pointerdown', e => { if (e.target === o) closeOv(s); e.stopPropagation(); }); o.addEventListener('keydown', e => e.stopPropagation()); }
   if (o.classList.contains('on') && o.dataset.k === kind) return closeOv(s); o.dataset.k = kind; o.innerHTML = kind === 'help' ? helpHTML(s) : howHTML(s); if (!o.classList.contains('on')) s.ovWasHold = s.hold; o.classList.add('on'); setHold(s, true);
-  o.querySelector('.x').onclick = () => closeOv(s); o.querySelectorAll('.dw-tabs button').forEach(b => b.onclick = () => { o.innerHTML = helpHTML(s, b.dataset.m); overlay.wire(s, o); }); overlay.wire(s, o); }
-overlay.wire = (s, o) => { o.querySelector('.x').onclick = () => closeOv(s); o.querySelectorAll('.dw-tabs button').forEach(b => b.onclick = () => { o.innerHTML = helpHTML(s, b.dataset.m); overlay.wire(s, o); }); };
+  overlay.wire(s, o); }
+overlay.wire = (s, o) => { o.querySelectorAll('.dw-keyc').forEach(c => c.onclick = e => { e.stopPropagation(); o.querySelectorAll('.dw-keyc').forEach(x => x.classList.remove('wait')); c.classList.add('wait'); c.textContent = 'Press a key…'; waitKey = { s, orig: c.dataset.orig === 'space' ? ' ' : c.dataset.orig }; }); const rk = o.querySelector('[data-act=rk]'); if (rk) rk.onclick = e => { e.stopPropagation(); delete remaps[s.id]; LS.set('dw-keys', remaps); o.innerHTML = helpHTML(s, 'kb'); overlay.wire(s, o); }; o.querySelector('.x').onclick = () => closeOv(s); o.querySelectorAll('.dw-tabs button').forEach(b => b.onclick = () => { o.innerHTML = helpHTML(s, b.dataset.m); overlay.wire(s, o); }); };
 function closeOv(s) { const o = s.stage.querySelector('.dw-ov'); if (o) o.classList.remove('on'); if (!s.ovWasHold) setHold(s, false); s.stage.focus({ preventScroll: true }); }
 const MODES = { kb: 'Keyboard & mouse', pad: 'Controller', touch: 'Touch' };
+const REMAP = ['sprite', 'drive', 'island', 'swarm', 'voxel', 'rhythm', 'flight'], remaps = LS.get('dw-keys', {});
+const KEYOF = { Space: ' ', Espacio: ' ', '←': 'arrowleft', '→': 'arrowright', '↑': 'arrowup', '↓': 'arrowdown', Shift: 'shift', Ctrl: 'control', Esc: 'escape', Enter: 'enter' };
+const keyOf = d => KEYOF[d] || (d.length === 1 ? d.toLowerCase() : null), showKey = k => ({ ' ': 'Space', arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', shift: 'Shift', control: 'Ctrl', escape: 'Esc', enter: 'Enter' }[k] || k.toUpperCase());
+let waitKey = null; const synth = new WeakSet();
+function remapEv(e) { if (synth.has(e)) return; const k = e.key.toLowerCase();
+  if (waitKey) { if (e.type !== 'keydown') return; e.preventDefault(); e.stopImmediatePropagation(); const { s, orig } = waitKey; waitKey = null; if (k !== 'escape') { (remaps[s.id] = remaps[s.id] || {})[orig] = k; LS.set('dw-keys', remaps); } const o = s.stage.querySelector('.dw-ov'); if (o) { o.innerHTML = helpHTML(s, 'kb'); overlay.wire(s, o); } return; }
+  const s = SECS.find(x => x.stage && x.stage.contains(e.target)); if (!s || !remaps[s.id]) return; const m = remaps[s.id], orig = Object.keys(m).find(o => m[o] === k && o !== k); if (!orig) return;
+  e.preventDefault(); e.stopImmediatePropagation(); const ev = new KeyboardEvent(e.type, { key: orig === ' ' ? ' ' : orig.length === 1 ? orig : orig.replace(/^./, c => c.toUpperCase()).replace(/^Arrow(\w)/, (a, c) => 'Arrow' + c.toUpperCase()), repeat: e.repeat, bubbles: true, cancelable: true }); synth.add(ev); e.target.dispatchEvent(ev); }
+addEventListener('keydown', remapEv, true); addEventListener('keyup', remapEv, true);
 function helpHTML(s, m) { m = m || (s[inputMode] && s[inputMode].length ? inputMode : 'kb'); const tabs = Object.keys(MODES).filter(k => s[k] && s[k].length).map(k => `<button data-m="${k}" class="${k === m ? 'on' : ''}">${MODES[k]}</button>`).join('');
-  const rows = (s[m] || []).map(([ks, d]) => `<div class="k">${ks.map(k => `<b class="${m === 'pad' ? 'pad' : m === 'touch' ? 'tch' : ''}">${k}</b>`).join('')}</div><div>${d}</div>`).join('');
-  return `<div class="dw-card"><button class="x" aria-label="Close">✕</button><h3>How to play · ${s.name}</h3><div class="dw-tabs">${tabs}</div><div class="dw-keys">${rows}</div><div class="dw-tip-l">💡 ${s.tip}</div></div>`; }
+  const can = m === 'kb' && REMAP.includes(s.id), map = remaps[s.id] || {};
+  const rows = (s[m] || []).map(([ks, d]) => `<div class="k">${ks.map(k => { const o = can ? keyOf(k) : null; const nk = o && map[o]; return `<b class="${m === 'pad' ? 'pad' : m === 'touch' ? 'tch' : ''} ${o ? 'dw-keyc' : ''}" ${o ? `data-orig="${o === ' ' ? 'space' : o}" title="Click to change"` : ''}>${nk ? showKey(nk) + ' <small style="opacity:.6">(' + k + ')</small>' : k}</b>`; }).join('')}</div><div>${d}</div>`).join('');
+  return `<div class="dw-card"><button class="x" aria-label="Close">✕</button><h3>How to play · ${s.name}</h3><div class="dw-tabs">${tabs}</div><div class="dw-keys">${rows}</div>${can ? `<div class="dw-tip-l">⌨️ Click any key above to change it, then press the new key. ${Object.keys(map).length ? '<button class="btn" data-act="rk" style="font-size:12px;padding:3px 8px;margin-left:6px">Reset keys</button>' : ''}</div>` : ''}<div class="dw-tip-l">💡 ${s.tip}</div></div>`; }
 function howHTML(s) { const [t, steps] = s.how; const flow = steps.map(([a, b], i) => (i ? '<div class="ar"><i></i></div>' : '') + `<div class="st" style="--c2:${['#4fe3ff', '#ffd83d', '#ff5ea8', '#9dff5c'][i % 4]}"><b>${a}</b>${b}</div>`).join('');
   return `<div class="dw-card dw-how"><button class="x" aria-label="Close">✕</button><h3>How it works</h3><p>${t}</p><div class="dw-flow">${flow}</div></div>`; }
 function toolbar(s) { if (!s.stage) return; const tb = el('div', 'dw-tb'), mini = el('div', 'dw-mini'); const B = (ic, label, fn, box = tb) => { const b = el('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = svg(ic) + (box === tb ? `<span>${label}</span>` : ''); b.onclick = e => { e.stopPropagation(); fn(b); }; box.append(b); return b; };
@@ -1170,7 +1250,7 @@ function toolbar(s) { if (!s.stage) return; const tb = el('div', 'dw-tb'), mini 
 // ---------- photo mode: freeze the demo, hide the HUD, fly a free camera, snap
 function photo(s, on) { if (on && !(s.scene && s.cam)) { toast(s, 'Photo mode is ready once the demo is running.'); return; }
   s.photoOn = on; s.stage.classList.toggle('dw-photo', on); let ui = s.stage.querySelector('.dw-photo-ui');
-  if (on) { if (!ui) { ui = el('div', 'dw-photo-ui'); ui.innerHTML = '<span>Drag to look · W A S D move · wheel zoom</span><button class="snap">📸 Snap</button><button class="alt done">Done</button>'; s.stage.append(ui); ui.querySelector('.snap').onclick = e => { e.stopPropagation(); s.snapReq = true; renderOnce(s); }; ui.querySelector('.done').onclick = e => { e.stopPropagation(); photo(s, false); }; ui.addEventListener('pointerdown', e => e.stopPropagation()); }
+  if (on) { if (!ui) { ui = el('div', 'dw-photo-ui'); ui.innerHTML = '<span>Drag to look · W A S D move · wheel zoom</span><button class="snap">📸 Snap</button><button class="alt done">Done</button>'; s.stage.append(ui); ui.querySelector('.snap').onclick = e => { e.stopPropagation(); s.snapReq = true; renderOnce(s); DW.ev && DW.ev('photo'); }; ui.querySelector('.done').onclick = e => { e.stopPropagation(); photo(s, false); }; ui.addEventListener('pointerdown', e => e.stopPropagation()); }
     const c = s.cam.clone(); c.aspect = s.cam.aspect; c.updateProjectionMatrix(); const e = new THREE.Euler().setFromQuaternion(s.cam.quaternion, 'YXZ'); s.pc = c; s.pk = {}; s.py = e.y; s.pp = e.x; s.stage.focus({ preventScroll: true }); try { audio.hush(true); } catch (er) {} photoLoop(s); }
   else { try { audio.hush(!!s.hold); } catch (er) {} } }
 function photoLoop(s) { let last = performance.now(); const f = now => { if (!s.photoOn) return; requestAnimationFrame(f); const dt = Math.min(0.05, (now - last) / 1000); last = now; const c = s.pc, k = s.pk, sp = (k.shift ? 24 : 6) * dt * Math.max(1, c.position.length() / 60);
@@ -1197,23 +1277,23 @@ const SLEEPY = ['physics', 'island', 'particles', 'swarm', 'voxel', 'rhythm', 's
 const far = new IntersectionObserver(es => { for (const e of es) { const s = SEC[e.target.dataset.dw]; if (!s || !SLEEPY.includes(s.id)) continue; clearTimeout(s.sleepT);
     if (e.isIntersecting) { if (s.asleep && s.r) { s.asleep = false; try { s.r.forceContextRestore(); } catch (er) {} } } else if (s.r && !s.asleep) s.sleepT = setTimeout(() => { if (s.photoOn) return; try { s.r.forceContextLoss(); s.asleep = true; } catch (er) {} }, 20000); } }, { rootMargin: '150% 0px' });
 // ---------- settings
-function save() { LS.set('dw-settings', S); }
+const EXT = []; function save() { LS.set('dw-settings', S); }
 function apply() { document.documentElement.classList.toggle('dw-reduced', !!S.reduced); document.documentElement.classList.toggle('dw-big', !!S.big); try { audio.vols(S.vol, S.music, S.sfx); } catch (e) {} $('.dw-fps') && $('.dw-fps').classList.toggle('on', !!S.fps); SECS.forEach(applyRatio); }
-function settings() { let m = $('.dw-modal'); if (!m) { m = el('div', 'dw-modal'); document.body.append(m); m.addEventListener('pointerdown', e => { if (e.target === m) m.classList.remove('on'); }); }
+function settings() { let m = $('.dw-modal.dwset'); if (!m) { m = el('div', 'dw-modal dwset'); document.body.append(m); m.addEventListener('pointerdown', e => { if (e.target === m) m.classList.remove('on'); }); }
   const R = (k, label, sub, min, max, step) => `<label>${label}<small>${sub}</small></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}">`, T = (k, label, sub) => `<label>${label}<small>${sub}</small></label><div class="dw-sw ${S[k] ? 'on' : ''}" data-k="${k}" role="switch" tabindex="0" aria-checked="${!!S[k]}"></div>`;
   m.innerHTML = `<div class="dw-card"><button class="x" aria-label="Close">✕</button><h3>Settings</h3><div class="dw-set">
    <div class="dw-sec-t">Sound</div>${R('vol', 'Master volume', 'Everything on the page', 0, 1, 0.05)}${R('music', 'Music', '"Night Drive" and the rhythm game', 0, 1, 0.05)}${R('sfx', 'Sound effects', 'Engines, hits, coins, explosions', 0, 1, 0.05)}
    <div class="dw-sec-t">Graphics</div><label>Quality<small>Low is smoother on Chromebooks and phones. Some effects switch after a reload.</small></label><div class="dw-seg" data-k="quality">${['auto', 'high', 'low'].map(q => `<button data-v="${q}" class="${S.quality === q ? 'on' : ''}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div>${T('fps', 'FPS meter', 'Frame rate, draw calls and memory in the corner')}
    <div class="dw-sec-t">Controls</div>${R('sens', 'Look sensitivity', 'Block World, photo mode and other mouse look', 0.3, 2.5, 0.05)}${T('invert', 'Invert up / down', 'For mouse look and the plane’s pitch')}${T('haptics', 'Vibration', 'Little buzzes when you tap buttons on a phone')}
    <div class="dw-sec-t">Comfort</div>${T('reduced', 'Reduced motion', 'No camera shake, softer flashes, fewer animations')}${T('big', 'Bigger text', 'Larger descriptions, buttons and help')}
-   <div class="dw-sec-t">Data</div><label>Tips<small>Show the first-time tip on every demo again</small></label><div class="dw-seg"><button data-act="tips">Show tips again</button></div>
+   ${EXT.map(x => x.html()).join('')}<div class="dw-sec-t">Data</div><label>Tips<small>Show the first-time tip on every demo again</small></label><div class="dw-seg"><button data-act="tips">Show tips again</button></div>
   </div></div>`;
   m.querySelector('.x').onclick = () => m.classList.remove('on');
   m.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { S[i.dataset.k] = +i.value; apply(); save(); });
   m.querySelectorAll('.dw-sw').forEach(sw => { const flip = () => { const k = sw.dataset.k; S[k] = !S[k]; sw.classList.toggle('on', S[k]); sw.setAttribute('aria-checked', S[k]); apply(); save(); }; sw.onclick = flip; sw.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
   m.querySelectorAll('.dw-seg[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; S[k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (k === 'quality' && S.quality !== 'auto') try { car3d.quality(S.quality, true); car3d.ui && car3d.ui.sync && car3d.ui.sync(); } catch (e) {} apply(); save(); });
   m.querySelector('[data-act=tips]').onclick = e => { for (const k in seenTips) delete seenTips[k]; LS.set('dw-tips', seenTips); e.target.textContent = 'Done!'; };
-  m.classList.add('on'); m.querySelector('.x').focus(); }
+  EXT.forEach(x => x.wire && x.wire(m)); m.classList.add('on'); m.querySelector('.x').focus(); }
 // ---------- FPS meter
 const fpsEl = el('div', 'dw-fps'); fpsEl.innerHTML = '<div id="dwFpsT"></div><canvas width="300" height="56"></canvas>'; document.body.append(fpsEl); const fpsHist = []; let pageF = 0;
 (function tick() { requestAnimationFrame(tick); pageF++; })();
@@ -1255,7 +1335,7 @@ SECS.forEach(s => { if (!s.el) return; s.el.dataset.dw = s.id; if (s.stage) s.st
 paintLauncher(); apply(); addEventListener('pointerdown', () => { try { audio.vols(S.vol, S.music, S.sfx); } catch (e) {} }, { once: true, capture: true });
 // the 2D demos have no WebGL renderer, so their launcher pictures come straight from their canvases
 setInterval(() => { const s = active; if (!s || s.r || !s.canvas) return; const c = document.querySelector(s.canvas); if (c && c.width) { s.canvasPixel = s.id === 'sprite'; thumb(s, c); } }, 7000);
-return { S, LS, gl, safe, paused, key, SEC, SECS, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
+return { ev() {}, on() {}, S, LS, gl, safe, paused, key, SEC, SECS, ext: EXT, settings, get active() { return active; }, mot: (k = 0) => S.reduced ? k : 1, raw(id, canvas) { const s = SEC[id]; if (s && s.snapRaw) { s.snapRaw = false; download(canvas, s); } }, toast: (id, t) => SEC[id] && toast(SEC[id], t), get input() { return inputMode; } };
 })();
 window.DW = DW;
 
@@ -1762,7 +1842,7 @@ function cloneCar() {
 }
 for (const p of parts) if (p.base.lengthSq() === 0) p.base = p.mesh.position.clone();
 setSpoiler('Lip'); setPlate('DRIFT 01'); setTint(0.45);
-return { get version() { return version; }, get paintColor() { return paint.color; }, ENGINES, engineVoice, rev, setEngine, setSpoiler, SPOIL, setRimStyle, RIM_STYLES, setTint, setHeadColor, setUnder, setPlate, setRide, cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(triCount); }, get parts() { return parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
+return { get target() { return controls.target; }, get version() { return version; }, get paintColor() { return paint.color; }, ENGINES, engineVoice, rev, setEngine, setSpoiler, SPOIL, setRimStyle, RIM_STYLES, setTint, setHeadColor, setUnder, setPlate, setRide, cloneCar, WR, stripes(v) { stripes.forEach(m => m.visible = v); S.stripes = v; }, quality: q => quality(q), isLow, onScreen: () => visible, setEnv, setLights, setXray, setFinish, setColor, setRim, setCaliper, view, S, ui, get tris() { return Math.round(triCount); }, get parts() { return parts.length; }, steer(v) { S.steerT = v; }, drive(v) { S.drive = v; }, explode(v) { S.explodeT = v ? 1 : 0; } };
 })();
 
 // ---------- car control panel
@@ -1771,7 +1851,7 @@ return { get version() { return version; }, get paintColor() { return paint.colo
   function group(id, items, onPick, swatch) {
     const g = $(id); items.forEach((it, i) => {
       const b = el('button', swatch ? 'sw' : 'btn'); if (swatch) { b.style.background = it[1]; b.title = it[0]; b.setAttribute('aria-label', it[0]); } else b.textContent = it[0];
-      b.onclick = () => { $$(id + ' > *').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(it); };
+      b.onclick = () => { $$(id + ' > *').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(it); DW.ev('car', id); };
       if (i === (it.def ? i : 0) && !g.querySelector('.on')) b.classList.add('on'); g.append(b);
     });
   }
@@ -2026,7 +2106,7 @@ function bossUpdate(dt) { const b = boss, D = b.D; b.t += dt; b.flash -= dt; b.f
   if (D.kind === 'charger') { if (b.st === 'fight' && b.t > 1.3) { b.st = 'wind'; b.t = 0; } if (b.st === 'wind') { b.x -= b.face * 8 * dt; if (b.t > 0.5) { b.st = 'charge'; b.t = 0; b.vx = b.face * 210; sfx('swing', 0.5); } } if (b.st === 'charge') { b.x += b.vx * dt; if (b.t > 0.9 || b.x < lockL + 30 || b.x > lockR - 30) { b.st = 'fight'; b.t = 0; b.x = clamp(b.x, lockL + 30, lockR - 30); shake = 0.3 * DW.mot(); sfx('punch', 0.6); if (D.throws) for (let k = -1; k <= 1; k++) shots.push({ x: b.x, y: b.y - 40, vx: -b.face * (90 + k * 40), vy: -200 - k * 50, t: 0, kind: D.throws, enemy: true, dmg: 14 }); } } }
   if (D.kind === 'flyer') { b.x = lerp(lockL, lockR, 0.5) + Math.sin(b.t * 0.7) * (lockR - lockL) * 0.38; b.y = GROUND - 80 + Math.sin(b.t * 2.1) * 25; if (Math.floor(b.t * 1.2) !== Math.floor((b.t - dt) * 1.2)) { shots.push({ x: b.x, y: b.y, vx: (pl.x - b.x) * 0.9, vy: -40, t: 0, kind: D.throws, enemy: true, dmg: 12 }); sfx('laser', 0.25); } if (b.t % 6 > 4.5) { b.y = lerp(b.y, pl.y - 10, 0.5); } }
   if (Math.abs(pl.x - b.x) < b.w / 2 + 4 && pl.y > b.y - b.h && pl.y - 26 < b.y) hit(18);
-  if (b.hp <= 0) { const a = b.a; bossDone[Math.floor(a.x0 / BLEN)] = true; banner = 'BOSS DEFEATED!'; bannerT = 2.5; shake = 0.5 * DW.mot(); sfx('levelup', 0.6); for (let i = 0; i < 40; i++) burst(b.x, b.y - 30, 3, [23, 9, 28, 7], 260, 200, 1.2); for (let i = 0; i < 18; i++) coins.push({ x: b.x + (Math.random() - 0.5) * 40, y: b.y - 40, got: 0, vy: -220 - Math.random() * 120, vx: (Math.random() - 0.5) * 220, loose: true }); boss = null; lockL = -1e9; lockR = 1e9; if (a.b === 4) loopN++; } }
+  if (b.hp <= 0) { const a = b.a; bossDone[Math.floor(a.x0 / BLEN)] = true; DW.ev('boss', { i: Math.floor(a.x0 / BLEN) }); banner = 'BOSS DEFEATED!'; bannerT = 2.5; shake = 0.5 * DW.mot(); sfx('levelup', 0.6); for (let i = 0; i < 40; i++) burst(b.x, b.y - 30, 3, [23, 9, 28, 7], 260, 200, 1.2); for (let i = 0; i < 18; i++) coins.push({ x: b.x + (Math.random() - 0.5) * 40, y: b.y - 40, got: 0, vy: -220 - Math.random() * 120, vx: (Math.random() - 0.5) * 220, loose: true }); boss = null; lockL = -1e9; lockR = 1e9; if (a.b === 4) loopN++; } }
 // ---------- per step
 let gearT = 0, gear = WEAP.rusty;
 function update(dt) {
@@ -2158,13 +2238,14 @@ function sheet() {
 }
 function palette() { const p = $('#spPal'); p.innerHTML = ''; PAL.slice(1).forEach(h => { const i = el('i'); i.style.background = h; i.title = h; p.append(i); }); }
 const nFrames = sheet(); palette(); countUp($('#stFrames'), nFrames);
-Object.keys(SKINS).forEach((k, i) => { const b = el('button', 'btn' + (i ? '' : ' on'), k); b.onclick = () => { skin = SKINS[k]; $$('#spPals .btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); sheet(); }; $('#spPals').append(b); });
+function skinBtn(k, i, unl) { const b = el('button', 'btn' + (i ? '' : ' on'), k); if (unl) { b.dataset.unl = k; b.style.boxShadow = '0 0 0 2px var(--y)'; b.title = k + ' (unlocked)'; } b.onclick = () => { skin = SKINS[k]; $$('#spPals .btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); sheet(); }; $('#spPals').append(b); }
+Object.keys(SKINS).forEach((k, i) => skinBtn(k, i));
 // loop at a fixed 60 Hz step, only while visible
 let vis = false, last = 0, acc = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (!vis) { live = false; stage.classList.remove('live'); } }), { threshold: 0.05 }).observe(stage);
 function loop(t) { requestAnimationFrame(loop); if (!vis || DW.paused('sprite')) { last = t; return; } acc += Math.min(0.1, (t - last) / 1000); last = t; let steps = 0; while (acc >= 1 / 60 && steps < 5) { update(1 / 60); acc -= 1 / 60; steps++; } const fi = render(); zoom(fi); }
 requestAnimationFrame(loop);
-return { pl, keys, press, rel, PAL, setLive(v) { live = v; }, frame(anim, f, t) { drawFrame(anim, f, null, t); toImage(fimg, false); fctx.putImageData(fimg, 0, 0); return fcv; }, get skin() { return skin; } };
+return { addSkin(k, d) { if (SKINS[k]) return; SKINS[k] = d; skinBtn(k, 1, true); }, pl, keys, press, rel, PAL, setLive(v) { live = v; }, frame(anim, f, t) { drawFrame(anim, f, null, t); toImage(fimg, false); fctx.putImageData(fimg, 0, 0); return fcv; }, get skin() { return skin; } };
 })();
 
 // =====================================================================
@@ -2511,7 +2592,7 @@ const shop = (() => {
     const stackable = !it.slot, ex = stackable && bag.find(r => r && r.id === id), free = bag.indexOf(null);
     if (!ex && free < 0) { speak('Your backpack is stuffed! Sell something first.', 'sad'); return ui('error'); }
     money('#gold', st8.gold, st8.gold -= p); if (ex) ex.q++; else bag[free] = { id, q: 1, nw: true }; stock[id]--; render(); list();
-    speak([`A fine choice! Enjoy your ${it.n}.`, 'Pleasure doing business!', `${it.n}, wrapped and ready!`, 'Ka-ching! Thank you kindly.'][(Math.random() * 4) | 0], 'happy'); ui('cash'); toast(`Bought <b style="color:${RAR[it.r][1]}">${it.n}</b> for ${p} gold`, RAR[it.r][1], it.ic); }
+    speak([`A fine choice! Enjoy your ${it.n}.`, 'Pleasure doing business!', `${it.n}, wrapped and ready!`, 'Ka-ching! Thank you kindly.'][(Math.random() * 4) | 0], 'happy'); ui('cash'); DW.ev('buy', id); toast(`Bought <b style="color:${RAR[it.r][1]}">${it.n}</b> for ${p} gold`, RAR[it.r][1], it.ic); }
   function sell(i) { const r = bag[i]; if (!r) return; const it = ITEMS[r.id], p = Math.round((PRICE[r.id] || 20) * 0.4); money('#gold', st8.gold, st8.gold += p); r.q--; if (r.q <= 0) bag[i] = null; if (stock[r.id] != null) stock[r.id]++; render(); list();
     speak(it.r === 'legendary' ? `A ${it.n}?! Are you SURE? ...Deal!` : `${p} gold for the ${it.n}. Fair's fair.`, 'happy'); ui('coin'); }
   $$('.shop-tabs .btn').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('.shop-tabs .btn').forEach(x => x.classList.toggle('on', x === b)); list(); ui('click'); speak(mode === 'buy' ? 'Have a look at my wares!' : "Let's see what you've got."); });
@@ -2745,7 +2826,7 @@ const ui = (() => {
   SECTIONS.forEach(([n, c], i) => { const b = el('button', null, n); b.style.background = c; b.onclick = () => { seek(i); if (!playing) play(true); }; arr.insertBefore(b, ph); });
   // drum grid
   const g16 = $('#grid16'), cells = {}, ROWC = { Kick: '#ff5ea8', Snare: '#ffd83d', Hat: '#4fe3ff', Open: '#9dff5c' };
-  for (const row in DRUMS) { const lab = el('span', null, row); g16.append(lab); cells[row] = DRUMS[row].map((v, i) => { const c = el('button', 'cell' + (v ? ' on' : '')); c.style.setProperty('--c2', ROWC[row]); c.setAttribute('aria-label', row + ' step ' + (i + 1)); c.onclick = () => { DRUMS[row][i] ^= 1; c.classList.toggle('on', !!DRUMS[row][i]); if (DRUMS[row][i] && ac) { init(); const t = ac.currentTime; row === 'Kick' ? I.kick(t, 1, chans.Drums.g) : row === 'Snare' ? I.snare(t, 1, chans.Drums.g) : I.hat(t, 1, chans.Drums.g, row === 'Open'); } }; g16.append(c); return c; }); cells[row].lab = lab; }
+  for (const row in DRUMS) { const lab = el('span', null, row); g16.append(lab); cells[row] = DRUMS[row].map((v, i) => { const c = el('button', 'cell' + (v ? ' on' : '')); c.style.setProperty('--c2', ROWC[row]); c.setAttribute('aria-label', row + ' step ' + (i + 1)); c.onclick = () => { DRUMS[row][i] ^= 1; DW.ev('drum'); c.classList.toggle('on', !!DRUMS[row][i]); if (DRUMS[row][i] && ac) { init(); const t = ac.currentTime; row === 'Kick' ? I.kick(t, 1, chans.Drums.g) : row === 'Snare' ? I.snare(t, 1, chans.Drums.g) : I.hat(t, 1, chans.Drums.g, row === 'Open'); } }; g16.append(c); return c; }); cells[row].lab = lab; }
   // mixer strips with faders and live meters
   const strips = {}, SC = { Drums: '#ff5ea8', Bass: '#8b6bff', Pad: '#4fe3ff', Arp: '#9dff5c', Lead: '#ffd83d' };
   for (const n of ['Drums', 'Bass', 'Pad', 'Arp', 'Lead']) {
@@ -2947,7 +3028,7 @@ const ENVS = {
 };
 let envSel = 'Studio'; const envNow = ENVS.Studio.map(v => v.slice());
 { const g = el('div', 'grp'); g.id = 'fxEnv'; const SW = { Studio: '#ffd83d', Sunset: '#ff8a3d', Ocean: '#4fe3ff', Toxic: '#9dff5c', Ruby: '#ff3d5e', Mono: '#e6e6ea' };
-  for (const k in ENVS) { const b = el('button', 'sw' + (k === envSel ? ' on' : '')); b.style.background = SW[k]; b.title = k + ' studio'; b.setAttribute('aria-label', k + ' studio'); b.onclick = () => { envSel = k; [...g.children].forEach(x => x.classList.toggle('on', x === b)); }; g.append(b); }
+  for (const k in ENVS) { const b = el('button', 'sw' + (k === envSel ? ' on' : '')); b.style.background = SW[k]; b.title = k + ' studio'; b.setAttribute('aria-label', k + ' studio'); b.onclick = () => { envSel = k; DW.ev('env', k); [...g.children].forEach(x => x.classList.toggle('on', x === b)); }; g.append(b); }
   $('#fxStage .fx-bar').append(g); }
 function setScene(k) { const eg = $('#fxEnv'); if (eg) eg.style.display = k === 'chrome' ? '' : 'none'; scene = k; $('#fxTitle').textContent = SCENES[k][0]; $('#fxSub').textContent = SCENES[k][1]; $$('#fxScenes .btn').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 for (const k in SCENES) { const b = el('button', 'btn', SCENES[k][0]); b.dataset.k = k; b.onclick = () => setScene(k); $('#fxScenes').append(b); }
@@ -3027,7 +3108,7 @@ function build() {
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.75 })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
   const ballM = new THREE.MeshStandardMaterial({ color: 0x2b2540, metalness: 0.85, roughness: 0.25 }), ballG = new THREE.SphereGeometry(1, 24, 16), ballMeshes = [];
   const grabRing = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.13, 32), new THREE.MeshBasicMaterial({ color: 0x4fe3ff, depthTest: false })); grabRing.renderOrder = 9; grabRing.visible = false; scene.add(grabRing);
-  function setFlag(k) { flag = k; const g = flagC.getContext('2d'); g.clearRect(0, 0, FW, FH); FLAGS[k](g); tex.needsUpdate = true; $$('#clFlags button').forEach(b => b.classList.toggle('on', b.dataset.f === k)); }
+  function setFlag(k) { flag = k; DW.ev('flag', k); const g = flagC.getContext('2d'); g.clearRect(0, 0, FW, FH); FLAGS[k](g); tex.needsUpdate = true; $$('#clFlags button').forEach(b => b.classList.toggle('on', b.dataset.f === k)); }
   function index() { const I = []; const on = new Set(); for (const c of C) if (c.on) on.add(c.a * 4 + (c.b - c.a === 1 ? 0 : 1)); for (let j = 0; j < CH - 1; j++) for (let i = 0; i < CW - 1; i++) { const a = j * CW + i, b = a + 1, e = a + CW; if (on.has(a * 4) && on.has(a * 4 + 1) && on.has(e * 4) && on.has(b * 4 + 1)) I.push(a, e, b, b, e, e + 1); } geo.setIndex(I); dirty = false; }
   let W = 0, H = 0; const v3 = new THREE.Vector3();
   function proj(p) { v3.set(p.x, p.y, p.z).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H, v3.z]; }
@@ -3056,7 +3137,7 @@ stage.addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS' |
 stage.addEventListener('pointermove', e => { if (!R) return; const [sx, sy] = xy(e); pointer = [sx, sy]; if (mode === 'cut' && last && e.buttons) { cut(last[0], last[1], sx, sy); last = [sx, sy]; } });
 const up = () => { grabbed = []; last = null; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 function segX(a, b, c, d) { const r = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(r) < 1e-9) return false; const s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / r, t = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / r; return s >= 0 && s <= 1 && t >= 0 && t <= 1; }
-function cut(x0, y0, x1, y1) { let n = 0; for (const c of C) { if (!c.on) continue; const a = R.proj(P[c.a]), b = R.proj(P[c.b]); if (segX([x0, y0], [x1, y1], a, b)) { c.on = false; n++; } } if (n) { torn += n; dirty = true; try { SFX.play('swing', 0.25); } catch (e) {} } }
+function cut(x0, y0, x1, y1) { let n = 0; for (const c of C) { if (!c.on) continue; const a = R.proj(P[c.a]), b = R.proj(P[c.b]); if (segX([x0, y0], [x1, y1], a, b)) { c.on = false; n++; } } if (n) { torn += n; DW.ev('cut'); dirty = true; try { SFX.play('swing', 0.25); } catch (e) {} } }
 function throwBall(sx, sy) { const p = R.unproj(sx, sy, 3.2); balls.push({ x: p.x, y: p.y, z: 3.2, px: p.x, py: p.y + 0.01, pz: 3.2 + 0.17, r: 0.24, life: 7 }); if (balls.length > 12) balls.shift(); try { SFX.play('jump', 0.4); } catch (e) {} }
 function step(dt) {
   time += dt; const gy = -9.8 * grav * 2 * dt * dt, damp = 0.985, held = grabbed.length > 0;
@@ -3597,7 +3678,7 @@ function build() {
     // vertical: follow the ground, or fly when it drops away (the Moon)
     const g = MAP.gravity || 9.8, gy = MAP.height ? MAP.height(C.x, C.z) : 0;
     if (!C.air) { const vy = clamp((gy - C.y) / dt, -14, 14); if (MAP.gravity && C.vy > 1.5 && vy < C.vy - g * dt * 3) { C.air = true; C.airT = 0; } else { C.vy = C.vy * 0.5 + vy * 0.5; C.y = gy; } }
-    if (C.air) { C.vy -= g * dt; C.y += C.vy * dt; C.airT += dt; if (C.y <= gy) { const hard = -C.vy; C.y = gy; C.air = false; C.vy = 0; if (hard > 2) { C.shake = DW.mot() * Math.min(1, hard / 8); try { SFX.play('punch', Math.min(1, hard / 6)); } catch (e) {} rumble(Math.min(1, hard / 8)); for (let k = 0; k < 14; k++) puff({ x: C.x, z: C.z }, { x: C.vx, z: C.vz }, [0.6, 0.6, 0.58], gy + 0.2); if (C.airT > 1.2) banner(C.airT.toFixed(1) + 's of air!', 1100); } } }
+    if (C.air) { C.vy -= g * dt; C.y += C.vy * dt; C.airT += dt; if (C.y <= gy) { const hard = -C.vy; C.y = gy; C.air = false; if (live && C.airT > 0.5) DW.ev('air', { map: MAP.name, t: C.airT }); C.vy = 0; if (hard > 2) { C.shake = DW.mot() * Math.min(1, hard / 8); try { SFX.play('punch', Math.min(1, hard / 6)); } catch (e) {} rumble(Math.min(1, hard / 8)); for (let k = 0; k < 14; k++) puff({ x: C.x, z: C.z }, { x: C.vx, z: C.vz }, [0.6, 0.6, 0.58], gy + 0.2); if (C.airT > 1.2) banner(C.airT.toFixed(1) + 's of air!', 1100); } } }
     // walls on the circuit
     if (MAP.laps) { const p = MAP.pts[C.idx], n = MAP.nor[C.idx], off = (C.x - p.x) * n.x + (C.z - p.z) * n.z, lim = MAP.WALL - 1.05;
       if (Math.abs(off) > lim) { const s = Math.sign(off), push = Math.abs(off) - lim; C.x -= n.x * s * push; C.z -= n.z * s * push; const vn = C.vx * n.x + C.vz * n.z; if (vn * s > 0) impact(n.x * s, n.z * s, vn * s); } }
@@ -3607,7 +3688,7 @@ function build() {
       if (MAP.bounds) { C.x = clamp(C.x, -MAP.bounds, MAP.bounds); C.z = clamp(C.z, -MAP.bounds, MAP.bounds); } }
     const slip = Math.abs(vs), speed = Math.hypot(C.vx, C.vz);
     if (!air && slip > 3 && speed > 8 && C.surf === 'road') { C.drift += slip * dt * 12; C.driftShow = 1; } else if (C.drift > 0) { C.driftShow -= dt * 1.4; if (C.driftShow <= 0) { if (C.drift > 300) banner('+' + Math.round(C.drift) + ' drift!', 1200); C.drift = 0; } }
-    if (MAP.laps) { const N = MAP.N; if (C.idx > N * 0.45 && C.idx < N * 0.55) C.half = true; const prevIdx = C.prevIdx ?? C.idx; if (prevIdx > N * 0.9 && C.idx < N * 0.1 && C.half) { C.half = false; if (C.lapT > 5) { C.last = C.lapT; if (live && (!C.best || C.lapT < C.best)) { C.best = C.lapT; try { localStorage.setItem(bestKey(), C.best.toFixed(3)); } catch (e) {} banner('New best lap!'); try { SFX.play('levelup', 0.6); } catch (e) {} } else banner('Lap ' + (C.lap + 1), 900); C.lap++; } C.lapT = 0; } C.prevIdx = C.idx; }
+    if (MAP.laps) { const N = MAP.N; if (C.idx > N * 0.45 && C.idx < N * 0.55) C.half = true; const prevIdx = C.prevIdx ?? C.idx; if (prevIdx > N * 0.9 && C.idx < N * 0.1 && C.half) { C.half = false; if (C.lapT > 5) { C.last = C.lapT; if (live) DW.ev('lap', { map: MAP.name, t: C.lapT }); if (live && (!C.best || C.lapT < C.best)) { C.best = C.lapT; try { localStorage.setItem(bestKey(), C.best.toFixed(3)); } catch (e) {} banner('New best lap!'); try { SFX.play('levelup', 0.6); } catch (e) {} } else banner('Lap ' + (C.lap + 1), 900); C.lap++; } C.lapT = 0; } C.prevIdx = C.idx; }
     if (C.hold <= 0) C.lapT += dt;
     const E = car3d.ENGINES[car3d.S.engine], G = [0, 13, 24, 35, 47, 60, 99]; let gr = 1; while (gr < 6 && Math.abs(vf) > G[gr]) gr++; if (gr !== C.gear && vf > 0) { C.gear = gr; C.shift = 0.12; }
     const lo = G[C.gear - 1], hi = G[C.gear], red = E ? E.red : 7800, idle = E ? E.idle : 900; C.rpm += ((vf < 0 ? idle * 2.5 : idle + clamp((Math.abs(vf) - lo) / (hi - lo), 0, 1) * (red - idle)) * (C.shift > 0 ? 0.75 : 1) + (I.thr && speed < 1 ? red * 0.35 : 0) + (air && I.thr ? red * 0.3 : 0) - C.rpm) * Math.min(1, dt * 10); C.rpm = Math.min(C.rpm, red); C.shift = (C.shift || 0) - dt;
@@ -3901,7 +3982,7 @@ function build() {
     // which house is Kit in?
     let inside = null; for (const h of houses) { const dx = K.x - h.cx, dz = K.z - h.cz, lx = dx * Math.cos(h.ry) - dz * Math.sin(h.ry), lz = dx * Math.sin(h.ry) + dz * Math.cos(h.ry); if (Math.abs(lx) < h.w / 2 && Math.abs(lz) < h.d / 2 + 0.1) inside = h; }
     for (const h of houses) { const tgt = h === inside ? 0.08 : 1; h.roof.material.opacity += (tgt - h.roof.material.opacity) * Math.min(1, dt * 6); h.roof.visible = h.roof.material.opacity > 0.1; h.roof.material.depthWrite = h.roof.material.opacity > 0.9; h.fire.scale.y = 0.8 + Math.sin(t * 11 + h.cx) * 0.25; h.lantern.material.color.setScalar(day < 0.5 ? 1 : 0.6); }
-    K.inside = inside; const lightH = inside || (day < 0.5 ? houses.reduce((a, h) => Math.hypot(h.cx - K.x, h.cz - K.z) < Math.hypot(a.cx - K.x, a.cz - K.z) ? h : a) : null);
+    if (inside && inside !== K.lastIn) DW.ev('house', houses.indexOf(inside)); K.lastIn = inside; K.inside = inside; const lightH = inside || (day < 0.5 ? houses.reduce((a, h) => Math.hypot(h.cx - K.x, h.cz - K.z) < Math.hypot(a.cx - K.x, a.cz - K.z) ? h : a) : null);
     if (lightH) { homeLight.position.set(lightH.cx, VH + 1.8, lightH.cz); homeLight.intensity = inside ? 14 : 8 * (1 - day); } else homeLight.intensity = 0;
     winM.emissiveIntensity = (1 - day) * 1.6; winMats.forEach(m => m.material.color.setScalar(day < 0.5 ? 1 : 0.75));
     // people
@@ -3914,7 +3995,7 @@ function build() {
       v.speed += (want - v.speed) * Math.min(1, dt * 6); const nx = v.x + Math.sin(v.face) * v.speed * dt, nz = v.z + Math.cos(v.face) * v.speed * dt; const r = vcol.resolve(nx, nz, 0.3); v.x = r ? r.x : nx; v.z = r ? r.z : nz;
       v.phase += v.speed * 1.55 * dt; v.R.root.position.set(v.x, hAt(v.x, v.z), v.z); v.R.root.rotation.y = v.face; animRig(v.R, v, dt, t); }
     // speech bubble above whoever Kit is next to
-    if (nearest !== talkV) { talkV = nearest; if (talkV) { talkTxt = talkV.lines[talkV.line]; talkI = 0; talk.querySelector('b').textContent = talkV.name; } }
+    if (nearest !== talkV) { talkV = nearest; if (talkV) { DW.ev('talk', talkV.name); talkTxt = talkV.lines[talkV.line]; talkI = 0; talk.querySelector('b').textContent = talkV.name; } }
     talk.classList.toggle('on', !!talkV); if (talkV) { talkI = Math.min(talkTxt.length, talkI + dt * 45); talk.querySelector('span').textContent = talkTxt.slice(0, talkI | 0); _v.set(talkV.x, hAt(talkV.x, talkV.z) + 2.2, talkV.z).project(camera); talk.style.left = Math.max(140, Math.min(stage.clientWidth - 140, (_v.x + 1) / 2 * stage.clientWidth)) + 'px'; talk.style.top = Math.max(150, (1 - _v.y) / 2 * stage.clientHeight) + 'px'; }
   }
   // ---------- weather particles around the camera
@@ -4125,7 +4206,7 @@ function build() {
   setAuto(true);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); let down = null;
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p) && p.length() < 38) { setAuto(false); place(sel, p.x, p.z); } });
+  renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; DW.ev('fx'); const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p) && p.length() < 38) { setAuto(false); place(sel, p.x, p.z); } });
   // start with a scene already going
   place('Campfire', -4, 2); place('Fountain', 4, -1); place('Portal', 0, -5);
   let W = 0, H = 0, t0 = performance.now(), fc = 0, ft = 0;
@@ -4364,7 +4445,7 @@ function build() {
   function start() { newGame(false); show(null); stage.focus({ preventScroll: true }); wakeOn(); try { audio.init(); } catch (e) {} }
   function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; show('swPause'); wakeOff(); }
   function resume() { if (G.mode !== 'pause') return; G.mode = 'play'; show(null); wakeOn(); }
-  function gameOver() { G.mode = 'over'; wakeOff(); const sc = G.kills * 10 + Math.floor(G.t) * 5; G.score = sc; let nb = false; if (sc > best) { best = sc; nb = true; try { localStorage.setItem('dw-swarm-best', best); setApi('store', 'ok', `Best: ${best.toLocaleString()} points (saved)`); } catch (e) {} }
+  function gameOver() { G.mode = 'over'; wakeOff(); const sc = G.kills * 10 + Math.floor(G.t) * 5; G.score = sc; DW.ev('swarm', { t: G.t, kills: G.kills, score: sc }); let nb = false; if (sc > best) { best = sc; nb = true; try { localStorage.setItem('dw-swarm-best', best); setApi('store', 'ok', `Best: ${best.toLocaleString()} points (saved)`); } catch (e) {} }
     $('#swOverP').innerHTML = `${nb ? '<b style="color:#ffd83d">New best!</b> ' : ''}You survived <b>${fmtT(G.t)}</b>, reached level <b>${G.lv}</b> and stopped <b>${G.kills.toLocaleString()}</b> enemies.<br>Score <b>${sc.toLocaleString()}</b> · Best <b>${best.toLocaleString()}</b>`; show('swOver'); bestTxt(); }
   const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   function bestTxt() { $('#swBest').textContent = best ? `Your best: ${best.toLocaleString()} points` : ''; } bestTxt();
@@ -4613,7 +4694,7 @@ function build() {
   function finish() { if (mode !== 'play' && mode !== 'pause') return; mode = 'done'; for (const n of G.ch) if (!n.j) { n.j = 2; G.cnt[3]++; }
     const j = G.ch.length, acc = (G.cnt[0] + G.cnt[1] * 0.7 + G.cnt[2] * 0.4) / j, grade = acc >= 0.95 ? 'S' : acc >= 0.88 ? 'A' : acc >= 0.78 ? 'B' : acc >= 0.65 ? 'C' : 'D', fc = G.cnt[3] === 0;
     const k = DIFFS[G.d], nb = !best[k] || G.score > best[k].score; if (nb) { best[k] = { score: G.score, grade }; try { localStorage.setItem('dw-beat-best', JSON.stringify(best)); } catch (e) {} bestTxt(); }
-    $('#rhGrade').textContent = grade; $('#rhDoneP').innerHTML = `${fc ? '<b style="color:#9dff5c">FULL COMBO!</b> ' : ''}${nb ? '<b style="color:#ffd83d">New best!</b> ' : ''}${k} · ${(acc * 100).toFixed(1)}% accuracy`;
+    DW.ev('beat', { score: G.score, diff: k, grade, fc, acc }); $('#rhGrade').textContent = grade; $('#rhDoneP').innerHTML = `${fc ? '<b style="color:#9dff5c">FULL COMBO!</b> ' : ''}${nb ? '<b style="color:#ffd83d">New best!</b> ' : ''}${k} · ${(acc * 100).toFixed(1)}% accuracy`;
     $('#rhRes').innerHTML = `<span>Score</span><b>${G.score.toLocaleString()}</b><span>Perfect</span><b>${G.cnt[0]}</b><span>Great</span><b>${G.cnt[1]}</b><span>Good</span><b>${G.cnt[2]}</b><span>Miss</span><b>${G.cnt[3]}</b><span>Best combo</span><b>${G.maxC}</b>`;
     show('rhDone'); try { SFX.play(grade === 'S' || grade === 'A' ? 'levelup' : 'coin', 0.5); } catch (e) {} }
   $('#rhPlay').onclick = e => { e.stopPropagation(); start(); }; $('#rhAgain').onclick = e => { e.stopPropagation(); start(); }; $('#rhBack').onclick = e => { e.stopPropagation(); quit(); };
@@ -4719,7 +4800,7 @@ function build() {
   const bodies = [];
   function addBox(x, y, z, hx, hy, hz, dens, color, ry = 0, sleep = true, kind = 0) { if (bodies.length >= MAXB) return null; const m = 8 * hx * hy * hz * dens;
     const b = { t: 0, x, y, z, qx: 0, qy: Math.sin(ry / 2), qz: 0, qw: Math.cos(ry / 2), vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, hx, hy, hz, r: Math.hypot(hx, hy, hz), im: 1 / m, m, ix: 3 / (m * (hy * hy + hz * hz)), iy: 3 / (m * (hx * hx + hz * hz)), iz: 3 / (m * (hx * hx + hy * hy)), sp: samples(hx, hy, hz), col: new THREE.Color(color), sleep, still: 0, hit: 0, kind, mu: 0.65 };
-    b.px = x; b.py = y; b.pz = z; b.pqx = b.qx; b.pqy = b.qy; b.pqz = b.qz; b.pqw = b.qw; bodies.push(b); return b; }
+    b.px = x; b.py = y; b.pz = z; b.pqx = b.qx; b.pqy = b.qy; b.pqz = b.qz; b.pqw = b.qw; if (sleep) { b.x0 = x; b.y0 = y; b.z0 = z; } bodies.push(b); return b; }
   function addBall(x, y, z, r, dens, sleep = false, kind = 1) { const m = 4 / 3 * Math.PI * r * r * r * dens, ii = 1 / (0.4 * m * r * r); const b = { t: 1, x, y, z, qx: 0, qy: 0, qz: 0, qw: 1, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, r, im: 1 / m, m, ix: ii, iy: ii, iz: ii, sleep, still: 0, hit: 0, kind, mu: 0.5, age: 0, col: new THREE.Color(0x3a3842) };
     b.px = x; b.py = y; b.pz = z; b.pqx = 0; b.pqy = 0; b.pqz = 0; b.pqw = 1; bodies.push(b); return b; }
   const wake = b => { if (b.sleep) { b.sleep = false; b.still = 0; } };
@@ -4896,7 +4977,7 @@ function build() {
     syncMeshes(); if (rope) { const b = rope.b; cable.visible = true; cable.position.set(rope.x, rope.y, rope.z); const dx = b.x - rope.x, dy = b.y - rope.y, dz = b.z - rope.z, d = Math.hypot(dx, dy, dz); cable.scale.set(1, d - b.r * 0.9, 1); cable.quaternion.setFromUnitVectors(_v.set(0, -1, 0), vP.set(dx / d, dy / d, dz / d)); } else crane.visible = false;
     boomL.intensity *= Math.pow(0.02, dt); controls.update(); if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 1.5); }
     renderer.render(scene, camera);
-    fc++; const now = performance.now(); if (now - ft > 400) { $('#smN').textContent = bodies.length; $('#smAw').textContent = bodies.filter(b => !b.sleep).length; $('#smMs').textContent = `physics ${phMs.toFixed(1)} ms · ${nc} contacts · ${Math.round(fc * 1000 / (now - ft))} fps`; fc = 0; ft = now; }
+    fc++; const now = performance.now(); if (now - ft > 400) { $('#smN').textContent = bodies.length; if (!demo) { let tn = 0; for (const b of bodies) if (b.x0 !== undefined && Math.hypot(b.x - b.x0, b.y - b.y0, b.z - b.z0) > 1.2) tn++; if (tn) DW.ev('topple', { n: tn, build: cur }); } $('#smAw').textContent = bodies.filter(b => !b.sleep).length; $('#smMs').textContent = `physics ${phMs.toFixed(1)} ms · ${nc} contacts · ${Math.round(fc * 1000 / (now - ft))} fps`; fc = 0; ft = now; }
   }
   return { frame, rebuild, fire, bomb, wrecker, _t: { addBox, addBall, clear() { bodies.length = 0; rope = null; }, get nc() { return nc; }, pool }, get rope() { return rope; }, get bodies() { return bodies; }, set demo(v) { demo = v; }, get phMs() { return phMs; }, set tool(v) { tool = v; } };
 }
@@ -4912,6 +4993,7 @@ window.SM = smash;
 // SECTION 13 — FLIGHT: a stunt plane with real lift, drag and stalls over a 6 km world
 // =====================================================================
 const flight = (() => {
+const flight = {};
 const stage = $('#flStage');
 // ---------- the world's shape: value-noise hills, ridged mountains, a sea to the south-west and a flat airfield
 const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -4990,6 +5072,14 @@ function build() {
     for (const [x, z] of [[-1.3, -0.15], [1.3, -0.15], [0, -2.55]]) { M(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 6), dark, x, -0.75, z, gear); M(wheel, dark, x, -1.12, z, gear); M(new THREE.SphereGeometry(0.33, 10, 8).scale(0.5, 0.75, 1.5), paint, x, -1.02, z, gear); }
     return { g, prop, blur, ail, elev, rud, gear, paint }; }
   const PL = makePlane(car3d.paintColor ? car3d.paintColor.clone() : 0xe4202f); scene.add(PL.g);
+  // liveries you can unlock: patterns painted onto a canvas and wrapped around the plane
+  const LIV = { 'Car paint': null, 'Racing stripes': ['#f4f4f4', (g, n) => { g.fillStyle = '#e4202f'; g.fillRect(0, n * 0.3, n, n * 0.12); g.fillStyle = '#2f5e9e'; g.fillRect(0, n * 0.46, n, n * 0.08); g.fillStyle = '#e4202f'; g.fillRect(0, n * 0.58, n, n * 0.12); }],
+    Gold: ['#ffffff', (g, n) => { const gr = g.createLinearGradient(0, 0, n, n); gr.addColorStop(0, '#fff1b8'); gr.addColorStop(0.4, '#d9a020'); gr.addColorStop(0.7, '#ffe28a'); gr.addColorStop(1, '#a8740a'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }],
+    Camo: ['#ffffff', (g, n) => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.fillStyle = '#5c6a3a'; g.fillRect(0, 0, n, n); for (const c of ['#3d4a26', '#8a8a5a', '#2a2a1e']) { g.fillStyle = c; for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(r() * n, r() * n, 8 + r() * 26, 6 + r() * 16, r() * 3, 0, 7); g.fill(); } } }] };
+  let livery = 'Car paint', livUnl = []; const livB = el('button', 'btn', '🎨 Car paint');
+  function setLivery(n) { livery = n; livB.textContent = '🎨 ' + n; const L = LIV[n]; if (!L) { PL.paint.map = null; PL.paint.metalness = 0.35; PL.paint.needsUpdate = true; return; } const c = document.createElement('canvas'); c.width = c.height = 256; L[1](c.getContext('2d'), 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; PL.paint.map = t; PL.paint.color.set(L[0]); PL.paint.metalness = n === 'Gold' ? 0.85 : 0.2; PL.paint.needsUpdate = true; }
+  livB.onclick = e => { e.stopPropagation(); const all = ['Car paint', ...livUnl]; setLivery(all[(all.indexOf(livery) + 1) % all.length]); }; livB.style.display = 'none'; $('#flTools').append(livB);
+  flight.livery = { unlock(list) { livUnl = list; livB.style.display = list.length ? '' : 'none'; }, set: setLivery };
   // parked planes on the apron
   [0x2f6bd8, 0x2f6b34, 0xffffff].forEach((c, i) => { const p = makePlane(c); p.g.position.set(70, RW.y + 1.42, -10 + i * 22); p.g.rotation.y = -Math.PI / 2; p.blur.visible = false; scene.add(p.g); });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(11, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ctex((x, n) => { const gr = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, n, n); }, 64), transparent: true, depthWrite: false })); scene.add(shadow);
@@ -5061,7 +5151,7 @@ function build() {
     ST.gear += ((ST.gearDown ? 1 : 0) - ST.gear) * Math.min(1, dt * 1.5);
     // rings
     if (!ST.done) { const r = rings[ST.ring], p0 = tmp.copy(pos).addScaledVector(vel, -dt), s0 = p0.clone().sub(r.p).dot(r.n), s1 = pos.clone().sub(r.p).dot(r.n);
-      if (s0 < 0 && s1 >= 0) { const hit = p0.lerp(pos, s0 / (s0 - s1)); if (hit.distanceTo(r.p) < RR + 1) { if (ST.ring === 0) ST.t0 = clock; r.m.visible = false; ST.ring++; try { SFX.play('coin', 0.7); } catch (e) {} if (ST.ring >= RN) { ST.done = true; const t = clock - ST.t0; let nb = false; if (live && (!best || t < best)) { best = t; nb = true; try { localStorage.setItem('dw-flight-best', best); } catch (e) {} } msg(nb ? 'NEW BEST!' : 'COURSE DONE!', fmt(t) + (best ? ' · best ' + fmt(best) : '')); try { SFX.play('levelup', 0.7); } catch (e) {} } } } }
+      if (s0 < 0 && s1 >= 0) { const hit = p0.lerp(pos, s0 / (s0 - s1)); if (hit.distanceTo(r.p) < RR + 1) { if (ST.ring === 0) ST.t0 = clock; r.m.visible = false; ST.ring++; try { SFX.play('coin', 0.7); } catch (e) {} if (ST.ring >= RN) { ST.done = true; const t = clock - ST.t0; if (live) DW.ev('course', { t }); let nb = false; if (live && (!best || t < best)) { best = t; nb = true; try { localStorage.setItem('dw-flight-best', best); } catch (e) {} } msg(nb ? 'NEW BEST!' : 'COURSE DONE!', fmt(t) + (best ? ' · best ' + fmt(best) : '')); try { SFX.play('levelup', 0.7); } catch (e) {} } } } }
   }
   // ---------- autopilot: flies the course in the demo, and whenever you let go
   function auto() { eul.setFromQuaternion(q, 'YXZ'); if (ST.ground) { ST.thr = 1; ST.brake = 0; ST.inR = 0; const err = Math.atan2(Math.sin(-eul.y), Math.cos(-eul.y)); ST.inY = Math.max(-1, Math.min(1, -err * 3 + pos.x * 0.08)); ST.inP = vel.length() > 30 ? 0.8 : 0; ST.gearDown = true; return; }
@@ -5126,7 +5216,7 @@ function build() {
     // the plane model follows the physics; control surfaces move with your inputs
     PL.g.position.copy(pos); PL.g.quaternion.copy(q); ST.prop += dt * (8 + ST.thr * 70); PL.prop.rotation.z = ST.prop; PL.prop.visible = ST.thr < 0.25; PL.blur.visible = ST.thr >= 0.25 || !PL.prop.visible; PL.blur.material.opacity = 0.12 + ST.thr * 0.15;
     PL.ail[0].rotation.x = ST.inR * 0.35; PL.ail[1].rotation.x = -ST.inR * 0.35; PL.elev.rotation.x = -ST.inP * 0.4; PL.rud.rotation.y = -ST.inY * 0.45; PL.gear.scale.y = Math.max(0.01, ST.gear); PL.gear.visible = ST.gear > 0.05;
-    if ((paintT -= dt) < 0) { paintT = 1; if (car3d.paintColor) PL.paint.color.copy(car3d.paintColor); }
+    if ((paintT -= dt) < 0) { paintT = 1; if (car3d.paintColor && livery === 'Car paint') PL.paint.color.copy(car3d.paintColor); }
     const th = hAt(pos.x, pos.z), fl = Math.abs(pos.x) < RW.hw + 2 && Math.abs(pos.z) < RW.hl + 20 ? Math.max(th, RW.y) : Math.max(th, 0.5); shadow.position.set(pos.x, fl + 0.15, pos.z); shadow.visible = pos.y - fl < 120 && !ST.crashed; shadow.material.opacity = 1 - (pos.y - fl) / 120; const e2 = new THREE.Euler().setFromQuaternion(q, 'YXZ'); shadow.rotation.y = e2.y;
     // smoke trail
     if (smokeOn && !ST.crashed) { const tail = tmp.set(0, 0, 4.6).applyQuaternion(q).add(pos); for (let i = 0; i < 3; i++) emit(tail.x - vel.x * dt * i / 3, tail.y - vel.y * dt * i / 3, tail.z - vel.z * dt * i / 3, SMK[smokeC], 7, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5 + 0.3, (Math.random() - 0.5) * 1.5); }
@@ -5152,7 +5242,7 @@ function build() {
     const V = vel.length(), alt = pos.y - Math.max(0, hAt(pos.x, pos.z)); $('#flSpd').textContent = Math.round(V * 3.6); $('#flAlt').textContent = Math.round(Math.max(0, alt - 1.4)); $('#flVs').textContent = (vel.y >= 0 ? '+' : '') + vel.y.toFixed(1); $('#flThr').style.height = (ST.thr * 100) + '%'; $('#flThrL').textContent = Math.round(ST.thr * 100) + '%'; tKnob.style.bottom = (ST.thr * (tEl.clientHeight - 36)) + 'px';
     $('#flWarn').classList.toggle('on', ST.stall && !ST.crashed); drawAtt(eul.x, eul.z); const hdg = ((-eul.y * 180 / Math.PI) % 360 + 360) % 360, rp = rings[Math.min(ST.ring, RN - 1)].p, tg = ((Math.atan2(rp.x - pos.x, -(rp.z - pos.z)) * 180 / Math.PI) % 360 + 360) % 360; drawComp(hdg, ST.done ? null : tg);
     $('#flRingN').textContent = `${Math.min(ST.ring, RN)} / ${RN}`; $('#flRingT').textContent = ST.ring > 0 && !ST.done ? fmt(clock - ST.t0) : best ? 'best ' + fmt(best) : 'fly through the gold ring';
-    if (ST.td != null) { const v = ST.td; ST.td = null; if (live && V > 8) msg(v < 1 ? 'BUTTER!' : v < 2.5 ? 'NICE LANDING' : 'FIRM LANDING', `touched down at ${v.toFixed(1)} m/s`); }
+    if (ST.td != null) { const v = ST.td; ST.td = null; if (live && V > 8) DW.ev('land', v); if (live && V > 8) msg(v < 1 ? 'BUTTER!' : v < 2.5 ? 'NICE LANDING' : 'FIRM LANDING', `touched down at ${v.toFixed(1)} m/s`); }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) msgEl.classList.remove('on'); }
     renderer.render(scene, camera);
   }
@@ -5162,7 +5252,7 @@ let vis = false, last = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('flight', build); }), { threshold: 0.05, rootMargin: '150px 0px' }).observe(stage);
 function loop(t) { requestAnimationFrame(loop); if (!vis || !R || DW.paused('flight')) { last = t; return; } const dt = Math.min(0.05, (t - last) / 1000); last = t; R.frame(dt); }
 requestAnimationFrame(loop);
-return { get R() { return R; } };
+Object.defineProperty(flight, 'R', { get() { return R; } }); return flight;
 })();
 window.FL = flight;
 
@@ -5196,7 +5286,7 @@ function voxWorker() {
     const e = edits.get(key(cx, cz)); if (e) for (const [i, id] of e) d[i] = id; return d; }
   function data(cx, cz) { const k = key(cx, cz); let d = chunks.get(k); if (!d) { d = gen(cx, cz); chunks.set(k, d); } return d; }
   // block faces: tiles per block [top, side, bottom]
-  const TILES = { 1: [0, 1, 2], 2: [2, 2, 2], 3: [3, 3, 3], 4: [4, 4, 4], 5: [5, 5, 5], 6: [7, 6, 7], 7: [8, 8, 8], 8: [9, 9, 9], 9: [10, 10, 10], 10: [11, 11, 11], 11: [12, 18, 2], 12: [13, 13, 13], 13: [15, 15, 15], 14: [14, 14, 14], 15: [19, 19, 19], 16: [17, 17, 17], 17: [16, 16, 16] };
+  const TILES = { 18: [20, 20, 20], 19: [21, 21, 21], 20: [22, 22, 22], 1: [0, 1, 2], 2: [2, 2, 2], 3: [3, 3, 3], 4: [4, 4, 4], 5: [5, 5, 5], 6: [7, 6, 7], 7: [8, 8, 8], 8: [9, 9, 9], 9: [10, 10, 10], 10: [11, 11, 11], 11: [12, 18, 2], 12: [13, 13, 13], 13: [15, 15, 15], 14: [14, 14, 14], 15: [19, 19, 19], 16: [17, 17, 17], 17: [16, 16, 16] };
   const opaque = id => id !== 0 && id !== 5 && id !== 7 && id !== 9;
   const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(n => { const a = n.findIndex(v => v !== 0), t1 = (a + 1) % 3, t2 = (a + 2) % 3, cs = [];
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const c = [0, 0, 0]; c[a] = n[a] > 0 ? 1 : 0; c[t1] = u; c[t2] = v; cs.push(c); }
@@ -5225,6 +5315,7 @@ function voxWorker() {
       mesh(cx, cz); if (lx === 0) mesh(cx - 1, cz); if (lx === CW - 1) mesh(cx + 1, cz); if (lz === 0) mesh(cx, cz - 1); if (lz === CW - 1) mesh(cx, cz + 1); } };
 }
 const voxel = (() => {
+const voxel = { unlock(list) { for (const k of list) { const id = EXTRA[k]; if (!id) continue; if (unlockQ) { if (!unlockQ.includes(id)) unlockQ.push(id); } else voxel.addBlock(id); } } };
 const stage = $('#vxStage'), CW = 16, CH = 64;
 let R = null;
 // ---------- block textures, painted pixel by pixel (8 x 4 atlas of 16 px tiles)
@@ -5241,11 +5332,12 @@ function atlas() { const c = document.createElement('canvas'); c.width = 128; c.
   tile(11, (x, y) => { const row = y >> 2, off = row % 2 ? 4 : 0; return y % 4 === 3 || (x + off) % 8 === 7 ? shade(200, 190, 180, 0.9) : shade(170, 70, 52, 0.85 + rnd() * 0.25); });
   tile(13, (x, y) => { const cx = ((x + (y >> 2) * 3) >> 2), v = (cx * 7 + (y >> 2) * 13) % 5; return (x + (y >> 2) * 3) % 4 === 0 || y % 4 === 0 ? shade(80, 80, 80, 1) : shade(128 + v * 8, 128 + v * 8, 128 + v * 8, 0.85 + rnd() * 0.2); });
   tile(14, () => rnd() < 0.12 ? shade(30, 30, 30, 1) : shade(128, 128, 128, 0.85 + rnd() * 0.3)); tile(15, () => rnd() < 0.12 ? shade(250, 200, 60, 1) : shade(128, 128, 128, 0.85 + rnd() * 0.3));
+  tile(20, (x, y) => x === 0 || y === 0 || x === 15 || y === 15 ? shade(170, 120, 20, 1) : (x + y) % 5 === 0 ? shade(255, 250, 200, 1) : shade(250, 200, 60, 0.9 + rnd() * 0.15)); tile(21, (x, y) => x === 0 || y === 0 || x === 15 || y === 15 ? shade(40, 120, 140, 1) : ((x * 3 + y * 5) % 7 === 0 ? 'rgb(240,255,255)' : shade(90, 230, 230, 0.85 + rnd() * 0.2))); tile(22, (x, y) => x < 2 || y < 2 || x > 13 || y > 13 ? shade(255, 94, 168, 1) : (x + y) % 6 < 2 ? shade(79, 227, 255, 1) : shade(40, 10, 60, 1));
   tile(17, (x, y) => x === 0 || y === 0 || x === 15 || y === 15 ? 'rgb(22,19,31)' : shade(255, 216, 61, 0.92 + rnd() * 0.1)); tile(19, () => shade(255, 220, 120, 0.85 + rnd() * 0.25));
   const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; return { t, c }; }
-const NAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Sand', 6: 'Log', 7: 'Leaves', 8: 'Planks', 9: 'Glass', 10: 'Brick', 11: 'Snow', 12: 'Cobblestone', 13: 'Gold ore', 14: 'Coal ore', 15: 'Glowstone', 16: 'Driftwire block' };
-const TILE = { 1: [0, 1], 2: [2, 2], 3: [3, 3], 4: [4, 4], 6: [7, 6], 7: [8, 8], 8: [9, 9], 9: [10, 10], 10: [11, 11], 11: [12, 18], 12: [13, 13], 13: [15, 15], 14: [14, 14], 15: [19, 19], 16: [17, 17] };
-const BAR = [1, 3, 12, 8, 6, 9, 10, 15, 16];
+const NAMES = { 18: 'Gold block', 19: 'Diamond block', 20: 'Neon block', 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Sand', 6: 'Log', 7: 'Leaves', 8: 'Planks', 9: 'Glass', 10: 'Brick', 11: 'Snow', 12: 'Cobblestone', 13: 'Gold ore', 14: 'Coal ore', 15: 'Glowstone', 16: 'Driftwire block' };
+const TILE = { 18: [20, 20], 19: [21, 21], 20: [22, 22], 1: [0, 1], 2: [2, 2], 3: [3, 3], 4: [4, 4], 6: [7, 6], 7: [8, 8], 8: [9, 9], 9: [10, 10], 10: [11, 11], 11: [12, 18], 12: [13, 13], 13: [15, 15], 14: [14, 14], 15: [19, 19], 16: [17, 17] };
+const BAR = [1, 3, 12, 8, 6, 9, 10, 15, 16], EXTRA = { gold: 18, diamond: 19, neon: 20 }; let unlockQ = [];
 function build() {
   const low = car3d.S.low; let RD = low ? 3 : 5;
   const renderer = DW.gl('voxel', { antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1 : 1.5)); renderer.domElement.className = 'gl'; stage.prepend(renderer.domElement);
@@ -5292,14 +5384,15 @@ function build() {
   const avgCol = id => { const t = TILE[id] ? TILE[id][1] : 3, x = A.c.getContext('2d').getImageData((t % 8) * 16 + 4, Math.floor(t / 8) * 16 + 4, 8, 8).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < x.length; i += 4) if (x[i + 3] > 100) { r += x[i]; g += x[i + 1]; b += x[i + 2]; n++; } return new THREE.Color(r / n / 255, g / n / 255, b / n / 255); };
   const COL = {}; for (const id in NAMES) COL[id] = avgCol(+id);
   function burst(x, y, z, id) { for (let i = 0; i < 14; i++) { bitD.push({ x: x + 0.2 + Math.random() * 0.6, y: y + 0.2 + Math.random() * 0.6, z: z + 0.2 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4 + 1, vz: (Math.random() - 0.5) * 4, t: 0.6 + Math.random() * 0.4, c: COL[id] || COL[3] }); } if (bitD.length > 80) bitD.splice(0, bitD.length - 80); }
-  function dig() { const h = pick(); if (!h || h.id === 17) return; if (setB(h.b[0], h.b[1], h.b[2], 0)) { burst(h.b[0], h.b[1], h.b[2], h.id); try { SFX.play(h.id === 9 ? 'error' : 'punch', 0.35); } catch (e) {} } }
+  function dig() { const h = pick(); if (!h || h.id === 17) return; if (setB(h.b[0], h.b[1], h.b[2], 0)) { DW.ev('dig', h.b[1]); burst(h.b[0], h.b[1], h.b[2], h.id); try { SFX.play(h.id === 9 ? 'error' : 'punch', 0.35); } catch (e) {} } }
   function place() { const h = pick(); if (!h) return; const x = h.b[0] + h.n[0], y = h.b[1] + h.n[1], z = h.b[2] + h.n[2]; const cur = getB(x, y, z); if (cur !== 0 && cur !== 5) return;
-    if (x + 1 > P.x - W2 && x < P.x + W2 && z + 1 > P.z - W2 && z < P.z + W2 && y + 1 > P.y && y < P.y + HGT) return; if (setB(x, y, z, BAR[P.sel])) { try { SFX.play('click', 0.4); } catch (e) {} } }
+    if (x + 1 > P.x - W2 && x < P.x + W2 && z + 1 > P.z - W2 && z < P.z + W2 && y + 1 > P.y && y < P.y + HGT) return; if (setB(x, y, z, BAR[P.sel])) { DW.ev('place', y); try { SFX.play('click', 0.4); } catch (e) {} } }
   // ---------- UI: hotbar icons drawn as little isometric cubes
-  const iconC = []; BAR.forEach((id, i) => { const c = el('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const [top, side] = TILE[id], sx = t => (t % 8) * 16, sy = t => Math.floor(t / 8) * 16;
+  const iconC = []; function addIcon(id, i) { const c = el('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const [top, side] = TILE[id], sx = t => (t % 8) * 16, sy = t => Math.floor(t / 8) * 16;
     g.save(); g.setTransform(1, 0.5, -1, 0.5, 24, 4); g.drawImage(A.c, sx(top), sy(top), 16, 16, 0, 0, 16, 16); g.restore(); g.save(); g.setTransform(1, 0.5, 0, 1, 8, 12); g.drawImage(A.c, sx(side), sy(side), 16, 16, 0, 8, 16, 16); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 8, 16, 16); g.restore();
     g.save(); g.setTransform(1, -0.5, 0, 1, 24, 28); g.drawImage(A.c, sx(side), sy(side), 16, 16, 0, -8, 16, 16); g.fillStyle = 'rgba(0,0,0,.36)'; g.fillRect(0, -8, 16, 16); g.restore();
-    c.onclick = e => { e.stopPropagation(); select(i); }; $('#vxBar').append(c); iconC.push(c); });
+    c.onclick = e => { e.stopPropagation(); select(i); }; if (i >= 9) c.title = NAMES[id] + ' (unlocked)'; $('#vxBar').append(c); iconC.push(c); } BAR.forEach(addIcon);
+  const addBlock = id => { if (BAR.includes(id)) return; BAR.push(id); addIcon(id, BAR.length - 1); }; unlockQ.forEach(addBlock); unlockQ = null; voxel.addBlock = addBlock;
   let nameT = 0; function select(i) { P.sel = (i + BAR.length) % BAR.length; iconC.forEach((c, k) => c.classList.toggle('on', k === P.sel)); $('#vxName').textContent = NAMES[BAR[P.sel]]; $('#vxName').classList.add('on'); nameT = 1.4; } select(0);
   const flyB = el('button', 'btn', 'Fly'), farB = el('button', 'btn', low ? 'Far view' : 'Near view'), dayB = el('button', 'btn', 'Night'), newB = el('button', 'btn', 'New world');
   flyB.onclick = e => { e.stopPropagation(); P.fly = !P.fly; flyB.classList.toggle('on', P.fly); }; farB.onclick = e => { e.stopPropagation(); RD = RD > 3 ? 3 : 6; farB.textContent = RD > 3 ? 'Near view' : 'Far view'; };
@@ -5371,9 +5464,253 @@ let vis = false, last = 0;
 new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !R) R = DW.safe('voxel', build); }), { threshold: 0.05, rootMargin: '150px 0px' }).observe(stage);
 function loop(t) { requestAnimationFrame(loop); if (!vis || !R || DW.paused('voxel')) { last = t; return; } const dt = Math.min(0.05, (t - last) / 1000); last = t; R.frame(dt); }
 requestAnimationFrame(loop);
-return { get R() { return R; } };
+Object.defineProperty(voxel, 'R', { get() { return R; } }); return voxel;
 })();
 window.VX = voxel;
+
+// =====================================================================
+// PROGRESS — achievements, unlockable themes, stats, daily challenge,
+// challenge links, remembered choices, controller glue, offline install
+// =====================================================================
+const PROG = (() => {
+const { LS, SEC, SECS, S } = DW;
+// ---------- events: the demos report what happens, this layer listens
+const subs = {}; DW.on = (n, f) => (subs[n] = subs[n] || []).push(f); DW.ev = (n, d) => { try { (subs[n] || []).forEach(f => f(d)); } catch (e) { console.error(e); } };
+const cnt = LS.get('dw-cnt', {}); const bump = (k, v = 1) => { cnt[k] = (cnt[k] || 0) + v; LS.set('dw-cnt', cnt); return cnt[k]; };
+const addTo = (k, v) => { const a = new Set(cnt[k] || []); a.add(v); cnt[k] = [...a]; LS.set('dw-cnt', cnt); return a.size; };
+// ---------- the achievements, and what each one unlocks
+const A = [
+  ['explorer', '🧭', 'Explorer', 'Visit 5 demos', ['pal:midnight']], ['tourist', '🗺️', 'Grand Tour', 'Visit all 14 demos', ['bg:grid', 'paint:galaxy']],
+  ['garage', '🔧', 'Gearhead', 'Change the paint, spoiler and engine in the garage', ['btn:sharp']], ['boss1', '⚔️', 'Boss Slayer', 'Beat a boss in Pixel Art', ['btn:pixel']],
+  ['boss5', '👑', 'Legend of Kit', 'Beat all 5 bosses', ['bg:clouds', 'outfit:Royal Gold']], ['shopper', '🪙', 'Big Spender', 'Buy something from the shopkeeper', ['pal:candy']],
+  ['composer', '🥁', 'Beatmaker', 'Change the drum beat in Music', ['btn:pill']], ['chrome', '🪩', 'Chrome Collector', 'Try every reflection color in Shaders', ['btn:soft']],
+  ['snip', '✂️', 'Snip Snip', 'Cut the flag with the scissors', ['btn:glass']], ['flags', '🏳️', 'World Tour', 'Fly 10 different flags', ['pal:ice']],
+  ['lap', '🏁', 'Lap Time', 'Finish a lap of the Grand Prix circuit', ['bg:circuit', 'livery:Racing stripes']], ['moon', '🌙', 'Moonwalker', 'Get 2 seconds of air on the Moon', ['outfit:Frost']],
+  ['neighbor', '👋', 'Good Neighbor', 'Talk to all 7 villagers', ['pal:forest']], ['house', '🏡', 'House Tour', 'Walk into all 7 houses', []],
+  ['fireworks', '🎆', 'Showtime', 'Place 30 particle effects', ['bg:confetti']], ['survivor', '⏱️', 'Survivor', 'Survive 3 minutes in Swarm', ['pal:lava']],
+  ['exterminator', '💥', 'Exterminator', 'Take out 1,000 enemies in one Swarm run', ['paint:toxic']], ['builder', '🧱', 'Architect', 'Place 100 blocks in Block World', ['bg:hills', 'block:diamond']],
+  ['digger', '⛏️', 'Deep Dig', 'Dig down to the bottom of the world', ['block:gold']], ['fullcombo', '🎯', 'Full Combo', 'Finish Beat Drive without missing a note', ['pal:synthwave', 'block:neon']],
+  ['srank', '🌟', 'S Rank', 'Get an S grade on Hard', ['bg:sunset', 'outfit:Shadow']], ['butter', '🧈', 'Butter', 'Land the plane at under 1 m/s', ['livery:Gold', 'bg:waves']],
+  ['aviator', '✈️', 'Aviator', 'Fly through all 12 rings', ['paint:liquid', 'livery:Camo']], ['demolition', '🏚️', 'Demolition', 'Knock 200 blocks off their spots in Smash', ['btn:neon']],
+  ['photographer', '📸', 'Photographer', 'Snap a picture in photo mode', ['pal:mono']], ['nightowl', '🦉', 'Night Owl', 'Play between 10 pm and 5 am', ['bg:stars']],
+  ['daily', '📅', 'Daily Driver', 'Finish a daily challenge', ['pal:gold']], ['challenger', '🤝', 'Challenger', 'Beat a friend’s challenge link', []],
+].map(([id, ic, name, desc, rw]) => ({ id, ic, name, desc, rw }));
+const AID = Object.fromEntries(A.map(a => [a.id, a])); const got = LS.get('dw-ach', {});
+const REWARD = {}; A.forEach(a => a.rw.forEach(r => REWARD[r] = a.id));
+const has = r => !REWARD[r] || !!got[REWARD[r]];
+const RNAME = r => { const [k, v] = r.split(':'); const L = { pal: 'palette', bg: 'background', btn: 'button style', paint: 'car paint', outfit: 'Kit outfit', livery: 'plane livery', block: 'block' }; const n = (LOOK[k] && LOOK[k].find(o => o.id === v)) ? LOOK[k].find(o => o.id === v).name : ({ galaxy: 'Galaxy', toxic: 'Toxic', liquid: 'Liquid Gold', diamond: 'Diamond', gold: 'Gold', neon: 'Neon' }[v] || v); return `${n} ${L[k]}`; };
+function hit(id) { if (got[id] || !AID[id]) return; got[id] = Date.now(); LS.set('dw-ach', got); const a = AID[id]; toastAch(a); applyUnlocks(); paintBadge(); try { SFX.play('levelup', 0.6); } catch (e) {} }
+let achQ = [], achOn = false; function toastAch(a) { achQ.push(a); if (achOn) return; const next = () => { const a2 = achQ.shift(); if (!a2) { achOn = false; return; } achOn = true; const t = el('div', 'dw-ach'); t.innerHTML = `<div class="ic">${a2.ic}</div><div><b>${a2.name}</b><small>${a2.desc}${a2.rw.length ? ' · Unlocked: ' + a2.rw.map(RNAME).join(', ') : ''}</small></div>`; t.onclick = () => stats(); document.body.append(t); setTimeout(() => { t.remove(); next(); }, 4200); }; next(); }
+// ---------- listening to the demos
+const visited = () => Object.keys(LS.get('dw-visited', {})).length;
+setInterval(() => { const v = visited(); if (v >= 5) hit('explorer'); if (v >= 14) hit('tourist'); const h = new Date().getHours(); if (h >= 22 || h < 5) hit('nightowl'); }, 3000);
+DW.on('car', k => { addTo('car', k); const a = new Set(cnt.car); if (['#paints', '#spoilers', '#engines'].every(x => a.has(x))) hit('garage'); });
+DW.on('boss', d => { hit('boss1'); if (addTo('boss', d.i) >= 5) hit('boss5'); });
+DW.on('buy', () => hit('shopper')); DW.on('drum', () => hit('composer')); DW.on('env', k => { if (addTo('env', k) >= 6) hit('chrome'); });
+DW.on('cut', () => hit('snip')); DW.on('flag', k => { if (addTo('flag', k) >= 10) hit('flags'); });
+DW.on('lap', d => { if (d.map === 'Circuit') hit('lap'); }); DW.on('air', d => { if (d.map === 'Moon' && d.t >= 2) hit('moon'); });
+DW.on('talk', n => { if (addTo('talk', n) >= 7) hit('neighbor'); }); DW.on('house', i => { if (addTo('house', i) >= 7) hit('house'); });
+DW.on('fx', () => { if (bump('fx') >= 30) hit('fireworks'); });
+DW.on('swarm', d => { if (d.t >= 180) hit('survivor'); if (d.kills >= 1000) hit('exterminator'); });
+DW.on('place', () => { if (bump('place') >= 100) hit('builder'); }); DW.on('dig', y => { if (y <= 1) hit('digger'); });
+DW.on('beat', d => { if (d.fc) hit('fullcombo'); if (d.grade === 'S' && d.diff === 'Hard') hit('srank'); });
+DW.on('land', v => { if (v < 1) hit('butter'); }); DW.on('course', () => hit('aviator'));
+DW.on('topple', d => { if (d.n >= 200) hit('demolition'); }); DW.on('photo', () => hit('photographer'));
+// ---------- looks: palettes, code-drawn backgrounds, button styles
+const LOOK = {
+  pal: [['driftwire', 'Driftwire', ['#13101b', '#ffd83d', '#ff5ea8']], ['paper', 'Paper (light)', ['#fff8e1', '#16131f', '#ffd83d']], ['midnight', 'Midnight', ['#0b1020', '#7fd1ff', '#1b2442']], ['synthwave', 'Synthwave', ['#1a0b2e', '#ff5ea8', '#4fe3ff']], ['forest', 'Forest', ['#0f1a12', '#9dff5c', '#213a26']], ['lava', 'Lava', ['#1a0c08', '#ff8a3d', '#3a1a10']], ['ice', 'Ice', ['#0e1a22', '#bff4ff', '#1e3650']], ['candy', 'Candy', ['#2a1030', '#ffb3e6', '#4f2060']], ['mono', 'Mono', ['#101010', '#ffffff', '#2a2a2a']], ['gold', 'Gold', ['#14110a', '#ffcf4a', '#332811']]].map(([id, name, c]) => ({ id, name, c })),
+  bg: [['none', 'Plain'], ['dots', 'Dots'], ['grid', 'Blueprint'], ['stars', 'Night sky'], ['sunset', 'Synth sun'], ['clouds', 'Pixel clouds'], ['hills', 'Block hills'], ['circuit', 'Circuit board'], ['waves', 'Waves'], ['confetti', 'Confetti']].map(([id, name]) => ({ id, name })),
+  btn: [['sticker', 'Sticker'], ['sharp', 'Sharp'], ['pill', 'Pill'], ['soft', 'Soft'], ['glass', 'Glass'], ['pixel', 'Pixel'], ['neon', 'Neon']].map(([id, name]) => ({ id, name })),
+};
+const look = Object.assign({ pal: 'driftwire', bg: 'none', btn: 'sticker' }, LS.get('dw-look', {}));
+function bgArt(id, w = 640, h = 640, preview) { if (id === 'none') return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), cs = getComputedStyle(document.documentElement), Y = cs.getPropertyValue('--y').trim() || '#ffd83d', P = cs.getPropertyValue('--pink').trim() || '#ff5ea8', C = cs.getPropertyValue('--cyan').trim() || '#4fe3ff', L = cs.getPropertyValue('--line').trim() || '#3a3350';
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, A2 = (col, a) => { g.globalAlpha = a; g.fillStyle = col; g.strokeStyle = col; };
+  if (id === 'dots') { A2(L, 0.55); for (let y = 0; y < h; y += 28) for (let x = (y / 28 % 2) * 14; x < w; x += 28) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } }
+  if (id === 'grid') { A2(C, 0.09); g.lineWidth = 1; for (let i = 0; i <= w; i += 20) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } A2(C, 0.18); g.lineWidth = 2; for (let i = 0; i <= w; i += 100) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }
+  if (id === 'stars') { for (let i = 0; i < 220; i++) { A2('#ffffff', 0.25 + r() * 0.6); const z = r() < 0.08 ? 2.2 : 1.1; g.fillRect(r() * w, r() * h, z, z); } A2(Y, 0.5); for (let i = 0; i < 6; i++) { const x = r() * w, y = r() * h; g.fillRect(x - 4, y, 9, 1); g.fillRect(x, y - 4, 1, 9); } }
+  if (id === 'sunset') { const gr = g.createLinearGradient(0, h * 0.2, 0, h * 0.62); gr.addColorStop(0, Y); gr.addColorStop(1, P); A2(gr, 0.22); g.beginPath(); g.arc(w / 2, h * 0.62, h * 0.3, Math.PI, 0); g.fill(); g.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 7; k++) { const y = h * 0.62 - k * k * 2.2 - 6; g.globalAlpha = 1; g.fillRect(0, y, w, 3 + k * 0.6); } g.globalCompositeOperation = 'source-over'; A2(P, 0.16); g.lineWidth = 1.5; for (let k = 0; k < 9; k++) { const y = h * 0.64 + k * k * 4; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let k = -12; k <= 12; k++) { g.beginPath(); g.moveTo(w / 2 + k * 6, h * 0.64); g.lineTo(w / 2 + k * 90, h); g.stroke(); } }
+  if (id === 'clouds') { A2('#ffffff', 0.07); const px = 8; for (let i = 0; i < 9; i++) { const cx = r() * w, cy = r() * h, n = 4 + (r() * 5 | 0); for (let k = 0; k < n; k++) { const bw = (3 + (r() * 5 | 0)) * px, bh = (2 + (r() * 2 | 0)) * px; g.fillRect(Math.round((cx + (r() - 0.5) * 70) / px) * px, Math.round((cy + (r() - 0.5) * 22) / px) * px, bw, bh); } } }
+  if (id === 'hills') { const lay = [[0.55, '#2e5a2a', 0.18], [0.68, '#3e8a4a', 0.16], [0.8, '#6ec95a', 0.12]]; for (const [base, col, a] of lay) { A2(col, a); const bs = 16; for (let x = 0; x < w; x += bs) { const t = Math.sin(x / w * Math.PI * 2 * (1 + base)) * 40 + Math.sin(x / 47) * 18; const top = Math.round((h * base + t) / bs) * bs; g.fillRect(x, top, bs, h - top); } } }
+  if (id === 'circuit') { A2(C, 0.13); g.lineWidth = 2; for (let i = 0; i < 26; i++) { let x = Math.round(r() * w / 20) * 20, y = Math.round(r() * h / 20) * 20; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { if (r() < 0.5) x += (r() < 0.5 ? -1 : 1) * 40; else y += (r() < 0.5 ? -1 : 1) * 40; g.lineTo(x, y); } g.stroke(); g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } A2(Y, 0.12); for (let i = 0; i < 8; i++) g.fillRect(Math.round(r() * w / 20) * 20 - 10, Math.round(r() * h / 20) * 20 - 6, 20, 12); }
+  if (id === 'waves') { g.lineWidth = 2; for (let k = 0; k < 16; k++) { A2(k % 2 ? C : P, 0.1); g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = k * (h / 16) + Math.sin(x / w * Math.PI * 4 + k) * 10; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } }
+  if (id === 'confetti') { const cols = [Y, P, C, '#9dff5c', '#ff8a3d']; for (let i = 0; i < 90; i++) { A2(cols[i % 5], 0.22); g.save(); g.translate(r() * w, r() * h); g.rotate(r() * 6.28); g.fillRect(-5, -2, 10, 4); g.restore(); } }
+  g.globalAlpha = 1; return c.toDataURL('image/png'); }
+function applyLook() { const H = document.documentElement; for (const k of ['pal', 'btn']) { if (!has(k + ':' + look[k])) look[k] = LOOK[k][0].id; } if (!has('bg:' + look.bg)) look.bg = 'none';
+  H.dataset.pal = look.pal; H.dataset.btn = look.btn; requestAnimationFrame(() => { const u = bgArt(look.bg); document.body.style.backgroundImage = u ? `url(${u})` : ''; document.body.style.backgroundSize = ['sunset', 'hills'].includes(look.bg) ? 'cover' : '640px'; document.body.style.backgroundRepeat = ['sunset', 'hills'].includes(look.bg) ? 'no-repeat' : 'repeat'; document.body.style.backgroundPosition = ['sunset', 'hills'].includes(look.bg) ? 'center bottom' : '0 0'; }); }
+function lookHTML() { const opt = (k, o) => { const r = k + ':' + o.id, ok = has(r), on = look[k] === o.id; let pv = ''; if (k === 'pal') pv = `background:linear-gradient(135deg,${o.c[0]} 0 55%,${o.c[1]} 55% 78%,${o.c[2]} 78%)`; else if (k === 'bg') { const u = bgArt(o.id, 180, 100, true); pv = `background:${'#1c1828'} ${u ? `url(${u})` : ''};background-size:cover`; }
+    const inner = k === 'btn' ? `<span class="btnpv" data-s="${o.id}" style="display:inline-block;padding:3px 9px;font:800 11px var(--font);${BTNPV[o.id]}">Button</span>` : '';
+    return `<button class="dw-opt ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-k="${k}" data-v="${o.id}" ${ok ? '' : 'aria-disabled="true"'}><div class="pv" style="${pv}">${inner}</div><span>${o.name}</span>${ok ? '' : `<small>${AID[REWARD[r]].name}: ${AID[REWARD[r]].desc}</small>`}</button>`; };
+  return `<div class="dw-sec-t">Look</div><label style="grid-column:1/-1">Color palette<small>Unlock more by earning achievements</small></label><div class="dw-look">${LOOK.pal.map(o => opt('pal', o)).join('')}</div>
+   <label style="grid-column:1/-1">Background<small>Drawn by code, like everything else here</small></label><div class="dw-look">${LOOK.bg.map(o => opt('bg', o)).join('')}</div>
+   <label style="grid-column:1/-1">Button style<small>Changes buttons, cards and frames across the page</small></label><div class="dw-look">${LOOK.btn.map(o => opt('btn', o)).join('')}</div>`; }
+const BTNPV = { sticker: 'background:#2a2438;color:#fff;border:3px solid #16131f;border-radius:9px;box-shadow:3px 3px 0 #000', sharp: 'background:#2a2438;color:#fff;border:3px solid #16131f;border-radius:0;box-shadow:3px 3px 0 #000', pill: 'background:#2a2438;color:#fff;border:3px solid #16131f;border-radius:99px;box-shadow:3px 3px 0 #000', soft: 'background:#2a2438;color:#fff;border-radius:12px;box-shadow:0 5px 12px rgba(0,0,0,.5)', glass: 'background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:10px', pixel: 'background:#2a2438;color:#fff;font-family:monospace;box-shadow:inset -3px -3px 0 rgba(0,0,0,.4),inset 3px 3px 0 rgba(255,255,255,.15)', neon: 'background:#120a20;color:#fff;border:2px solid #ff5ea8;border-radius:8px;box-shadow:0 0 8px #ff5ea8;text-shadow:0 0 5px #ff5ea8' };
+DW.ext.push({ html: lookHTML, wire(m) { m.querySelectorAll('.dw-opt').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 200); return; } look[b.dataset.k] = b.dataset.v; LS.set('dw-look', look); applyLook(); m.querySelectorAll(`.dw-opt[data-k=${b.dataset.k}]`).forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.k === 'pal') setTimeout(() => { m.querySelectorAll('.dw-opt[data-k=bg]').forEach(x => { const u = bgArt(x.dataset.v, 180, 100, true); x.querySelector('.pv').style.backgroundImage = u ? `url(${u})` : ''; }); }, 50); }); } });
+// ---------- unlocks inside the demos
+const PAINTS = { galaxy: ['Galaxy', 'linear-gradient(135deg,#2a1a6b,#8b3dff,#1a1240)', '#4a2bb0'], toxic: ['Toxic', '#7dff2a', '#5cff1a'], liquid: ['Liquid Gold', 'linear-gradient(135deg,#ffe28a,#c98a12,#fff1b8)', '#e0a420'] };
+const OUTFITS = { 'Royal Gold': { tunic: [23, 24, 8], pants: [19, 1, 20], scarf: [28, 5, 6], hair: [8, 24, 9] }, Frost: { tunic: [14, 13, 25], pants: [11, 10, 12], scarf: [29, 13, 25], hair: [25, 26, 9] }, Shadow: { tunic: [2, 1, 3], pants: [1, 1, 2], scarf: [28, 5, 6], hair: [1, 1, 2] } };
+function applyUnlocks() { for (const k in PAINTS) if (has('paint:' + k) && !document.querySelector(`#paints [data-unl="${k}"]`)) { const [n, css, hex] = PAINTS[k], b = el('button', 'sw'); b.dataset.unl = k; b.title = n + ' (unlocked)'; b.setAttribute('aria-label', n); b.style.background = css; b.style.boxShadow = '0 0 0 2px var(--y)'; b.onclick = () => { $$('#paints > *').forEach(x => x.classList.remove('on')); b.classList.add('on'); car3d.setColor(hex); if (k !== 'toxic') try { car3d.setFinish(k === 'liquid' ? 'chrome' : 'pearl'); } catch (e) {} }; const p = $('#paints'); p && p.insertBefore(b, p.querySelector('.custom')); }
+  for (const k in OUTFITS) if (has('outfit:' + k) && window.SP && SP.addSkin) SP.addSkin(k, OUTFITS[k]);
+  if (window.FL && FL.livery) FL.livery.unlock(['Racing stripes', 'Gold', 'Camo'].filter(n => has('livery:' + n)));
+  if (window.VX && VX.unlock) VX.unlock(['gold', 'diamond', 'neon'].filter(n => has('block:' + n))); }
+DW.has = has;
+// ---------- stats and achievements panel
+function pct() { const v = visited(), a = Object.keys(got).length; return Math.round(v / 14 * 30 + a / A.length * 70); }
+function fmt(t) { return t ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : '—'; }
+function stats() { let m = $('.dw-modal.st'); if (!m) { m = el('div', 'dw-modal st'); document.body.append(m); m.addEventListener('pointerdown', e => { if (e.target === m) m.classList.remove('on'); }); }
+  const lap = n => { try { return +localStorage.getItem('dw-best-lap-' + n) || 0; } catch (e) { return 0; } }, beat = LS.get('dw-beat-best', {}), vox = LS.get('dw-voxel-v1', { edits: [] }), p = pct(), d = daily();
+  m.innerHTML = `<div class="dw-card"><button class="x" aria-label="Close">✕</button><h3>My stats</h3><div style="font:800 13px var(--font)">Showcase complete: ${p}%</div><div class="dw-prog"><i style="width:${p}%"></i></div>
+   <div class="dw-rec"><span>Demos visited</span><b>${visited()} / 14</b><span>Achievements</span><b>${Object.keys(got).length} / ${A.length}</b>
+   ${['Circuit', 'City', 'Town', 'Moon'].map(n => `<span>Best lap · ${n}</span><b>${fmt(lap(n))}</b>`).join('')}
+   ${['Easy', 'Normal', 'Hard'].map(n => `<span>Beat Drive · ${n}</span><b>${beat[n] ? beat[n].score.toLocaleString() + ' ' + beat[n].grade : '—'}</b>`).join('')}
+   <span>Swarm best</span><b>${(LS.get('dw-swarm-best', 0) || 0).toLocaleString()}</b><span>Flight ring course</span><b>${fmt(LS.get('dw-flight-best', 0))}</b><span>Block World edits</span><b>${(vox.edits || []).length.toLocaleString()}</b><span>Bosses beaten</span><b>${(cnt.boss || []).length} / 5</b><span>Daily challenges</span><b>${cnt.daily || 0} done</b></div>
+   <div class="dw-sec-t" style="margin-top:12px">Achievements</div><div class="dw-achs">${A.map(a => `<div class="dw-a ${got[a.id] ? 'got' : ''}"><span class="ic">${a.ic}</span><b>${a.name}</b>${a.desc}${a.rw.length ? `<em>→ ${a.rw.map(RNAME).join(', ')}</em>` : ''}</div>`).join('')}</div>
+   <div class="dw-sec-t" style="margin-top:12px">Today</div><p style="margin:4px 0">${d.text} ${d.done ? '✅' : ''}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-a="look">🎨 Change the look</button><button class="btn" data-a="reset" style="margin-left:auto">Reset all progress</button></div></div>`;
+  m.querySelector('.x').onclick = () => m.classList.remove('on'); m.querySelector('[data-a=look]').onclick = () => { m.classList.remove('on'); DW.settings(); setTimeout(() => { const l = [...$$('.dw-modal .dw-sec-t')].find(x => x.textContent === 'Look'); l && l.scrollIntoView({ block: 'start' }); }, 50); };
+  m.querySelector('[data-a=reset]').onclick = e => { if (e.target.dataset.sure) { Object.keys(localStorage).filter(k => k.startsWith('dw-')).forEach(k => localStorage.removeItem(k)); location.reload(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to erase everything'; } };
+  m.classList.add('on'); }
+DW.stats = stats;
+let badge = null; function paintBadge() { if (badge) badge.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span>${pct()}%</span>`; const t = $('#dwDone'); if (t) t.textContent = `${visited()} / 14 visited · ${pct()}% complete`; }
+{ const bar = $('header.bar .wrap'); if (bar) { badge = el('button', 'dw-hbtn'); badge.setAttribute('aria-label', 'My stats and achievements'); badge.onclick = e => { e.stopPropagation(); stats(); }; bar.insertBefore(badge, bar.querySelector('.dw-hbtn')); paintBadge(); setInterval(paintBadge, 4000); } }
+// ---------- daily challenge: the same for everyone, picked from today's date
+function daily() { const D = new Date(), key = D.toISOString().slice(0, 10); let s = D.getFullYear() * 400 + D.getMonth() * 31 + D.getDate(); const r = () => (s = (s * 16807 + 7) % 2147483647) / 2147483647;
+  const T = [() => { const d = ['Easy', 'Normal', 'Hard'][r() * 3 | 0], n = { Easy: 30000, Normal: 50000, Hard: 80000 }[d] + (r() * 6 | 0) * 5000; return { g: 'rhythm', text: `Score ${n.toLocaleString()} or more on Beat Drive (${d}).`, ev: 'beat', ok: e => e.diff === d && e.score >= n }; },
+    () => { const t = 150 + (r() * 6 | 0) * 15; return { g: 'flight', text: `Fly all 12 rings in under ${fmt(t)}.`, ev: 'course', ok: e => e.t <= t }; },
+    () => { const t = 90 + (r() * 5 | 0) * 30; return { g: 'swarm', text: `Survive ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} in Swarm.`, ev: 'swarm', ok: e => e.t >= t }; },
+    () => { const n = 120 + (r() * 5 | 0) * 20, b = ['Castle', 'Tower', 'City', 'Pyramid'][r() * 4 | 0]; return { g: 'smash', text: `Knock ${n} blocks off their spots in the Smash ${b}.`, ev: 'topple', ok: e => e.build === b && e.n >= n }; },
+    () => { const m = ['Circuit', 'City', 'Town'][r() * 3 | 0], t = { Circuit: 75, City: 0, Town: 0 }[m]; return m === 'Circuit' ? { g: 'drive', text: `Lap the Grand Prix circuit in under ${fmt(t + (r() * 4 | 0) * 5)}.`, ev: 'lap', ok: e => e.map === 'Circuit' && e.t <= t + 20 } : { g: 'drive', text: `Get 2 seconds of air on the Moon.`, ev: 'air', ok: e => e.map === 'Moon' && e.t >= 2 }; },
+    () => { const n = 25 + (r() * 4 | 0) * 25; return { g: 'voxel', text: `Place ${n} blocks in Block World.`, ev: 'place', ok: () => (cnt['dplace-' + key] = (cnt['dplace-' + key] || 0) + 1) >= n }; },
+    () => ({ g: 'sprite', text: 'Beat any boss in Pixel Art.', ev: 'boss', ok: () => true }), () => ({ g: 'island', text: 'Talk to 4 different villagers on the Island.', ev: 'talk', ok: n => addTo('dtalk-' + key, n) >= 4 })];
+  const c = T[r() * T.length | 0](); c.key = key; c.done = LS.get('dw-daily', {})[key]; return c; }
+{ const d = daily(); DW.on(d.ev, e => { const dd = LS.get('dw-daily', {}); if (dd[d.key]) return; if (d.ok(e)) { dd[d.key] = 1; LS.set('dw-daily', dd); bump('daily'); hit('daily'); paintDaily(); toastAch({ ic: '📅', name: 'Daily challenge done!', desc: d.text, rw: [] }); } }); }
+function paintDaily() { const box = $('#dwDaily'); if (!box) return; const d = daily(), s = SEC[d.g]; box.innerHTML = `<div class="dw-daily ${d.done ? 'done' : ''}"><span class="ic">${d.done ? '✅' : '📅'}</span><div><b>Today’s challenge</b><span>${d.text}</span></div><a class="btn ${d.done ? '' : 'on'}" href="#${s.id}" style="text-decoration:none">${d.done ? 'Done! Play again' : 'Go → ' + s.name}</a></div>`; }
+paintDaily();
+// ---------- challenge links: send a friend your score
+const GAMES = { rhythm: ['Beat Drive', v => v.toLocaleString() + ' points', 'beat', (e, c) => e.diff === c.d && e.score > c.v], flight: ['Flight', v => fmt(v) + ' on the ring course', 'course', (e, c) => e.t < c.v], swarm: ['Swarm', v => v.toLocaleString() + ' points', 'swarm', (e, c) => e.score > c.v], drive: ['Drive', v => fmt(v) + ' lap', 'lap', (e, c) => e.map === c.d && e.t < c.v] };
+function challenge(g, v, d) { const u = location.origin + location.pathname + '#vs=' + btoa(JSON.stringify({ g, v, d })).replace(/=+$/, ''), G = GAMES[g], txt = `Can you beat my ${G[1](v)}${d ? ' (' + d + ')' : ''} in ${G[0]} on the Driftwire Showcase?`;
+  if (navigator.share) navigator.share({ title: 'Driftwire Showcase challenge', text: txt, url: u }).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(txt + ' ' + u).then(() => DW.toast(g, '🔗 Challenge link copied. Paste it to a friend!')); }
+DW.challenge = challenge;
+{ const m = location.hash.match(/^#vs=([\w+/-]+)/); if (m) { try { const c = JSON.parse(atob(m[1])), G = GAMES[c.g]; if (G) { sessionStorage.setItem('dw-vs', JSON.stringify(c)); const box = el('div', 'dw-vs'); box.innerHTML = `<div class="dw-card" style="text-align:center"><h3>🤝 You’ve been challenged!</h3><p>A friend scored <b>${G[1](c.v)}</b>${c.d ? ` (${c.d})` : ''} in <b>${G[0]}</b>. Think you can beat it?</p><div style="display:flex;gap:8px;justify-content:center"><button class="btn on" data-a="go">Accept</button><button class="btn" data-a="no">Maybe later</button></div></div>`; document.body.append(box);
+      box.querySelector('[data-a=go]').onclick = () => { box.remove(); history.replaceState(null, '', location.pathname); SEC[c.g].el.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { if (c.g === 'rhythm' && c.d) { const b = [...$$('#rhDiffs .btn')].find(x => x.textContent.startsWith(c.d)); b && b.click(); } }, 1500); };
+      box.querySelector('[data-a=no]').onclick = () => { box.remove(); history.replaceState(null, '', location.pathname); }; } } catch (e) {} } }
+for (const g in GAMES) DW.on(GAMES[g][2], e => { let c = null; try { c = JSON.parse(sessionStorage.getItem('dw-vs')); } catch (er) {} if (!c || c.g !== g) return; if (GAMES[g][3](e, c)) { sessionStorage.removeItem('dw-vs'); hit('challenger'); toastAch({ ic: '🤝', name: 'Challenge beaten!', desc: `You beat your friend’s ${GAMES[g][1](c.v)}.`, rw: [] }); } });
+// share buttons where a score appears
+setInterval(() => { const add = (sel, g, val, d) => { const box = $(sel); if (!box || box.querySelector('.dw-chal')) return; const b = el('button', 'btn dw-chal', '🤝 Challenge a friend'); b.onclick = e => { e.stopPropagation(); const v = val(); if (v) challenge(g, v, d && d()); }; box.append(b); };
+  add('#rhDone .row2', 'rhythm', () => window.RH && RH.R && RH.R.G && RH.R.G.score, () => window.RH && RH.R && ['Easy', 'Normal', 'Hard'][RH.R.G.d]); add('#swOver .row2', 'swarm', () => window.SWM && SWM.R && SWM.R.G && SWM.R.G.score); }, 1000);
+// ---------- remember choices between visits
+const MEM = LS.get('dw-mem', {}); const lab = b => b.dataset.unl ? 'u:' + b.dataset.unl : (b.dataset.f || b.title || (b.childNodes[0] && b.childNodes[0].nodeType === 3 ? b.childNodes[0].textContent : b.textContent)).trim(); const REM = ['#paints', '#finish', '#spoilers', '#rimStyles', '#rims', '#calipers', '#heads', '#unders', '#engines', '#envs', '#drMaps', '#rhDiffs', '#smBuild', '#ptFx', '#spPals', '#clFlags', '#fxEnv', '#flTools'];
+document.addEventListener('click', e => { for (const sel of REM) { const g = e.target.closest(sel); if (!g) continue; const b = e.target.closest('button'); if (!b || b.closest(sel) !== g) continue; if (sel === '#flTools' && !b.classList.contains('cam')) continue; const list = [...g.querySelectorAll(sel === '#flTools' ? '.cam' : ':scope > button, :scope > .btn')]; const i = list.indexOf(b); if (i < 0) continue; MEM[sel] = lab(b); LS.set('dw-mem', MEM); } }, true);
+for (const id of ['#tint', '#ride', '#plateIn']) { const i = $(id); if (!i) continue; i.addEventListener('input', () => { MEM[id] = i.value; LS.set('dw-mem', MEM); }); }
+const restored = new Set(); setInterval(() => { for (const sel of REM) { if (restored.has(sel) || MEM[sel] == null) continue; const g = $(sel); if (!g) continue; const list = [...g.querySelectorAll(sel === '#flTools' ? '.cam' : ':scope > button, :scope > .btn')]; if (!list.length) continue;
+    const v = MEM[sel], b = list.find(x => lab(x) === v); restored.add(sel); if (!b || b.classList.contains('on')) continue; if (sel === '#engines') { list.forEach(x => x.classList.toggle('on', x === b)); try { car3d.setEngine(v); } catch (e) {} } else b.click(); }
+  for (const id of ['#tint', '#ride', '#plateIn']) { if (restored.has(id) || MEM[id] == null) continue; const i = $(id); if (!i) continue; restored.add(id); i.value = MEM[id]; i.dispatchEvent(new Event('input')); } }, 700);
+// ---------- controller support for the demos that did not have it
+const padPrev = {}; let padT = 0; const press = (k, on) => { const was = padPrev[k]; padPrev[k] = on; return on && !was; };
+const cycle = (sel, d) => { const l = [...$$(sel)]; if (!l.length) return; const i = l.findIndex(b => b.classList.contains('on')); l[(i + d + l.length) % l.length].click(); };
+(function pad() { requestAnimationFrame(pad); const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g); if (!gp) return; const s = DW.active; if (!s) return; const B = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = i => Math.abs(gp.axes[i] || 0) > 0.15 ? gp.axes[i] : 0;
+  const now = performance.now(), dt = Math.min(0.05, (now - (padT || now)) / 1000); padT = now; const id = s.id;
+  if (id === 'model') { const cam = s.cam, t = car3d.target; if (cam && t && (ax(0) || ax(1) || ax(3))) { const off = cam.position.clone().sub(t), sp = new THREE.Spherical().setFromVector3(off); sp.theta -= ax(0) * dt * 2; sp.phi = Math.max(0.3, Math.min(1.5, sp.phi + ax(1) * dt * 1.5)); sp.radius = Math.max(4, Math.min(14, sp.radius + ax(3) * dt * 5)); cam.position.copy(t).add(new THREE.Vector3().setFromSpherical(sp)); cam.lookAt(t); car3d.S.auto = false; }
+    if (press('m0', B(0))) $('#carRandom') && $('#carRandom').click(); if (press('m4', B(4))) cycle('#paints > .sw:not(.custom)', -1); if (press('m5', B(5))) cycle('#paints > .sw:not(.custom)', 1); if (press('m3', B(3))) cycle('#spoilers .btn', 1); if (press('m2', B(2))) cycle('#engines .btn', 1); }
+  else if (id === 'sound') { if (press('s0', B(0))) audio.play(!audio.playing); if (press('s5', B(5))) { const i = Math.floor(Math.max(0, audio.songPos()) / 128); audio.seek((i + 1) % 6); } if (press('s4', B(4))) { const i = Math.floor(Math.max(0, audio.songPos()) / 128); audio.seek((i + 5) % 6); } [2, 3, 1].forEach((b, k) => { if (press('sx' + b, B(b))) { try { SFX.play(['coin', 'jump', 'laser'][k], 0.7); } catch (e) {} } }); }
+  else if (id === 'shader') { const st = s.stage, r = st.getBoundingClientRect(); if (ax(0) || ax(1)) { padPrev.mx = Math.max(0, Math.min(1, (padPrev.mx ?? 0.5) + ax(0) * dt * 0.6)); padPrev.my = Math.max(0, Math.min(1, (padPrev.my ?? 0.5) + ax(1) * dt * 0.6)); st.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + padPrev.mx * r.width, clientY: r.top + padPrev.my * r.height, pointerType: 'mouse', bubbles: true })); }
+    if (press('f4', B(4))) cycle('#shader .grp:first-of-type .btn', -1); if (press('f5', B(5))) cycle('#shader .grp:first-of-type .btn', 1); if (press('f0', B(0))) cycle('#fxEnv > *', 1); }
+  else if (id === 'physics') { if (press('c0', B(0))) [...$$('#physics .btn')].find(b => /Throw/.test(b.textContent))?.click(); if (press('c1', B(1))) window.CL && CL.reset(); if (press('c4', B(4))) cycle('#clFlags button', -1); if (press('c5', B(5))) cycle('#clFlags button', 1); }
+  else if (id === 'particles') { if (press('p0', B(0)) && window.PT && PT.R) { const sel = $('#ptFx .btn.on'); const a = Math.random() * 6.28, r = Math.random() * 7; PT.R.place(sel ? sel.textContent : 'Explosion', Math.cos(a) * r, Math.sin(a) * r); DW.ev('fx'); } if (press('p4', B(4))) cycle('#ptFx .btn', -1); if (press('p5', B(5))) cycle('#ptFx .btn', 1); }
+  else if (id === 'smash' && window.SM && SM.R) { if (press('k0', B(0)) && s.cam) SM.R.fire(new THREE.Vector3(0, 0, -1).applyQuaternion(s.cam.quaternion).add(new THREE.Vector3(0, 0.05, 0)).normalize()); if (press('k1', B(1))) SM.R.bomb({ x: (Math.random() - 0.5) * 6, y: 1, z: (Math.random() - 0.5) * 6 }); if (press('k2', B(2))) SM.R.wrecker(); if (press('k4', B(4))) cycle('#smBuild .btn', -1); if (press('k5', B(5))) cycle('#smBuild .btn', 1); }
+})();
+Object.assign(SEC.model, { pad: [['Left stick', 'Orbit'], ['Right stick ↕', 'Zoom'], ['A', 'Randomize'], ['LB / RB', 'Paint'], ['Y', 'Spoiler'], ['X', 'Engine']] }); SEC.sound.pad = [['A', 'Play / pause'], ['LB / RB', 'Song part'], ['X Y B', 'Sound effects']]; SEC.shader.pad = [['Left stick', 'Steer'], ['LB / RB', 'Scene'], ['A', 'Reflection color']];
+SEC.physics.pad = [['A', 'Throw a ball'], ['B', 'Reset'], ['LB / RB', 'Flag']]; SEC.particles.pad = [['A', 'Place the effect'], ['LB / RB', 'Pick an effect']]; SEC.smash.pad = [['A', 'Fire the cannon'], ['B', 'Bomb'], ['X', 'Wrecking ball'], ['LB / RB', 'Building']];
+for (const s of SECS) if (s.pad && s.pad.length && typeof s.pad[0][0] === 'string') s.pad = s.pad.map(([k, d]) => [k.split(' / '), d]);
+// prompts match the controller in your hands
+let lastMode = null; setInterval(() => { const m = DW.input; if (m === lastMode) return; lastMode = m; $$('.sp-over span').forEach(sp => { if (!sp.dataset.en) sp.dataset.en = sp.textContent; sp.textContent = m === 'pad' ? sp.dataset.en.replace(/^Click/, 'Press Ⓐ') : m === 'touch' ? sp.dataset.en.replace(/^Click/, 'Tap') : sp.dataset.en; }); }, 500);
+// ---------- offline: a service worker keeps a copy so the page works without internet
+let installEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+DW.ext.push({ html: () => `<div class="dw-sec-t">Offline</div><label>Install the showcase<small>${installEv ? 'Adds it to your home screen or apps, and it works without internet.' : 'Once you’ve opened every demo, the page keeps working offline. On phones use "Add to Home Screen".'}</small></label><div class="dw-seg"><button data-act="install" ${installEv ? '' : 'disabled style="opacity:.5"'}>Install</button></div>`, wire(m) { const b = m.querySelector('[data-act=install]'); if (b) b.onclick = async () => { if (!installEv) return; installEv.prompt(); await installEv.userChoice.catch(() => {}); installEv = null; b.textContent = 'Done'; }; } });
+applyLook(); setTimeout(applyUnlocks, 0); setInterval(applyUnlocks, 3000);
+return { hit, has, A, got, look, applyLook, daily, challenge, cnt };
+})();
+window.PROG = PROG;
+
+// =====================================================================
+// LANGUAGE — English / Español. Page text, help, tips and settings switch over.
+// =====================================================================
+const I18N = (() => {
+const { S, SEC, SECS, LS } = DW;
+const K = s => s.split(/(<kbd>.*?<\/kbd>)/).join('');
+const P = {
+  model: 'El Vanta GT, con un taller completo para personalizarlo. La carrocería se forma a partir de 150 secciones, con los pasos de rueda y las ventanas recortados en la superficie. Cada pieza está hecha con código: discos de freno perforados, rines de diez rayos, letras en las llantas, luces LED y una cabina completa. Arrastra para girar, pellizca o usa la rueda para hacer zoom.',
+  sprite: 'Kit se dibuja desde un pequeño esqueleto directamente sobre una cuadrícula de 32×32 píxeles. El código añade el sombreado y el contorno, y su bufanda tiene física real. Abre camino por cinco tierras, cada una con sus enemigos y un jefe al final. <b>Pelea con el equipo de la sección 03.</b> Equipa la Lanza de Hielo y tendrá más alcance, las Botas de Nube le dan doble salto, y un arco o un bastón disparan. Las monedas van directo a tu oro en la tienda. <kbd>←</kbd><kbd>→</kbd> correr, <kbd>Espacio</kbd> saltar, <kbd>J</kbd> atacar, <kbd>Q</kbd> beber una poción.',
+  ui: 'Un menú de RPG completo y una tienda atendida por un vendedor muy conversador (y su gato). Arrastra objetos sobre Kit para equiparlos y mira cómo cambian sus estadísticas. Pasa el cursor sobre un objeto para compararlo, haz doble clic para usarlo o equiparlo y gasta puntos en el árbol de habilidades. También funciona con flechas y control.',
+  sound: '"Night Drive" es una canción completa con intro, estrofa, coro y puente. Cada tambor, nota de bajo y sintetizador se genera en vivo con código y se mezcla con reverberación, eco y un compresor. Edita el ritmo, mezcla los canales, toca el teclado con <kbd>A</kbd>–<kbd>K</kbd> o pulsa los efectos de sonido.',
+  shader: 'Tres escenas, cada una dibujada por un pequeño programa que corre en la tarjeta gráfica para cada píxel, en cada cuadro. No hay modelos ni texturas, solo matemáticas. Arrastra para moverlas. Si suena la canción de la sección 04, las imágenes laten con el bajo.',
+  physics: 'Una bandera de 1,380 puntos unidos por 2,700 resortes, ondeando con viento en 3D. Agárrala y arrástrala: el agarre sujeta toda una zona, así que la tela sigue tu mano. Activa las Tijeras y desliza para cortarla, luego lanza balas de cañón por los agujeros. Elige cualquiera de las 18 banderas de abajo.',
+  drive: 'El Vanta GT de la sección 01, tal como lo armaste en el taller, con tu pintura, rines, alerón y sonido de motor. Elige un mundo: un circuito de Gran Premio con gradas y semáforo de salida, una ciudad neón de noche con tráfico y semáforos que funcionan, un pueblito soleado con molino y un reloj que marca la hora real, o la Luna, donde la baja gravedad convierte las rampas en trampolines. Haz clic para manejar: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas, <kbd>Espacio</kbd> freno de mano, <kbd>C</kbd> cámara, <kbd>L</kbd> luces, <kbd>R</kbd> reiniciar.',
+  island: 'Kit otra vez, ahora en 3D con contornos estilo calcomanía, viviendo en una aldea en una isla. Entra por cualquier puerta: el techo se levanta para que veas adentro, y cada casa tiene cama, chimenea y librero. Siete aldeanos hacen su vida entre su casa, el pozo y los puestos del mercado. Acércate a uno y se detendrá a platicar. La isla tiene olas reales, un ciclo de día y noche con ventanas que se encienden, y clima cambiante. Usa una herramienta de escultura y arrastra para subir o bajar el terreno.',
+  particles: 'Hasta 200,000 partículas a la vez. El procesador solo anota dónde nace cada una. La tarjeta gráfica calcula su vuelo, color, tamaño y desvanecido en cada cuadro, así que todo el enjambre cuesta dos llamadas de dibujo. Elige un efecto y haz clic en el suelo para colocarlo. Prueba Galaxy.',
+  swarm: 'Un juego de supervivencia completo, hecho para llevar una página web al límite. Miles de enemigos te rodean: un segundo hilo del procesador los mueve y revisa cada choque, y la tarjeta gráfica los dibuja a todos de una vez. Sube de nivel, elige mejoras y sobrevive. El panel de la derecha muestra cada función del navegador en acción, incluido el modo cooperativo entre dos ventanas.',
+  voxel: 'Un mundo de bloques infinito donde puedes excavar y construir. Colinas, playas, picos nevados, cuevas, minerales y árboles se generan mientras caminas, trozo por trozo, en un segundo hilo para que el juego nunca se trabe. Cada textura está pintada con código, las esquinas tienen sombras suaves y todo lo que construyes se guarda en tu navegador. Haz clic para jugar: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> caminar, mouse para mirar, <kbd>Espacio</kbd> saltar, <kbd>Shift</kbd> correr, clic izquierdo para excavar, clic derecho para colocar, <kbd>1</kbd>–<kbd>9</kbd> o la rueda para elegir bloque, <kbd>F</kbd> para volar, <kbd>Esc</kbd> para soltar el mouse.',
+  rhythm: 'Un juego de ritmo hecho con "Night Drive", la canción de la sección 04. Nada está pregrabado: la canción se sintetiza en vivo y las notas salen de su melodía, bajo y batería. El juego lleva el tiempo con el reloj de audio, así que cada nota coincide con lo que escuchas. Pulsa las notas cuando crucen la línea: <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> o las flechas, mantén las notas largas y pulsa <kbd>Espacio</kbd> para usar Turbo y ganar el doble. En el teléfono, toca los carriles.',
+  flight: 'Un avión acrobático, pintado igual que tu auto de la sección 01, sobre seis kilómetros de montañas, bosques, lagos y costa. La física lo trata como un avión real: la sustentación crece con la velocidad y el ángulo, la resistencia aumenta, y si vuelas muy lento entra en pérdida. Despega del aeródromo, pasa los 12 aros contra reloj, enciende el humo para hacer loops y giros, y luego intenta aterrizar suave. Haz clic para volar: <kbd>A</kbd><kbd>D</kbd> alabeo, <kbd>W</kbd><kbd>S</kbd> cabeceo, <kbd>Q</kbd><kbd>E</kbd> timón, <kbd>Shift</kbd>/<kbd>Ctrl</kbd> acelerador, <kbd>Espacio</kbd> frenos, <kbd>X</kbd> humo, <kbd>C</kbd> cámara, <kbd>T</kbd> volver a la pista. En el teléfono, usa la palanca y el acelerador, o inclina el teléfono para dirigir.',
+  smash: 'Cientos de bloques, cada uno un cuerpo rígido real que se inclina, se desliza, se apila y rueda. El motor de física está escrito desde cero para esta página, sin bibliotecas: divide cada cuadro en una docena de pasos para que las pilas se mantengan firmes, duerme las piezas que ya se asentaron y parte los bloques en dos cuando algo los golpea fuerte. Elige un edificio y dispara el cañón, suelta una bomba, balancea la bola de demolición o agarra bloques y lánzalos. Arrastra el cielo para mirar alrededor.',
+};
+const T = { // titles and tags
+  '3D Modeling': 'Modelado 3D', '2D Pixel Art': 'Pixel art 2D', 'Game UI': 'Interfaz de juego', 'Music & Sound': 'Música y sonido', Shaders: 'Shaders', Physics: 'Física', 'Drive It': 'A manejar', Island: 'Isla', Particles: 'Partículas', Swarm: 'Enjambre', 'Block World': 'Mundo de bloques', 'Beat Drive': 'Beat Drive', Flight: 'Vuelo', Smash: 'Destrucción', 'Pick a demo': 'Elige una demo',
+  'four worlds': 'cuatro mundos', world: 'mundo', gameplay: 'jugable', 'web worker': 'web worker', 'rhythm game': 'juego de ritmo', '6 km of sky': '6 km de cielo', 'rigid-body physics': 'física de sólidos',
+  // nav and header
+  '3D Model': 'Modelo 3D', 'Pixel Art': 'Pixel art', Music: 'Música', Drive: 'Manejo', Blocks: 'Bloques', 'All demos': 'Todas las demos', Settings: 'Ajustes',
+  // hero
+  'triangles in the car': 'triángulos en el auto', 'sprite frames': 'cuadros de sprite', 'image or sound files': 'archivos de imagen o sonido', demos: 'demos',
+  // toolbar
+  'How to play': 'Cómo jugar', 'How it works': 'Cómo funciona', Pause: 'Pausa', Resume: 'Seguir', Restart: 'Reiniciar', 'Photo mode': 'Modo foto', Screenshot: 'Captura', Fullscreen: 'Pantalla completa', PAUSED: 'PAUSA', 'Got it': 'Entendido', 'Building the scene…': 'Construyendo la escena…',
+  'Keyboard & mouse': 'Teclado y mouse', Controller: 'Control', Touch: 'Táctil', 'Snap': 'Foto', Done: 'Listo', 'Drag to look · W A S D move · wheel zoom': 'Arrastra para mirar · W A S D mover · rueda zoom',
+  // settings
+  Sound: 'Sonido', 'Master volume': 'Volumen general', 'Everything on the page': 'Todo lo de la página', 'Sound effects': 'Efectos de sonido', 'Engines, hits, coins, explosions': 'Motores, golpes, monedas, explosiones', '"Night Drive" and the rhythm game': '"Night Drive" y el juego de ritmo',
+  Graphics: 'Gráficos', Quality: 'Calidad', Auto: 'Auto', High: 'Alta', Low: 'Baja', 'Low is smoother on Chromebooks and phones. Some effects switch after a reload.': 'Baja va más fluido en Chromebooks y teléfonos. Algunos efectos cambian al recargar.',
+  'FPS meter': 'Medidor de FPS', 'Frame rate, draw calls and memory in the corner': 'Cuadros por segundo, llamadas de dibujo y memoria en la esquina', Controls: 'Controles', 'Look sensitivity': 'Sensibilidad de la vista', 'Block World, photo mode and other mouse look': 'Mundo de bloques, modo foto y otras vistas con mouse',
+  'Invert up / down': 'Invertir arriba / abajo', 'For mouse look and the plane’s pitch': 'Para la vista con mouse y el cabeceo del avión', Vibration: 'Vibración', 'Little buzzes when you tap buttons on a phone': 'Pequeñas vibraciones al tocar botones en el teléfono',
+  Comfort: 'Comodidad', 'Reduced motion': 'Menos movimiento', 'No camera shake, softer flashes, fewer animations': 'Sin sacudidas de cámara, destellos suaves, menos animaciones', 'Bigger text': 'Texto más grande', 'Larger descriptions, buttons and help': 'Descripciones, botones y ayuda más grandes',
+  Data: 'Datos', Tips: 'Consejos', 'Show the first-time tip on every demo again': 'Mostrar de nuevo el consejo inicial de cada demo', 'Show tips again': 'Mostrar consejos', Look: 'Aspecto', 'Color palette': 'Paleta de colores', 'Unlock more by earning achievements': 'Desbloquea más ganando logros', Background: 'Fondo', 'Drawn by code, like everything else here': 'Dibujado con código, como todo lo demás', 'Button style': 'Estilo de botones', 'Changes buttons, cards and frames across the page': 'Cambia botones, tarjetas y marcos en toda la página',
+  Offline: 'Sin conexión', 'Install the showcase': 'Instalar el showcase', Install: 'Instalar', Language: 'Idioma', 'Page text, help and tips': 'Textos, ayuda y consejos',
+  // launcher, stats, daily
+  'Every demo starts the moment you scroll to it. Jump straight to one here, or scroll through them all.': 'Cada demo arranca cuando llegas a ella. Salta directo a una aquí o recórrelas todas.',
+  'Today’s challenge': 'Reto de hoy', 'My stats': 'Mis estadísticas', Achievements: 'Logros', Today: 'Hoy', '🎨 Change the look': '🎨 Cambiar el aspecto', 'Reset all progress': 'Borrar todo el progreso', 'Demos visited': 'Demos visitadas', 'Swarm best': 'Mejor en Enjambre', 'Flight ring course': 'Circuito de aros', 'Block World edits': 'Cambios en el Mundo de bloques', 'Bosses beaten': 'Jefes vencidos', 'Daily challenges': 'Retos diarios',
+  '🤝 Challenge a friend': '🤝 Reta a un amigo', '🤝 You’ve been challenged!': '🤝 ¡Te retaron!', Accept: 'Aceptar', 'Maybe later': 'Luego',
+  // in-demo prompts and buttons
+  'Click to play': 'Haz clic para jugar', 'Click to drive': 'Haz clic para manejar', 'Click to explore': 'Haz clic para explorar', 'Click to fly': 'Haz clic para volar', 'Click to keep playing': 'Haz clic para seguir', 'Tap to play': 'Toca para jugar', 'Tap to drive': 'Toca para manejar', 'Tap to fly': 'Toca para volar', 'Tap to explore': 'Toca para explorar',
+  '🎲 Randomize build': '🎲 Armado al azar', Panel: 'Panel', '🔊 Rev it': '🔊 Acelera', '▶ Play': '▶ Jugar', '↻ Play again': '↻ Otra vez', Menu: 'Menú', Easy: 'Fácil', Normal: 'Normal', Hard: 'Difícil', 'Audio offset': 'Ajuste de audio', BUILD: 'CONSTRUIR', TOOL: 'HERRAMIENTA',
+  '◉ Cannon': '◉ Cañón', '✸ Bomb': '✸ Bomba', '✋ Grab': '✋ Agarrar', '⛓ Wrecking ball': '⛓ Bola de demolición', '◷ Slow-mo': '◷ Cámara lenta', '↻ Reset': '↻ Reiniciar', Castle: 'Castillo', Tower: 'Torre', Pyramid: 'Pirámide', Dominoes: 'Dominós', City: 'Ciudad', Town: 'Pueblo', Moon: 'Luna', Circuit: 'Circuito',
+  Chase: 'Persecución', Cockpit: 'Cabina', Wing: 'Ala', Flyby: 'Pasada', Smoke: 'Humo', 'Invert W/S': 'Invertir W/S', Runway: 'Pista', 'Tilt to fly': 'Inclina para volar', Fly: 'Volar', 'Far view': 'Vista lejana', 'Near view': 'Vista cercana', Night: 'Noche', Day: 'Día', 'New world': 'Mundo nuevo',
+  pieces: 'piezas', moving: 'en movimiento', 'Click anywhere to fire the cannon from where you are looking': 'Haz clic para disparar el cañón hacia donde miras', 'Click a building to plant a bomb': 'Haz clic en un edificio para poner una bomba', 'Grab a block and fling it. Drag the sky to look around': 'Agarra un bloque y lánzalo. Arrastra el cielo para mirar',
+  '⌨️ Click any key above to change it, then press the new key.': '⌨️ Haz clic en una tecla de arriba para cambiarla y pulsa la nueva.', 'Reset keys': 'Restablecer teclas', 'Made in code, end to end.': 'Hecho con código, de principio a fin.', '← More Driftwire games': '← Más juegos de Driftwire',
+};
+const TIP = { model: 'Arrastra para girar el auto y abre el panel para hacerlo tuyo. Tu diseño pasa a Manejo y Vuelo.', sprite: 'Equipa objetos en la sección 03 y Kit pelea con ellos aquí. La Lanza de Hielo le da más alcance.', ui: 'Arrastra objetos sobre Kit para equiparlos. El vendedor aceptará tu oro con gusto.', sound: 'Dale play y haz clic en las celdas de batería para cambiar el ritmo mientras suena.', shader: 'Elige un color y mira cómo lo reflejan las gotas de cromo.', physics: 'Activa las Tijeras y desliza sobre la bandera para cortarla, o elige una bandera de país abajo.', drive: 'Prueba la Luna: la baja gravedad convierte las rampas amarillas en trampolines.', island: 'Entra por cualquier puerta. El techo se levanta para que veas adentro, y los aldeanos se detienen a platicar.', particles: 'Elige Explosion y haz clic varias veces seguidas en el suelo.', swarm: 'Abre otra ventana de esta página para agregar al jugador 2, como cooperativo en el sofá.', voxel: 'Tus construcciones se guardan en este navegador. Pulsa F para volar y verlas desde arriba.', rhythm: 'Si las notas se sienten adelantadas o atrasadas, mueve el ajuste de audio en la pantalla de inicio.', flight: 'Acelerador a fondo en la pista y tira suave a unos 110 km/h. Sube el tren con G cuando estés subiendo.', smash: 'Elige Torre, pulsa Bola de demolición y activa Cámara lenta.' };
+const HOW = { model: 'El auto no es un modelo descargado. El código recorre 150 secciones a lo largo del auto y las une en una carrocería suave, luego recorta las ventanas y los pasos de rueda.', sprite: 'Kit es un pequeño esqueleto. En cada cuadro, el código traza líneas gruesas sobre sus huesos en una cuadrícula de 32×32, agrega luz y sombra y luego dibuja un contorno oscuro.', ui: 'Todo este menú son elementos normales de una página web: botones, cuadrículas y texto. Tus estadísticas, objetos y oro se guardan juntos, y los íconos y el vendedor se dibujan con código.', sound: 'Aquí no hay archivos de audio. Cada golpe de batería, nota de bajo y acorde se construye con osciladores y ruido mientras suena, programado una fracción de segundo antes para que nada se trabe.', shader: 'Un pequeño programa corre en la tarjeta gráfica una vez por cada píxel, en cada cuadro. Lanza un rayo a una escena hecha solo de matemáticas, encuentra la superficie y la colorea.', physics: 'La bandera son 2,700 puntos unidos por resortes. En cada cuadro cada punto se mueve con la gravedad y el viento, y luego los resortes jalan a los vecinos a su forma, diez veces.', drive: 'Cada mapa se construye con código al elegirlo: caminos desde una curva, edificios, árboles y público colocados a lo largo y fusionados en pocas mallas grandes para que corra rápido.', island: 'La isla es una cuadrícula de alturas que puedes moldear. El agua es un shader de olas, el cielo sigue un ciclo de día y noche, y cada aldeano camina entre su casa, el pozo y los puestos.', particles: 'El procesador solo anota dónde y cuándo nace cada partícula. La tarjeta gráfica calcula dónde está ahora solo con eso, así que 200,000 cuestan casi lo mismo que 200.', swarm: 'Un segundo hilo del procesador mueve a cada enemigo y revisa cada golpe, mientras la página solo dibuja. La tarjeta gráfica dibuja miles de enemigos en tres llamadas.', voxel: 'El mundo se divide en columnas de 16×16 llamadas trozos. Un hilo aparte inventa cada una con ruido (colinas, cuevas, árboles), convierte solo las caras visibles en una malla y la devuelve.', rhythm: 'Las notas salen de la canción misma: su melodía, batería y bajo. El juego lee el tiempo directo del reloj de audio, así que lo que ves coincide con lo que escuchas.', flight: 'En cada momento el avión calcula su velocidad y su ángulo contra el viento, y luego la sustentación, la resistencia y el empuje. Si vuela muy lento, las alas dejan de sostenerlo: eso es entrar en pérdida.', smash: 'Cada bloque es un cuerpo rígido. Cada cuadro se divide en una docena de pasos: mover todo, separar los bloques que se enciman y calcular las nuevas velocidades. Los bloques quietos se duermen hasta que algo los golpea.' };
+const DESC = { 'Orbit around the car': 'Girar alrededor del auto', Zoom: 'Zoom', 'Paint, wheels, spoiler, engine and more': 'Pintura, rines, alerón, motor y más', Orbit: 'Girar', 'Open the garage': 'Abrir el taller', Run: 'Correr', Jump: 'Saltar', Attack: 'Atacar', 'Drink a potion': 'Beber una poción', Potion: 'Poción', Move: 'Mover', 'Pick up or place': 'Tomar o colocar', 'Use or equip': 'Usar o equipar', 'Switch tabs': 'Cambiar de pestaña', 'Move items': 'Mover objetos', 'Inventory, skills, shop, settings': 'Inventario, habilidades, tienda, ajustes', 'Play the synth': 'Tocar el sintetizador', Sharps: 'Sostenidos', 'Octave down / up': 'Octava abajo / arriba', 'Pads, keys and drum cells': 'Botones, teclas y celdas de batería', 'Steer the scene': 'Mover la escena', 'Switch scenes and colors': 'Cambiar escenas y colores', Steer: 'Dirigir', 'Scenes and colors': 'Escenas y colores', 'Grab the flag': 'Agarrar la bandera', 'Swipe to cut': 'Desliza para cortar', 'Fire a cannonball': 'Disparar una bala', 'Grab or cut': 'Agarrar o cortar', 'Tools, flags and pins': 'Herramientas, banderas y anclajes', Drive: 'Manejar', Handbrake: 'Freno de mano', Camera: 'Cámara', Lights: 'Luces', 'Reset car': 'Reiniciar auto', Gas: 'Acelerar', Brake: 'Frenar', Walk: 'Caminar', Talk: 'Hablar', 'Look around': 'Mirar alrededor', Look: 'Mirar', 'Place the effect': 'Colocar el efecto', Aim: 'Apuntar', Dash: 'Impulso', 'Pick an upgrade': 'Elegir una mejora', Sprint: 'Correr', Dig: 'Excavar', Place: 'Colocar', 'Pick a block': 'Elegir bloque', Build: 'Construir', 'Hit the 4 lanes': 'Tocar los 4 carriles', 'Also the lanes': 'También los carriles', Turbo: 'Turbo', Pause: 'Pausa', Lanes: 'Carriles', 'Also lanes': 'También carriles', 'Hit notes': 'Tocar notas', 'Double points': 'Puntos dobles', Roll: 'Alabeo', 'Pitch (W = nose down)': 'Cabeceo (W = nariz abajo)', Rudder: 'Timón', Throttle: 'Acelerador', Brakes: 'Frenos', Smoke: 'Humo', Gear: 'Tren de aterrizaje', 'Back to the runway': 'Volver a la pista', 'Roll and pitch': 'Alabeo y cabeceo', 'Slide up and down': 'Desliza arriba y abajo', 'Steer by tilting': 'Dirige inclinando', 'Fire / bomb / grab': 'Disparar / bomba / agarrar', 'Fire or bomb': 'Disparar o bomba', 'Look or grab': 'Mirar o agarrar', Randomize: 'Al azar', Paint: 'Pintura', Spoiler: 'Alerón', Engine: 'Motor', 'Play / pause': 'Reproducir / pausa', 'Song part': 'Parte de la canción', 'Reflection color': 'Color del reflejo', Scene: 'Escena', 'Throw a ball': 'Lanzar una bala', Reset: 'Reiniciar', Flag: 'Bandera', 'Pick an effect': 'Elegir efecto', 'Fire the cannon': 'Disparar el cañón', Bomb: 'Bomba', 'Wrecking ball': 'Bola de demolición', Building: 'Edificio' };
+const STEP = { Profiles: 'Perfiles', '150 slices': '150 cortes', Loft: 'Unión', 'stitched surface': 'superficie unida', Parts: 'Piezas', 'wheels, lights, cabin': 'rines, luces, cabina', Render: 'Render', 'reflections + bloom': 'reflejos + brillo', Skeleton: 'Esqueleto', 'bones + angles': 'huesos + ángulos', Pixels: 'Píxeles', '32×32 grid': 'cuadrícula 32×32', Shade: 'Sombra', 'light + outline': 'luz + contorno', Scale: 'Escala', 'crisp 8× zoom': 'zoom nítido 8×', Items: 'Objetos', data: 'datos', Grid: 'Cuadrícula', Drag: 'Arrastre', 'pointer events': 'eventos del puntero', Save: 'Guardar', 'shared with 02': 'compartido con 02', Notes: 'Notas', 'song data': 'datos de la canción', Synth: 'Síntesis', oscillators: 'osciladores', Mix: 'Mezcla', 'reverb, echo': 'reverb, eco', Speakers: 'Bocinas', Pixel: 'Píxel', 'one ray each': 'un rayo cada uno', March: 'Avance', 'step to surface': 'paso a la superficie', Light: 'Luz', 'normals + reflections': 'normales + reflejos', Screen: 'Pantalla', 'millions a frame': 'millones por cuadro', Points: 'Puntos', Forces: 'Fuerzas', 'wind + gravity': 'viento + gravedad', Springs: 'Resortes', '10 passes': '10 pasadas', Mesh: 'Malla', 'textured cloth': 'tela con textura', Spline: 'Curva', 'the road': 'el camino', Kit: 'Kit', 'models placed': 'modelos colocados', Merge: 'Fusión', 'few draw calls': 'pocas llamadas', 'grip + drift': 'agarre + derrape', 'Height grid': 'Cuadrícula', sculptable: 'moldeable', Waves: 'Olas', shader: 'shader', Villagers: 'Aldeanos', 'paths + talk': 'rutas + charla', Toon: 'Toon', 'outline look': 'estilo contorno', Spawn: 'Nacer', 'birth data': 'datos de nacimiento', Ring: 'Anillo', 'buffer reuse': 'búfer reciclado', GPU: 'GPU', 'position from time': 'posición por tiempo', Blend: 'Mezcla', glow: 'brillo', Worker: 'Worker', 'enemy brains': 'cerebro enemigo', 'fast collisions': 'choques rápidos', Instancing: 'Instancias', '3 draw calls': '3 llamadas', Glow: 'Brillo', bloom: 'bloom', Noise: 'Ruido', 'terrain + caves': 'terreno + cuevas', Chunk: 'Trozo', 'visible faces + AO': 'caras visibles + AO', 'your edits': 'tus cambios', Song: 'Canción', 'live synth': 'síntesis en vivo', Chart: 'Partitura', 'from the notes': 'de las notas', Clock: 'Reloj', 'audio time': 'tiempo de audio', Judge: 'Juez', '±50 ms perfect': '±50 ms perfecto', Air: 'Aire', 'speed + angle': 'velocidad + ángulo', 'lift, drag, thrust': 'sustentación, resistencia, empuje', Turn: 'Giro', 'bank + rudder': 'alabeo + timón', Ground: 'Suelo', 'land or crash': 'aterrizar o chocar', Contacts: 'Contactos', 'corners vs faces': 'esquinas vs caras', Substeps: 'Subpasos', '12 a frame': '12 por cuadro', Sleep: 'Dormir', 'settled blocks': 'bloques quietos', Fracture: 'Fractura', 'split on impact': 'se parte al golpe' };
+const ACH = { explorer: ['Explorador', 'Visita 5 demos'], tourist: ['Gran gira', 'Visita las 14 demos'], garage: ['Fierrero', 'Cambia la pintura, el alerón y el motor en el taller'], boss1: ['Cazajefes', 'Vence a un jefe en Pixel art'], boss5: ['Leyenda de Kit', 'Vence a los 5 jefes'], shopper: ['Gastador', 'Compra algo en la tienda'], composer: ['Ritmero', 'Cambia el ritmo de batería en Música'], chrome: ['Coleccionista de cromo', 'Prueba todos los colores de reflejo en Shaders'], snip: ['Tijeretazo', 'Corta la bandera con las tijeras'], flags: ['Vuelta al mundo', 'Ondea 10 banderas distintas'], lap: ['Vuelta rápida', 'Termina una vuelta en el circuito'], moon: ['Caminante lunar', 'Vuela 2 segundos en la Luna'], neighbor: ['Buen vecino', 'Habla con los 7 aldeanos'], house: ['De visita', 'Entra a las 7 casas'], fireworks: ['Función', 'Coloca 30 efectos de partículas'], survivor: ['Superviviente', 'Sobrevive 3 minutos en Enjambre'], exterminator: ['Exterminador', 'Elimina 1,000 enemigos en una partida'], builder: ['Arquitecto', 'Coloca 100 bloques en el Mundo de bloques'], digger: ['Excavación profunda', 'Excava hasta el fondo del mundo'], fullcombo: ['Combo completo', 'Termina Beat Drive sin fallar una nota'], srank: ['Rango S', 'Saca una S en Difícil'], butter: ['Mantequilla', 'Aterriza a menos de 1 m/s'], aviator: ['Aviador', 'Pasa por los 12 aros'], demolition: ['Demolición', 'Saca 200 bloques de su lugar en Destrucción'], photographer: ['Fotógrafo', 'Toma una foto en modo foto'], nightowl: ['Búho nocturno', 'Juega entre las 10 pm y las 5 am'], daily: ['Diario', 'Completa un reto diario'], challenger: ['Retador', 'Vence el reto de un amigo'] };
+const achEN = {}; function swapAch(es) { if (!window.PROG) return; for (const a of PROG.A) { if (!achEN[a.id]) achEN[a.id] = [a.name, a.desc]; [a.name, a.desc] = es && ACH[a.id] ? ACH[a.id] : achEN[a.id]; } }
+const NAME = { model: 'Modelo 3D', sprite: 'Pixel art', ui: 'Interfaz', sound: 'Música', shader: 'Shaders', physics: 'Física', drive: 'Manejo', island: 'Isla', particles: 'Partículas', swarm: 'Enjambre', voxel: 'Bloques', rhythm: 'Beat Drive', flight: 'Vuelo', smash: 'Destrucción' };
+const RX = [[/^How to play · (.+)$/, 'Cómo jugar · $1'], [/^(\d+) \/ 14 visited · (\d+)% complete$/, '$1 / 14 visitadas · $2% completo'], [/^(\d+) \/ 14 visited$/, '$1 / 14 visitadas'], [/^Continue: (.+) →$/, 'Continuar: $1 →'], [/^Go → (.+)$/, 'Ir → $1'], [/^Showcase complete: (\d+)%$/, 'Showcase completo: $1%'], [/^Best lap · (.+)$/, 'Mejor vuelta · $1'], [/^Click any key above to change it, then press the new key\.\s*$/, 'Haz clic en una tecla para cambiarla y luego pulsa la nueva. ']];
+// ---------- swap the help data, tips and explanations
+const EN = new Map(); SECS.forEach(s => EN.set(s.id, { tip: s.tip, how: s.how, name: s.name, kb: s.kb, pad: s.pad, touch: s.touch }));
+function swapData(es) { for (const s of SECS) { const e = EN.get(s.id); if (!es) { Object.assign(s, e); continue; }
+    s.tip = TIP[s.id] || e.tip; s.name = NAME[s.id] || e.name; s.how = [HOW[s.id] || e.how[0], e.how[1].map(([a, b]) => [STEP[a] || a, STEP[b] || b])]; const tr = r => [r[0].map(k => k === 'Space' ? 'Espacio' : k), DESC[r[1]] || r[1]]; s.kb = e.kb.map(tr); s.pad = (e.pad || []).map(tr); s.touch = e.touch.map(tr); } }
+
+// ---------- swap page text: section paragraphs by id, everything else from the dictionary
+const orig = new WeakMap(); let lang = 'en', busy = false;
+function trText(n) { const t = n.nodeValue, k = t.trim(); if (!k || k.length > 400) return; if (lang === 'es') { let v = T[k] || DESC[k]; if (!v) for (const [re, to] of RX) if (re.test(k)) { v = k.replace(re, to); break; } if (v && v !== k) { if (!orig.has(n)) orig.set(n, t); n.nodeValue = t.replace(k, v); } } else if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); } }
+function walk(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE|CANVAS|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); let n; while ((n = w.nextNode())) trText(n); }
+const enP = {}, enLead = $('.hero .lead') ? $('.hero .lead').innerHTML : '';
+function paras(es) { for (const id in P) { const p = document.querySelector(`#${id} .sec-head p`); if (!p) continue; if (!enP[id]) enP[id] = p.innerHTML; p.innerHTML = es ? P[id] : enP[id]; } const l = $('.hero .lead'); if (l) l.innerHTML = es ? 'Catorce demos en una página, cada una llevada al límite, y al final cinco juegos completos. Cada modelo, textura, sprite, sonido y canción está hecho con código. Las demos no usan archivos de imagen ni de audio.' : enLead; }
+const mo = new MutationObserver(ms => { if (lang !== 'es' || busy) return; busy = true; for (const m of ms) { if (m.type === 'characterData') trText(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? trText(n) : n.nodeType === 1 && !/^(SCRIPT|STYLE|CANVAS)$/.test(n.nodeName) && walk(n)); } busy = false; });
+function setLang(l) { lang = l; S.lang = l; LS.set('dw-settings', S); document.documentElement.lang = l; busy = true; swapData(l === 'es'); swapAch(l === 'es'); paras(l === 'es'); walk(document.body); busy = false; if (l === 'es') mo.observe(document.body, { childList: true, subtree: true, characterData: true }); else mo.disconnect(); }
+DW.ext.unshift({ html: () => `<div class="dw-sec-t">${lang === 'es' ? 'Idioma' : 'Language'}</div><label>${lang === 'es' ? 'Idioma' : 'Language'}<small>${lang === 'es' ? 'Textos, ayuda y consejos' : 'Page text, help and tips'}</small></label><div class="dw-seg" data-lang><button data-l="en" class="${lang === 'en' ? 'on' : ''}">English</button><button data-l="es" class="${lang === 'es' ? 'on' : ''}">Español</button></div>`,
+  wire(m) { m.querySelectorAll('[data-lang] button').forEach(b => b.onclick = () => { setLang(b.dataset.l); m.querySelectorAll('[data-lang] button').forEach(x => x.classList.toggle('on', x === b)); }); } });
+if (S.lang === 'es' || (!S.lang && /^es\b/i.test(navigator.language || ''))) setTimeout(() => setLang('es'), 0);
+return { setLang, get lang() { return lang; } };
+})();
+window.I18N = I18N;
 </script>
 </body>
 </html>
