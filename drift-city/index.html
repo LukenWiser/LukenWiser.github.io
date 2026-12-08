@@ -3354,6 +3354,32 @@ const FOUNTAINS = [V().set(LINES[5], 1.5, LINES[5]), (() => { const w = DLSITE.t
 let noiseB = null, clackB = null;
 function makeNoise() { const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } noiseB = b;
   const m = Math.floor(ctx.sampleRate * .05), c = ctx.createBuffer(1, m, ctx.sampleRate), e = c.getChannelData(0); for (let i = 0; i < m; i++) { const t = i / ctx.sampleRate; e[i] = (Math.random() * 2 - 1) * Math.exp(-t * 140) * .9 + Math.sin(t * 2 * Math.PI * 900) * Math.exp(-t * 90) * .5; } clackB = c; }
+// engines (made in code): a pool of voices, each a saw and a square wave through a low-pass filter plus a little rumble,
+// handed to the cars nearest the camera. A car starts to be heard 70 m away, gets louder as it comes closer, and goes quiet
+// again as it leaves; pitch and brightness follow its speed, and buses and trucks sound deeper.
+const ENG_R = 70, ENG_N = LOWMEM ? 4 : 8, ENG = [], BIG = /bus|truck|garbage|tow|fire|box/;
+function engineVoice() { const E = { car: null, lvl: 0 }; E.o1 = ctx.createOscillator(); E.o1.type = 'sawtooth'; E.o2 = ctx.createOscillator(); E.o2.type = 'square';
+  E.n = ctx.createBufferSource(); E.n.buffer = noiseB; E.n.loop = true; E.ng = ctx.createGain(); E.ng.gain.value = .5; E.g2 = ctx.createGain(); E.g2.gain.value = .35;
+  E.f = ctx.createBiquadFilter(); E.f.type = 'lowpass'; E.f.Q.value = 1.4; E.g = ctx.createGain(); E.g.gain.value = 0;
+  E.p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 5, rolloffFactor: 1.15 });
+  E.o1.connect(E.f); E.o2.connect(E.g2); E.g2.connect(E.f); E.n.connect(E.ng); E.ng.connect(E.f); E.f.connect(E.g); E.g.connect(E.p); E.p.connect(master);
+  E.o1.start(); E.o2.start(); E.n.start(0, Math.random() * 1.5); return E; }
+const carY = c => c.mode === 'hwy' && c.M ? c.M.elements[13] + .6 : .6;
+let engT = 0;
+function engines(dt, now) { if (!ENG.length) for (let i = 0; i < ENG_N; i++) ENG.push(engineVoice());
+  engT -= dt; if (engT <= 0) { engT = .15;
+    // the nearest moving cars within earshot (town traffic and the interstate)
+    const near = [], R2 = ENG_R * ENG_R, look = c => { if (c.mode === 'park') return; const y = carY(c), d2 = (c.x - cp.x) ** 2 + (y - cp.y) ** 2 + (c.z - cp.z) ** 2; if (d2 < R2) near.push([d2, c]); };
+    for (const c of TRAFFIC.cars) if (c.mode !== 'hwy') look(c); for (const c of HWY.cars) look(c); near.sort((a, b) => a[0] - b[0]); const want = new Set(near.slice(0, ENG_N).map(x => x[1]));
+    for (const E of ENG) if (E.car && !want.has(E.car)) E.car = null;   // fades out below
+    for (const c of want) if (!ENG.some(E => E.car === c)) { const E = ENG.find(E => !E.car && E.lvl < .02); if (E) { E.car = c; c.eng = c.eng || .8 + Math.random() * .45; } } }
+  for (const E of ENG) { const c = E.car; let target = 0;
+    if (c) { const y = carY(c), d = Math.hypot(c.x - cp.x, y - cp.y, c.z - cp.z), big = BIG.test(c.type || ''), v = Math.max(0, c.v || 0);
+      target = (1 - sm(ENG_R * .6, ENG_R, d)) * (big ? .55 : .38) * (.55 + Math.min(1, v / 25) * .6);
+      const f0 = (big ? 24 : 34) * c.eng + v * (big ? 1.6 : 2.6);
+      E.o1.frequency.setTargetAtTime(f0, now, .1); E.o2.frequency.setTargetAtTime(f0 * .5 * 1.01, now, .1); E.f.frequency.setTargetAtTime((big ? 220 : 320) + v * 26, now, .1);
+      E.p.positionX.setTargetAtTime(c.x, now, .03); E.p.positionY.setTargetAtTime(y, now, .03); E.p.positionZ.setTargetAtTime(c.z, now, .03); }
+    E.lvl += (target - E.lvl) * Math.min(1, dt * 4); E.g.gain.setTargetAtTime(E.lvl, now, .05); } }
 let COAST = [], COAST_OF = null;   // rebuilt whenever the park is (on phones it comes and goes)
 function coasterInit(C) { const s = ctx.createBufferSource(); C.src = s; s.buffer = noiseB; s.loop = true; C.f = ctx.createBiquadFilter(); C.f.type = 'lowpass'; C.f.frequency.value = 300; C.g = ctx.createGain(); C.g.gain.value = 0;
   C.p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 10, rolloffFactor: 1.3 }); s.connect(C.f); C.f.connect(C.g); C.g.connect(C.p); C.p.connect(master); s.start(); }
@@ -3411,6 +3437,7 @@ function update(dt) { if (!ctx || !on || ctx.state !== 'running') return; const 
   if (siren && sirenCar && siren.panner) { siren.panner.positionX.value = sirenCar.x; siren.panner.positionZ.value = sirenCar.z; }
   // cars on the interstate swishing past
   if (hwyNear && hwyNear.d < 60 && now - lastPass > .45) for (const c of HWY.cars) { if (c.ramp) continue; const y = c.M.elements[13], d2 = (c.x - cp.x) ** 2 + (y - cp.y) ** 2 + (c.z - cp.z) ** 2; if (d2 < 22 * 22 && (c.passT || 0) < now) { c.passT = now + 5; lastPass = now; shot('passby', .55, tmp.set(c.x, y + .5, c.z), 8, rnd(.92, 1.08)); break; } }
+  engines(dt, now);
   // coasters
   if (COAST_OF !== DLPARK) { for (const C of COAST) { try { C.src.stop(); C.p.disconnect(); } catch (e) {} } COAST_OF = DLPARK; COAST = DLPARK ? [DLPARK.RUSH, DLPARK.TIMBER].map((R_, k) => ({ R_, k, acc: 0 })) : []; COAST.forEach(coasterInit); }
   for (const C of COAST) { if (!C.g) continue; const tr = C.R_.train, car = tr.cars[0]; car.getWorldPosition(tmp); const d = tmp.distanceTo(cp), v = Math.abs(tr.v);
@@ -3418,7 +3445,7 @@ function update(dt) { if (!ctx || !on || ctx.state !== 'running') return; const 
     const lvl = d > 700 ? 0 : Math.min(1, v / 25) * (tr.state === 'lift' ? .35 : 1); C.g.gain.setTargetAtTime(lvl * 1.4, now, .08); C.f.frequency.setTargetAtTime(160 + v * 28, now, .08);
     if (tr.state === 'lift' && d < 300) { C.acc += v * dt; while (C.acc > .45) { C.acc -= .45; const s = ctx.createBufferSource(); s.buffer = clackB; s.playbackRate.value = rnd(.9, 1.1); const g2 = ctx.createGain(); g2.gain.value = .5; const p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 6, rolloffFactor: 1.4, positionX: tmp.x, positionY: tmp.y, positionZ: tmp.z }); s.connect(g2); g2.connect(p); p.connect(master); s.start(); } } else C.acc = 0; }
 }
-return { update, toggle, on: () => on, ctx: () => ctx, beds: () => Object.fromEntries(Object.entries(B).map(([k, L]) => [k, +L.want.toFixed(2)])) };
+return { update, toggle, on: () => on, ctx: () => ctx, engines: () => ENG.map(E => E.car ? (E.car.type || 'car') + ':' + E.lvl.toFixed(2) : '-').join(' '), beds: () => Object.fromEntries(Object.entries(B).map(([k, L]) => [k, +L.want.toFixed(2)])) };
 })();
 
 const clock = new THREE.Clock(), m4 = new THREE.Matrix4(), rY = new THREE.Matrix4(), pos = new THREE.Vector3();
