@@ -1402,7 +1402,7 @@ for (const k of Object.keys(SV6)) if (!SZ6[k]) SZ6[k] = k === 'sg_gore4' || k.st
 await Promise.all(Object.entries(SZ6).map(async ([k, [w, h]]) => { SVG['h_' + k] = SV6[k]; HT[k] = await tex('h_' + k, w, h, !k.startsWith('sg_')); }));
 const R = HWYR, { L, NS, DS, at, RAMPS, XS, sm } = R, H = (x, z) => ISL.H(x, z), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const HM = { road: M({ map: HT.hw_road, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), ramp: M({ map: HT.hw_ramp, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), conc: M({ map: HT.hw_conc, roughness: .9 }),
-  barrier: M({ map: HT.hw_barrier, roughness: .8 }), steel: M({ color: '#8a9098', roughness: .4, metalness: .7 }), green: M({ color: '#106b3c', roughness: .5 }), lamp: M({ color: '#fff4d0', emissive: '#ffe8b0', emissiveIntensity: 1.2 }) };
+  barrier: M({ map: HT.hw_barrier, roughness: .8 }), steel: M({ color: '#8a9098', roughness: .4, metalness: .7 }), green: M({ color: '#106b3c', roughness: .5 }), fill: M({ color: '#46484c', roughness: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), cushion: M({ color: '#f2c230', roughness: .5 }), lamp: M({ color: '#fff4d0', emissive: '#ffe8b0', emissiveIntensity: 1.2 }) };
 for (const k of Object.keys(HT)) if (k.startsWith('sg_')) HM[k] = M({ map: HT[k], roughness: .5, alphaTest: .5, emissive: '#ffffff', emissiveMap: HT[k], emissiveIntensity: .12 });
 // ---------- deck height along the route: 8.5 m over the suburbs, 11.5 m downtown, clearing hills, higher over the sea
 const Y = new Float32Array(NS + 1), G0 = new Float32Array(NS + 1);
@@ -1458,12 +1458,25 @@ put(HM.conc, mergeGeometries(COL)); put(HM.conc, mergeGeometries(CAP));
 const RP = []; // per ramp: sampled centre path for cars
 for (const r of RAMPS) { const n = Math.ceil(r.len / 3), pts = [];
   const gEnd = r.kind === 'off' ? H(at(r.sB, r.off(1)).x, at(r.sB, r.off(1)).z) : H(at(r.sA, r.off(0)).x, at(r.sA, r.off(0)).z), gz = Math.max(0, gEnd) + .07;
-  for (let k = 0; k <= n; k++) { const u = k / n, s = r.s(u), q = at(s, r.off(u)), dy = deckY(s), y = r.kind === 'off' ? dy + (gz - dy) * sm(.06, .93, u) : gz + (dy - gz) * sm(.07, .94, u); pts.push({ u, s, p: V(q.x, y, q.z) }); }
+  for (let k = 0; k <= n; k++) { const u = k / n, s = r.s(u), q = at(s, r.off(u)), dy = deckY(s), y = r.kind === 'off' ? dy + (gz - dy) * sm(.32, .93, u) : gz + (dy - gz) * sm(.07, .68, u); pts.push({ u, s, p: V(q.x, y, q.z) }); }
   for (let k = 0; k <= n; k++) { const a = pts[Math.max(0, k - 1)].p, b = pts[Math.min(n, k + 1)].p, t = V(b.x - a.x, 0, b.z - a.z).normalize(); pts[k].t = t; pts[k].r = V(-t.z, 0, t.x); pts[k].v = k * r.len / n; }
   r.pts = pts; RP.push(r);
   // the path cars follow: it starts (or ends) in the right-hand lane and slides across to the ramp
   r.cpts = pts.map(q => { const o = r.kind === 'off' ? r.dir * 6.6 + (r.off(q.u) - r.dir * 6.6) * sm(0, .3, q.u) : r.off(q.u) + (r.dir * 6.6 - r.off(q.u)) * sm(.7, 1, q.u), c = at(q.s, o); return { p: V(c.x, q.p.y, c.z) }; });
-  strip(pts.map(q => ({ a: q.p.clone().addScaledVector(q.r, -3), b: q.p.clone().addScaledVector(q.r, 3), v: q.v })), HM.ramp, 15);
+  // where the ramp runs alongside the deck, the deck widens to carry it: the lane tapers out of (or into) the
+  // right-hand edge, the gap to the main deck is paved, and the outer parapet, fascia and soffit follow the widened edge
+  const d = r.dir, J = r.kind === 'off' ? [0, .32] : [.68, 1], inJ = u => u >= J[0] - 1e-6 && u <= J[1] + 1e-6, tw = u => r.kind === 'off' ? sm(0, .2, u) : 1 - sm(.8, 1, u);
+  const edge = (q, o) => { const c = at(q.s, o); return V(c.x, q.p.y, c.z); }, inner = q => d * 9.6 + (r.off(q.u) - d * 3 - d * 9.6) * tw(q.u), outer = q => d * 9.6 + (r.off(q.u) + d * 3 - d * 9.6) * tw(q.u);
+  const jp = pts.filter(q => inJ(q.u)), lane = pts.filter(q => !inJ(q.u) || q.u === J[0] || q.u === J[1]);
+  const bnd = r.kind === 'off' ? jp[jp.length - 1] : jp[0];   // the gore end of the junction, where the free ramp takes over
+  strip(pts.filter(q => !inJ(q.u) || q === bnd).map(q => ({ a: q.p.clone().addScaledVector(q.r, -3), b: q.p.clone().addScaledVector(q.r, 3), v: q.v })), HM.ramp, 15);
+  strip(jp.map(q => ({ a: edge(q, inner(q)), b: edge(q, outer(q)), v: q.v })), HM.ramp, 15);
+  strip(jp.map(q => ({ a: edge(q, d * 9.6), b: edge(q, inner(q)), v: q.v })), HM.fill, 15);
+  { const po = q => d * Math.max(9.75, Math.abs(outer(q)) - .3), path = jp.map(q => ({ p: edge(q, po(q)), r: rightAt(q.s).multiplyScalar(d), v: q.v }));
+    sweep(path, [[-.25, 0], [-.21, .1], [-.1, .36], [-.06, .9], [.12, .9], [.12, -1.75], [.3, -1.75]], HM.barrier, 4);
+    strip(jp.map(q => ({ a: edge(q, d * 10.05).add(V(0, -1.75, 0)), b: edge(q, po(q) + d * .3).add(V(0, -1.75, 0)), v: q.v })), HM.conc, 8, false);
+    // a crash cushion on the gore nose
+    const gn = edge(bnd, (d * 9.75 + r.off(bnd.u) - d * 3.1) / 2), cg = new THREE.BoxGeometry(.9, .95, 3.2); cg.rotateY(-Math.atan2(bnd.t.z, bnd.t.x) + Math.PI / 2); cg.translate(gn.x, gn.y + .48, gn.z); put(HM.cushion, cg.toNonIndexed()); }
   // keep the parapets and girder off the stretch that runs alongside the main deck
   const own = pts.filter(q => r.kind === 'off' ? q.u > .3 : q.u < .7);
   for (const side of [1, -1]) { const path = own.map(q => ({ p: q.p.clone().addScaledVector(q.r, side * 3.1), r: q.r.clone().multiplyScalar(side), v: q.v }));
@@ -3081,7 +3094,7 @@ STREET_VIEWS.push({ c: [ISL.CX + ISL.shoreR(0) - 120, 1.7, ISL.CZ + 30], t: [ISL
 window.__street = street; window.__island = island; window.ISL = ISL;
 { const q = HWY.at(HWY.XS[1].s0 + 260, 0), q2 = HWY.at(HWY.XS[1].s0 - 200, 0); STREET_VIEWS.push({ c: [q.x + 70, 40, q.z + 60], t: [q2.x, 6, q2.z], n: 'Interstate 9 interchange' }); }
 STREET_VIEWS.push({ c: [LINES[3] + 10, 1.7, LINES[1] + 14], t: [LINES[6], 9, LINES[1] - 2], n: 'Under the viaduct' }, { c: [LINES[0] - 60, 30, LINES[1] + 70], t: [LINES[4], 10, LINES[1]], n: 'Viaduct over downtown' });
-window.__hwy = HWY; window.__dland = DLAND; window.__dlpark = DLPARK;
+window.__hwy = HWY; window.__hwyr = HWYR; window.__dland = DLAND; window.__dlpark = DLPARK;
 { const w = (x, z) => DLSITE.toW(x, z), a = w(160, 330), t = w(-40, -10), g1 = w(-60, 300), g2 = w(-60, 200), L_ = DLSITE.LOT, G0 = DLSITE.GARAGES[0];
   STREET_VIEWS.push({ c: [a.x, 190, a.z], t: [t.x, 0, t.z], n: 'Driftland' }, { c: [L_.x0 - 40, 34, L_.z0 - 60], t: [(L_.x0 + L_.x1) / 2, 0, L_.zMain], n: 'Driftland parking' },
     { c: [g1.x, 1.7, g1.z], t: [g2.x, 7, g2.z], n: 'Driftland gate' }, { c: [G0.x - 70, 22, G0.z + 85], t: [G0.x, 6, G0.z], n: 'Harbor Street Garage' }); }
