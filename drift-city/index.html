@@ -3073,7 +3073,7 @@ return { update, count: () => CARS.length, cars: CARS, paint: PAINT, CT };
 const VIEW_CITY = { name: 'The city', t: new THREE.Vector3(-20, 60, -20), c: new THREE.Vector3(620, 420, 720) };
 const orig = ROOFS.findIndex(r => r.name.startsWith('Original'));
 let vi = -1;
-function go(i) { if (i < 0) { vi = -1; camera.position.copy(VIEW_CITY.c); controls.target.copy(VIEW_CITY.t); hint.textContent = 'The city · R roofs · S streets · T city · I island · H ride I-9 · J ride Driftland'; return; } vi = (i + ROOFS.length) % ROOFS.length; const v = ROOFS[vi]; camera.position.copy(v.c); controls.target.copy(v.t); hint.textContent = `Roof ${vi + 1} of ${ROOFS.length} · R next roof · S streets · T city`; }
+function go(i) { if (i < 0) { vi = -1; camera.position.copy(VIEW_CITY.c); controls.target.copy(VIEW_CITY.t); hint.textContent = 'The city · R roofs · S streets · T city · I island · H ride I-9 · J ride Driftland · M sound'; return; } vi = (i + ROOFS.length) % ROOFS.length; const v = ROOFS[vi]; camera.position.copy(v.c); controls.target.copy(v.t); hint.textContent = `Roof ${vi + 1} of ${ROOFS.length} · R next roof · S streets · T city`; }
 go(-1);
 const STREET_VIEWS = [
   { c: [LINES[5] + 6, 1.7, LINES[5] + 40], t: [LINES[5], 2.5, LINES[5]], n: 'Central Park fountain' },
@@ -3087,14 +3087,14 @@ const STREET_VIEWS = [
 ];
 let si = -1; function street(i) { si = (i + STREET_VIEWS.length) % STREET_VIEWS.length; const v = STREET_VIEWS[si]; camera.position.set(...v.c); controls.target.set(...v.t); vi = -2; hint.textContent = `${v.n} · S next street view · R roofs · T city`; }
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (MODE !== 'orbit') return; if (k === 'r') go(vi < 0 ? orig : vi + 1); if (k === 't') go(-1); if (k === 's') street(si + 1); if (k === 'i') island(); if (k === 'h') HWY.toggleRide(); if (k === 'j') DLAND.toggleRide(); });
-function island() { vi = -3; camera.position.set(ISL.CX + 3300, 2300, ISL.CZ + 3900); controls.target.set(ISL.CX, 0, ISL.CZ); hint.textContent = 'The island · T city · S streets · I island · H ride I-9 · J ride Driftland'; }
+function island() { vi = -3; camera.position.set(ISL.CX + 3300, 2300, ISL.CZ + 3900); controls.target.set(ISL.CX, 0, ISL.CZ); hint.textContent = 'The island · T city · S streets · I island · H ride I-9 · J ride Driftland · M sound'; }
 STREET_VIEWS.push({ c: [ISL.CX + ISL.shoreR(0) - 120, 1.7, ISL.CZ + 30], t: [ISL.CX + ISL.shoreR(0) + 200, 0, ISL.CZ - 60], n: 'Bayview beach' },
   { c: [ISL.TOWNS[1].x + 8, 1.7, ISL.TOWNS[1].z - 160], t: [ISL.TOWNS[1].x - 4, 3, ISL.TOWNS[1].z + 60], n: 'Pinecrest main street' },
   { c: [ISL.CX + 760, 18, ISL.CZ + 820], t: [ISL.CX + 600, 0, ISL.CZ + 640], n: 'The suburbs' });
 window.__street = street; window.__island = island; window.ISL = ISL;
 { const q = HWY.at(HWY.XS[1].s0 + 260, 0), q2 = HWY.at(HWY.XS[1].s0 - 200, 0); STREET_VIEWS.push({ c: [q.x + 70, 40, q.z + 60], t: [q2.x, 6, q2.z], n: 'Interstate 9 interchange' }); }
 STREET_VIEWS.push({ c: [LINES[3] + 10, 1.7, LINES[1] + 14], t: [LINES[6], 9, LINES[1] - 2], n: 'Under the viaduct' }, { c: [LINES[0] - 60, 30, LINES[1] + 70], t: [LINES[4], 10, LINES[1]], n: 'Viaduct over downtown' });
-window.__hwy = HWY; window.__hwyr = HWYR; window.__dland = DLAND; window.__dlpark = DLPARK;
+window.__hwy = HWY; window.__sfx = () => SFX; window.__hwyr = HWYR; window.__dland = DLAND; window.__dlpark = DLPARK;
 { const w = (x, z) => DLSITE.toW(x, z), a = w(160, 330), t = w(-40, -10), g1 = w(-60, 300), g2 = w(-60, 200), L_ = DLSITE.LOT, G0 = DLSITE.GARAGES[0];
   STREET_VIEWS.push({ c: [a.x, 190, a.z], t: [t.x, 0, t.z], n: 'Driftland' }, { c: [L_.x0 - 40, 34, L_.z0 - 60], t: [(L_.x0 + L_.x1) / 2, 0, L_.zMain], n: 'Driftland parking' },
     { c: [g1.x, 1.7, g1.z], t: [g2.x, 7, g2.z], n: 'Driftland gate' }, { c: [G0.x - 70, 22, G0.z + 85], t: [G0.x, 6, G0.z], n: 'Harbor Street Garage' }); }
@@ -3138,7 +3138,7 @@ function setMode(m) {
   camTxt.textContent = m === 'free' ? (isTouch ? 'Drag to look · stick to fly · ▲▼ up and down' : 'Drag to look · W A S D move · E / Space up · Q down · Shift fast · wheel zoom')
     : (isTouch ? 'Drag to look · stick to walk · ⤒ jump' : noLock ? 'Drag to look · W A S D walk · Shift run · Space jump' : 'Click to lock the mouse, or drag to look · W A S D walk · Shift run · Space jump');
   camBar.querySelector('.up').hidden = camBar.querySelector('.dn').hidden = !(isTouch && m === 'free'); camBar.querySelector('.jump').hidden = !(isTouch && m === 'walk');
-  if (m === 'orbit' && vi === -1) hint.textContent = 'The city · R roofs · S streets · T city · I island · H ride I-9 · J ride Driftland';
+  if (m === 'orbit' && vi === -1) hint.textContent = 'The city · R roofs · S streets · T city · I island · H ride I-9 · J ride Driftland · M sound';
 }
 modeBar.querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 camBar.querySelector('.done').onclick = () => setMode('orbit');
@@ -3289,6 +3289,92 @@ window.PERF = PERF; window.__quality = l => { P.choice = l; autoState = null; ap
 }
 
 RELEASE(); for (const k in TRAFFIC.CT || {}) { const im = TRAFFIC.CT[k].image; if (im instanceof HTMLCanvasElement && !TRAFFIC.CT[k].userData.released) im.width = im.height = 1; }
+// =====================================================================
+// SOUND: Luken's recordings (sfx/*.mp3), placed in the world. Area ambiences fade with where the camera is and how high;
+// fountains, the interstate, horns, skids, sirens and passing cars come from where they happen; the coasters rumble and
+// their lift chains clack (made in code). Starts on the first click or key, as browsers require; the 🔊 button mutes.
+// =====================================================================
+const SFX = (() => {
+const META = {"city_day": {"L": 34.0, "pad": 0.12}, "city_street": {"L": 34.0, "pad": 0.12}, "city_far": {"L": 34.0, "pad": 0.12}, "suburb": {"L": 36.0, "pad": 0.12}, "birds_park": {"L": 34.0, "pad": 0.12}, "birds_forest": {"L": 36.0, "pad": 0.12}, "pines_wind": {"L": 36.0, "pad": 0.12}, "birds_high": {"L": 30.0, "pad": 0.12}, "fields": {"L": 34.0, "pad": 0.12}, "crickets": {"L": 28.0, "pad": 0.12}, "traffic_hum": {"L": 26.0, "pad": 0.12}, "water": {"L": 24.0, "pad": 0.12}, "horn": {"d": 0.665}, "horn3": {"d": 0.829}, "honks": {"d": 9.697}, "skid": {"d": 2.48}, "passby": {"d": 3.145}, "siren": {"d": 12.0}, "siren_far": {"d": 22.0}, "click": {"d": 0.197}};
+const V = () => new THREE.Vector3(), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let ctx = null, master = null, on = true; try { on = localStorage.getItem('dcSound') !== 'off'; } catch (e) {}
+const buf = {}, loading = {};
+const load = n => { if (!loading[n]) loading[n] = fetch('sfx/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => ctx.decodeAudioData(a)).then(b => (buf[n] = b)).catch(() => null); return loading[n]; };
+// ---------- a looping source, either everywhere (an area bed) or at a point (with a panner)
+function loopSrc(n, positional, ref = 30, roll = 1) { const L = { n, g: null, p: null, started: false, want: 0 };
+  L.start = async () => { if (L.started) return; L.started = true; const b = await load(n); if (!b) return; const s = ctx.createBufferSource(), m = META[n]; s.buffer = b; s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.L;
+    L.g = ctx.createGain(); L.g.gain.value = 0; let out = L.g; if (positional) { L.p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: ref, rolloffFactor: roll, maxDistance: 1e4 }); L.g.connect(L.p); out = L.p; }
+    out.connect(master); s.connect(L.g); s.start(0, m.pad + Math.random() * m.L); L.src = s; };
+  L.set = (v, x, y, z) => { L.want = v; if (v > .002 && !L.started) L.start(); if (!L.g) return; L.g.gain.setTargetAtTime(v, ctx.currentTime, .6); if (L.p && x !== undefined) { L.p.positionX.setTargetAtTime(x, ctx.currentTime, .05); L.p.positionY.setTargetAtTime(y, ctx.currentTime, .05); L.p.positionZ.setTargetAtTime(z, ctx.currentTime, .05); } };
+  return L; }
+// ---------- a one-shot, at a point or everywhere
+function shot(n, vol, at = null, ref = 12, rate = 1) { if (!ctx || !buf[n]) { if (ctx) load(n); return null; } const s = ctx.createBufferSource(); s.buffer = buf[n]; s.playbackRate.value = rate; const g = ctx.createGain(); g.gain.value = vol; s.connect(g);
+  if (at) { const p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: ref, rolloffFactor: 1.2, positionX: at.x, positionY: at.y, positionZ: at.z }); g.connect(p); p.connect(master); s.panner = p; } else g.connect(master);
+  s.start(); return s; }
+// ---------- the beds and fixed sources
+const B = {}; for (const n of ['city_day', 'city_street', 'city_far', 'suburb', 'birds_park', 'birds_forest', 'pines_wind', 'birds_high', 'fields', 'crickets']) B[n] = loopSrc(n, false);
+const HUM = loopSrc('traffic_hum', true, 45, 1.1);
+const FOUNTAINS = [V().set(LINES[5], 1.5, LINES[5]), (() => { const w = DLSITE.toW(-60, 200); return V().set(w.x, 1.5, w.z); })()].map(p => ({ p, L: loopSrc('water', true, 7, 1.4) }));
+// coasters: wheel rumble (filtered noise, louder and brighter with speed) and the lift chain (clacks timed by how far the chain has moved)
+let noiseB = null, clackB = null;
+function makeNoise() { const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } noiseB = b;
+  const m = Math.floor(ctx.sampleRate * .05), c = ctx.createBuffer(1, m, ctx.sampleRate), e = c.getChannelData(0); for (let i = 0; i < m; i++) { const t = i / ctx.sampleRate; e[i] = (Math.random() * 2 - 1) * Math.exp(-t * 140) * .9 + Math.sin(t * 2 * Math.PI * 900) * Math.exp(-t * 90) * .5; } clackB = c; }
+const COAST = [DLPARK.RUSH, DLPARK.TIMBER].map((R_, k) => ({ R_, k, g: null, f: null, p: null, acc: 0 }));
+function coasterInit(C) { const s = ctx.createBufferSource(); s.buffer = noiseB; s.loop = true; C.f = ctx.createBiquadFilter(); C.f.type = 'lowpass'; C.f.frequency.value = 300; C.g = ctx.createGain(); C.g.gain.value = 0;
+  C.p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 10, rolloffFactor: 1.3 }); s.connect(C.f); C.f.connect(C.g); C.g.connect(C.p); C.p.connect(master); s.start(); }
+// ---------- start on the first gesture, and the mute button
+function startAudio() { if (ctx || !on) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination); makeNoise(); COAST.forEach(coasterInit);
+  for (const n of ['horn', 'horn3', 'skid', 'passby', 'click', 'honks', 'siren', 'siren_far']) load(n); }
+addEventListener('pointerdown', startAudio, true); addEventListener('keydown', startAudio, true);
+const btn = document.createElement('button'); btn.title = 'Sound (M)'; const label = () => { btn.textContent = on ? '🔊' : '🔇'; }; label(); document.getElementById('modes').appendChild(btn);
+function toggle() { on = !on; try { localStorage.setItem('dcSound', on ? 'on' : 'off'); } catch (e) {} label(); if (on && !ctx) startAudio(); if (ctx) { if (on) ctx.resume(); else ctx.suspend(); } }
+btn.onclick = e => { e.stopPropagation(); toggle(); }; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && e.target !== btn) shot('click', .35); }, true);
+// ---------- every frame: listener on the camera, mix by area, things that happen nearby
+const cp = V(), fw = V(), up = V(), tmp = V(); let mixT = 0, tHonk = 3, tJam = 20, tSkid = 15, tFar = 40, siren = null, sirenCar = null, lastPass = 0, hwyNear = null, hwyT = 0;
+const DT0 = LINES[0] - HALF, DT1 = LINES[N] + HALF, dRect = (x, z, a, b) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(a - z, 0, z - b));
+const EMERG = new Set(['police', 'policesuv', 'ambulance', 'firetruck']);
+const rnd = (a, b) => a + Math.random() * (b - a);
+function nearCar(maxD, pred) { const cars = TRAFFIC.cars; let best = null, bd = maxD * maxD; for (let k = 0; k < 60; k++) { const c = cars[Math.floor(Math.random() * cars.length)]; if (!c || c.mode === 'park' || c.mode === 'hwy' || (pred && !pred(c))) continue; const d = (c.x - cp.x) ** 2 + (c.z - cp.z) ** 2; if (d < bd) { bd = d; best = c; } } return best; }
+function update(dt) { if (!ctx || !on || ctx.state !== 'running') return; const now = ctx.currentTime, Lr = ctx.listener;
+  cp.copy(camera.position); camera.getWorldDirection(fw); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  if (Lr.positionX) { Lr.positionX.value = cp.x; Lr.positionY.value = cp.y; Lr.positionZ.value = cp.z; Lr.forwardX.value = fw.x; Lr.forwardY.value = fw.y; Lr.forwardZ.value = fw.z; Lr.upX.value = up.x; Lr.upY.value = up.y; Lr.upZ.value = up.z; }
+  else { Lr.setPosition(cp.x, cp.y, cp.z); Lr.setOrientation(fw.x, fw.y, fw.z, up.x, up.y, up.z); }
+  // area mix, ten times a second
+  mixT -= dt; if (mixT <= 0) { mixT = .1;
+    const g = Math.max(0, ISL.H(cp.x, cp.z)), alt = cp.y - g, hf = 1 - sm(30, 260, alt), hi = sm(60, 420, alt), dx = cp.x - ISL.CX, dz = cp.z - ISL.CZ, r = Math.hypot(dx, dz), th = Math.atan2(dz, dx);
+    const down = (1 - sm(0, 220, dRect(cp.x, cp.z, DT0, DT1))) * hf, park = PARK.inside(cp.x, cp.z) ? hf : 0;
+    let sub = (1 - sm(1200, 1420, r)); for (const T of ISL.TOWNS) sub = Math.max(sub, 1 - sm(260, 420, Math.hypot(cp.x - T.x, cp.z - T.z))); sub = Math.max(0, sub - down) * hf * (1 - park);
+    const shore = sm(-80, 30, r - ISL.ringR(th)), dl = (1 - sm(0, 160, DLSITE.dRect(cp.x, cp.z, DLSITE.ZONE))) * hf, country = Math.max(0, 1 - sub - down - park - dl) * hf;
+    B.city_day.set(.5 * down * (1 - park)); B.city_street.set(.32 * down * (1 - park)); B.city_far.set(.5 * hi * (1 - sm(1600, 3800, r)) + .12 * sub + .25 * park);
+    B.suburb.set(.45 * sub); B.birds_park.set(.7 * park + .22 * sub); B.birds_forest.set(.42 * country * (1 - shore)); B.pines_wind.set(.3 * country + .35 * shore * hf + .14 * hi);
+    B.fields.set(.28 * country * (1 - shore)); B.crickets.set(.1 * country * (1 - shore)); B.birds_high.set(.45 * dl);
+    // the interstate: one source that sits on the deck at the point nearest the camera
+    hwyT -= .1; if (hwyT <= 0) { hwyT = .3; const R_ = HWYR, P = R_.P; let b = 0, bd = 1e18; for (let i = 0; i <= R_.NS; i += 4) { const d = (P[i].x - cp.x) ** 2 + (P[i].z - cp.z) ** 2; if (d < bd) { bd = d; b = i; } }
+      for (let i = Math.max(0, b - 4); i <= Math.min(R_.NS, b + 4); i++) { const d = (P[i].x - cp.x) ** 2 + (P[i].z - cp.z) ** 2; if (d < bd) { bd = d; b = i; } } hwyNear = { x: P[b].x, y: HWY.deckY(b * R_.DS) + 1, z: P[b].z, d: Math.sqrt(bd) }; }
+    if (hwyNear) HUM.set(hwyNear.d < 900 ? .85 : 0, hwyNear.x, hwyNear.y, hwyNear.z);
+    for (const F of FOUNTAINS) { const d = F.p.distanceTo(cp); F.L.set(d < 260 ? .7 : 0, F.p.x, F.p.y, F.p.z); }
+    // horns, skids and jams from cars near the camera; now and then a distant siren
+    const busy = down + .35 * sub;
+    tHonk -= .1; if (tHonk <= 0) { tHonk = rnd(3, 9) / Math.max(.25, busy); const c = nearCar(140); if (c && busy > .1) shot(Math.random() < .6 ? 'horn' : 'horn3', .55, tmp.set(c.x, 1, c.z), 10, rnd(.9, 1.1)); }
+    tSkid -= .1; if (tSkid <= 0) { tSkid = rnd(20, 45); const c = nearCar(110, c => c.mode === 'turn'); if (c && busy > .15) shot('skid', .45, tmp.set(c.x, .5, c.z), 10); }
+    tJam -= .1; if (tJam <= 0) { tJam = rnd(30, 70); if (down > .4) { const k = Math.max(0, Math.min(N, Math.round((cp.x - LINES[0]) / STEP))), m = Math.max(0, Math.min(N, Math.round((cp.z - LINES[0]) / STEP))); shot('honks', .4, tmp.set(LINES[k], 1, LINES[m]), 18); } }
+    tFar -= .1; if (tFar <= 0) { tFar = rnd(70, 150); if (busy > .25) shot('siren_far', .16); }
+    // emergency vehicles answering a call (about a third of them) sound their siren when close
+    let best = null, bd = 280 * 280; for (const c of TRAFFIC.cars) { if (!EMERG.has(c.type) || c.mode === 'park') continue; if (c.call === undefined) c.call = Math.random() < .35; if (!c.call) continue; const d = (c.x - cp.x) ** 2 + (c.z - cp.z) ** 2; if (d < bd) { bd = d; best = c; } }
+    if (best !== sirenCar) { if (siren) { try { siren.stop(); } catch (e) {} siren = null; } sirenCar = best; if (best && buf.siren) { siren = shot('siren', .6, tmp.set(best.x, 1.5, best.z), 14); if (siren) siren.loop = true; } } }
+  if (siren && sirenCar && siren.panner) { siren.panner.positionX.value = sirenCar.x; siren.panner.positionZ.value = sirenCar.z; }
+  // cars on the interstate swishing past
+  if (hwyNear && hwyNear.d < 60 && now - lastPass > .45) for (const c of HWY.cars) { if (c.ramp) continue; const y = c.M.elements[13], d2 = (c.x - cp.x) ** 2 + (y - cp.y) ** 2 + (c.z - cp.z) ** 2; if (d2 < 22 * 22 && (c.passT || 0) < now) { c.passT = now + 5; lastPass = now; shot('passby', .55, tmp.set(c.x, y + .5, c.z), 8, rnd(.92, 1.08)); break; } }
+  // coasters
+  for (const C of COAST) { if (!C.g) continue; const tr = C.R_.train, car = tr.cars[0]; car.getWorldPosition(tmp); const d = tmp.distanceTo(cp), v = Math.abs(tr.v);
+    C.p.positionX.value = tmp.x; C.p.positionY.value = tmp.y; C.p.positionZ.value = tmp.z;
+    const lvl = d > 700 ? 0 : Math.min(1, v / 25) * (tr.state === 'lift' ? .35 : 1); C.g.gain.setTargetAtTime(lvl * 1.4, now, .08); C.f.frequency.setTargetAtTime(160 + v * 28, now, .08);
+    if (tr.state === 'lift' && d < 300) { C.acc += v * dt; while (C.acc > .45) { C.acc -= .45; const s = ctx.createBufferSource(); s.buffer = clackB; s.playbackRate.value = rnd(.9, 1.1); const g2 = ctx.createGain(); g2.gain.value = .5; const p = new PannerNode(ctx, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 6, rolloffFactor: 1.4, positionX: tmp.x, positionY: tmp.y, positionZ: tmp.z }); s.connect(g2); g2.connect(p); p.connect(master); s.start(); } } else C.acc = 0; }
+}
+return { update, toggle, on: () => on, ctx: () => ctx, beds: () => Object.fromEntries(Object.entries(B).map(([k, L]) => [k, +L.want.toFixed(2)])) };
+})();
+
 const clock = new THREE.Clock(), m4 = new THREE.Matrix4(), rY = new THREE.Matrix4(), pos = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime; if (MODE === 'orbit') controls.update(); else stepMode(dt); followSun();
@@ -3297,6 +3383,7 @@ renderer.setAnimationLoop(() => {
   for (const { im, list } of ROT) { let dirty = false; for (let i = 0; i < list.length; i++) { const e = list[i]; pos.setFromMatrixPosition(e.base); if (pos.distanceToSquared(camera.position) > 220 * 220) continue; e.phase += dt * e.speed; im.setMatrixAt(i, m4.copy(e.base).multiply(rY.makeRotationY(e.phase)).multiply(e.local)); dirty = true; } if (dirty) im.instanceMatrix.needsUpdate = true; }
   mat.beacon.emissiveIntensity = (t % 1.5) < 0.5 ? 3 : 0.2; signals(t); PARK.update(t); TREES3.update(t); HWY.update(dt); DLAND.update(dt); TRAFFIC.update(dt, t); ISL.update(t);
   HWY.cam(); DLAND.cam();
+  SFX.update(dt);
   PERF.frame();
   renderer.render(scene, camera);
 });
