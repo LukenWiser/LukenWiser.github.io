@@ -3063,7 +3063,9 @@ function update(dt, t) {
         if (!mine) continue;
         if (c.mode === 'turn' && o.mode === 'turn' && o.lead === c && c.u > o.u) continue;  // two cars merging: the one further along goes first
         const gg = al - (c.L + o.L) / 2; if (gg < gap) { gap = gg; c.lead = o; } } }
-    if (walk) { const dx = walk.x - c.x, dz = walk.z - c.z, al = dx * c.hx + dz * c.hz, lat = Math.abs(dx * c.hz - dz * c.hx); if (al > 0 && al < 30 && lat < 1.8 && walk.y < 2) gap = Math.min(gap, al - c.L / 2 - .8); }
+    if (walk) { const dx = walk.x - c.x, dz = walk.z - c.z, al = dx * c.hx + dz * c.hz, lat = Math.abs(dx * c.hz - dz * c.hx); if (al > 0 && al < 30 && lat < 1.8 && walk.y < 2) gap = Math.min(gap, al - c.L / 2 - .8);
+      c.wb = al > 0 && al < c.L / 2 + 10 && lat < 1.8 && walk.y < 2 ? (c.wb || 0) + cdt : 0; }   // how long you have stood in front of it (the horn uses this)
+    else c.wb = 0;
     target = Math.min(target, Math.max(0, (gap - 2) * 1.5));
     // the light at the next stop line, and waiting for oncoming traffic before turning left
     if (c.mode === 'road') { const stop = LINES[c.n] - c.dir * (HALF + 5.2), front = c.s + c.dir * c.L / 2, dist = (stop - front) * c.dir;
@@ -3129,7 +3131,7 @@ STREET_VIEWS.push({ c: [ISL.CX + ISL.shoreR(0) - 120, 1.7, ISL.CZ + 30], t: [ISL
 window.__street = street; window.__island = island; window.ISL = ISL;
 { const q = HWY.at(HWY.XS[1].s0 + 260, 0), q2 = HWY.at(HWY.XS[1].s0 - 200, 0); STREET_VIEWS.push({ c: [q.x + 70, 40, q.z + 60], t: [q2.x, 6, q2.z], n: 'Interstate 9 interchange' }); }
 STREET_VIEWS.push({ c: [LINES[3] + 10, 1.7, LINES[1] + 14], t: [LINES[6], 9, LINES[1] - 2], n: 'Under the viaduct' }, { c: [LINES[0] - 60, 30, LINES[1] + 70], t: [LINES[4], 10, LINES[1]], n: 'Viaduct over downtown' });
-window.__hwy = HWY; window.__sfx = () => SFX; window.__hwyr = HWYR; window.__dland = DLAND; Object.defineProperty(window, "__dlpark", { get: () => DLPARK, configurable: true });
+window.__hwy = HWY; window.__sfx = () => SFX; window.__wk = () => walker; window.__hwyr = HWYR; window.__dland = DLAND; Object.defineProperty(window, "__dlpark", { get: () => DLPARK, configurable: true });
 { const w = (x, z) => DLSITE.toW(x, z), a = w(160, 330), t = w(-40, -10), g1 = w(-60, 300), g2 = w(-60, 200), L_ = DLSITE.LOT, G0 = DLSITE.GARAGES[0];
   STREET_VIEWS.push({ c: [a.x, 190, a.z], t: [t.x, 0, t.z], n: 'Driftland' }, { c: [L_.x0 - 40, 34, L_.z0 - 60], t: [(L_.x0 + L_.x1) / 2, 0, L_.zMain], n: 'Driftland parking' },
     { c: [g1.x, 1.7, g1.z], t: [g2.x, 7, g2.z], n: 'Driftland gate' }, { c: [G0.x - 70, 22, G0.z + 85], t: [G0.x, 6, G0.z], n: 'Harbor Street Garage' }); }
@@ -3431,6 +3433,8 @@ function update(dt) { if (!ctx || !on || ctx.state !== 'running') return; const 
     tSkid -= .1; if (tSkid <= 0) { tSkid = rnd(20, 45); const c = nearCar(110, c => c.mode === 'turn'); if (c && busy > .15) shot('skid', .45, tmp.set(c.x, .5, c.z), 10); }
     tJam -= .1; if (tJam <= 0) { tJam = rnd(30, 70); if (down > .4) { const k = Math.max(0, Math.min(N, Math.round((cp.x - LINES[0]) / STEP))), m = Math.max(0, Math.min(N, Math.round((cp.z - LINES[0]) / STEP))); shot('honks', .4, tmp.set(LINES[k], 1, LINES[m]), 18); } }
     tFar -= .1; if (tFar <= 0) { tFar = rnd(70, 150); if (busy > .25) shot('siren_far', .16); }
+    // a car you are standing in front of: a beep after a moment, then honking again and again, more impatient the longer you stay
+    for (const c of TRAFFIC.cars) if (c.wb > 1.2 && now > (c.honkAt || 0)) { const long = c.wb > 5; shot(long || Math.random() < .3 ? 'horn3' : 'horn', long ? .8 : .65, tmp.set(c.x, 1, c.z), 10, rnd(.95, 1.05) * (c.eng || 1) ** .3); c.honkAt = now + (long ? rnd(.7, 1.2) : rnd(1.3, 2.1)); }
     // emergency vehicles answering a call (about a third of them) sound their siren when close
     let best = null, bd = 280 * 280; for (const c of TRAFFIC.cars) { if (!EMERG.has(c.type) || c.mode === 'park') continue; if (c.call === undefined) c.call = Math.random() < .35; if (!c.call) continue; const d = (c.x - cp.x) ** 2 + (c.z - cp.z) ** 2; if (d < bd) { bd = d; best = c; } }
     if (best !== sirenCar) { if (siren) { try { siren.stop(); } catch (e) {} siren = null; } sirenCar = best; if (best && buf.siren) { siren = shot('siren', .6, tmp.set(best.x, 1.5, best.z), 14); if (siren) siren.loop = true; } } }
