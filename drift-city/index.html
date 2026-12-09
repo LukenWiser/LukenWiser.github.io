@@ -715,7 +715,7 @@ function update(t) {
 // merge everything built into one mesh per material
 for (const [m, g] of PERF.bake(G)) { const o = new THREE.Mesh(g, m); o.castShadow = m !== PM.fence && m !== PM.jet && m !== PM.water; o.receiveShadow = true; scene.add(o); }
 const x0 = C - H0, x1 = C + H0;
-return { update, COLL, inside: (x, z) => x > x0 && x < x1 && z > x0 && z < x1, C };
+return { update, COLL, paths: PATHS.map(p => p.map(([u, v]) => W(u, v))), inside: (x, z) => x > x0 && x < x1 && z > x0 && z < x1, C };
 })();
 
 // traffic signals at every corner of every intersection
@@ -4761,7 +4761,7 @@ let AUD = null; function audio() { if (AUD) return AUD; const ctx = SFX.ctx && S
   return AUD; }
 
 // ---------- Lamplight Square, in the heart of Pinecrest
-const SQ = ISL.URB.SQ, LLroot = new THREE.Group(); LLroot.position.set(SQ.x, .03, SQ.z); LLroot.rotation.y = SQ.ry; scene.add(LLroot); LLroot.updateMatrixWorld(true);
+const SQ = ISL.URB.SQ, LLroot = new THREE.Group(); LLroot.position.set(SQ.x, .03, SQ.z); LLroot.rotation.y = SQ.ry; scene.add(LLroot); LLroot.updateMatrixWorld(true); window.__LLroot = LLroot;
 async function buildLL(loud) { if (LL || LLbusy) return; LLbusy = true; const hint0 = hint.textContent; try {
   LL = await LAMPLIGHT_BUILD({ root: LLroot, HIGH: !LOWMEM, WIND, WEATHER, say: async s => { if (loud) hint.textContent = 'Lamplight Square: ' + s; await tick(); } });
   LLroot.updateMatrixWorld(true); SQX.length = 0;
@@ -4850,7 +4850,7 @@ function update(dt) { time += dt;
   // night: lamps come on as the light goes (and in a storm), windows light up, car lights on
   const want = Math.min(1, 1 - sst(-3, 6, el) + (S.wx === 'storm' ? .6 : S.wx === 'rain' ? .3 : 0) * (1 - sst(12, 35, el)));
   lampLvl = lrp(lampLvl, want, 1 - Math.exp(-dt * 2)); U.uLamp.value = lampLvl;
-  Object.assign(ENV, { t, el, day, night, cl, lightsOn: Math.min(1, lampLvl + fogK * .8) });
+  Object.assign(ENV, { t, el, day, night, cl, rain: S.rain, lightsOn: Math.min(1, lampLvl + fogK * .8) });
   const late = sst(23, 26, t < 12 ? t + 24 : t) * (1 - sst(5.5, 6.5, t)), eve = 1 - sst(-6, 8, el);
   U.uNight.value = Math.min(1, eve + cl * .25 * (1 - day * .6)); U.uRes.value = lrp(.06, .42, eve) * (1 - late * .7); U.uOff.value = t > 7 && t < 19 ? .55 : t >= 19 && t < 22 ? .32 : t >= 22 ? .16 : t < 5 ? .07 : .2; U.uShop.value = (t > 7.5 && t < 21.5) ? .95 : .2; U.uTime.value = time;
   U.uHead.value = Math.min(1, want + S.rain * .5 + fogK * .6);
@@ -5318,7 +5318,7 @@ for (const v of venues) { const g = new THREE.Group(); g.position.set(v.x, v.y |
   if (v.kind !== 'sign' && v.kind !== 'row') g.add(mk(boxUV(v.w, v.side === 'sea' ? 9 : 3, v.d, 4), v.side === 'sea' ? MAT.sand : MAT.stone, 0, v.side === 'sea' ? -4.45 : -1.45, v.d / 2, false));
   await KIND[v.kind](g, v);
   if (['tower', 'resort', 'casino'].includes(v.kind)) for (const sx of [-1, 1]) for (let z = 18; z < v.d - 8; z += 11) palm(g, sx * (v.w / 2 - 3.5), z + rr(-2, 2), .06); }
-rowsFinish(); seaBand(opt.seaRuns || []); loungerMeshes(); LOUNGE.m.length = LOUNGE.u.length = 0; for (const g of root.children) if (g.isGroup) mergeVenue(g);
+root.updateMatrixWorld(true); const SPOTS = { cafe: ROWI.tab.map(m => m.clone()), lounge: LOUNGE.m.map(([g, m]) => new THREE.Matrix4().multiplyMatrices(g.matrixWorld, m)) }; rowsFinish(); seaBand(opt.seaRuns || []); loungerMeshes(); LOUNGE.m.length = LOUNGE.u.length = 0; for (const g of root.children) if (g.isGroup) mergeVenue(g);
 if (opt.road) promenade(opt.road, opt.roadSides || [1, -1]);
 root.updateMatrixWorld(true);
 const palmsW = PALMS.map(([g, x, y, z]) => { const p = V(x, y, z).applyMatrix4(g.matrixWorld); return { x: p.x, y: p.y, z: p.z }; });
@@ -5330,7 +5330,7 @@ function update(dt, env) { time += dt; BU.uT.value = time; const n = Math.min(1,
   for (const [m, k, d] of NIGHT) { const v = d + (k - d) * n; if (m.userData.basic) m.color.setScalar(v); else m.emissiveIntensity = v; }
   T.water.offset.set(time * .01, time * .006); T.ledw.offset.x = time * .02; for (const f of ANIM) f(time, { night: n, ...env }); }
 function dispose() { root.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) m.dispose && m.dispose(); }); for (const k in T) T[k].dispose && T[k].dispose(); root.clear(); }
-return { update, dispose, views, palms: palmsW.length };
+return { update, dispose, views, palms: palmsW.length, spots: SPOTS };
 }
 
 // =====================================================================
@@ -5379,10 +5379,201 @@ const STRIPX = await (async () => {
   if (!LOWMEM) await build(true);
   const view0 = () => { const f = at(sB - 600), n = [f.nx, f.nz]; window.__look([f.x + n[0] * 650, 260, f.z + n[1] * 650 + 500], [f.x - n[0] * 60, 30, f.z - n[1] * 60]); };
   addEventListener('keydown', e => { if (MODE === 'orbit' && e.key.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !(e.target && e.target.tagName === 'INPUT')) { view0(); if (!M_) build(false); } });
+  window.__stripGeo = { at, sB, sLo, sHi, CLR, sOf };
   return { update(dt, env) { if (LOWMEM && !M_ && Math.hypot(camera.position.x - C0.x, camera.position.z - C0.z) < 3500) build(false); if (M_) M_.update(dt, { night: env.lightsOn, el: env.el, t: env.t }); }, view0, mod: () => M_, venues };
 })();
 
 window.__strip = STRIPX;
+// =====================================================================
+// PEOPLE: pedestrians on downtown's sidewalks and crossings, the town sidewalks, the park paths, the coastal promenade,
+// the Strip's promenades, shopfronts, boardwalk and beach; people on benches, at café tables, on hotel loungers,
+// sunbathing and wading. Only the neighbourhood around the camera is populated, in 128 m cells that fill and empty as you move.
+// One low-poly body bent in the vertex shader; near people get the detailed body, far ones a simpler one.
+// =====================================================================
+const PEOPLE = (() => {
+  const PI = Math.PI; let seedP = 1; const rnd = () => (seedP = seedP * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
+  const CELL = 128, RAD = LOWMEM ? 230 : 360, NEAR = LOWMEM ? 42 : 70, DENS = LOWMEM ? .6 : 1, MAXP = LOWMEM ? 1600 : 3200;
+  const SKIN = ['#f2cfb1', '#e5b48f', '#d19a74', '#b57952', '#8f5a3a', '#6e4029', '#f7dcc6', '#c48a62'];
+  const HAIR = ['#1b1512', '#2f1f16', '#4a3020', '#6e4a2a', '#a77442', '#d8b36c', '#e8d9b0', '#8b8b8b', '#2b2b2b', '#9c3b22'];
+  const SHIRT = ['#ffd83d', '#ff5a5f', '#2f80ed', '#27ae60', '#ffffff', '#16131f', '#ff8fb1', '#00b3a4', '#f2994a', '#9b51e0', '#e0e0e0', '#2d9cdb', '#eb5757', '#6fcf97', '#56ccf2', '#bb6bd9', '#1f3a5f', '#c0392b', '#f4ece1', '#8fbf9f', '#3d3d45', '#b8c4d0'];
+  const PANTS = ['#2c3e66', '#3b4f7a', '#1d1d22', '#c8b48a', '#e9e4d8', '#4a4a4f', '#6b5b45', '#2f4f3f', '#8a9bb0', '#b5544a', '#24324f'];
+  // ---------- the body
+  function bodyGeo(hi) { const r = hi ? 8 : 5, L = [];
+    const add = (g, p, c) => { g = g.toNonIndexed(); g.deleteAttribute('uv'); const n = g.attributes.position.count; g.setAttribute('part', new THREE.BufferAttribute(new Float32Array(n).fill(p), 1)); g.setAttribute('cs', new THREE.BufferAttribute(new Float32Array(n).fill(c), 1)); L.push(g); };
+    const cyl = (a, b, h, x, y, z = 0, sz = 1) => new THREE.CylinderGeometry(a, b, h, r, 1).scale(1, 1, sz).translate(x, y, z);
+    add(cyl(.2, .155, .5, 0, 1.18, 0, .6), 0, 0); add(new THREE.SphereGeometry(.2, r, hi ? 3 : 2, 0, PI * 2, 0, PI / 2).scale(1, .32, .6).translate(0, 1.43, 0), 0, 0); add(cyl(.16, .165, .2, 0, .91, 0, .66), 0, 1);
+    add(cyl(.05, .055, .1, 0, 1.49), 1, 2); add(new THREE.SphereGeometry(.105, hi ? 9 : 6, hi ? 7 : 4).scale(1, 1.13, 1.06).translate(0, 1.62, .005), 1, 2);
+    add(new THREE.SphereGeometry(.114, hi ? 9 : 6, hi ? 5 : 3, 0, PI * 2, 0, PI * .55).scale(1, 1.08, 1.08).translate(0, 1.632, -.01), 1, 3);
+    if (hi) add(new THREE.BoxGeometry(.035, .045, .04).translate(0, 1.6, .11), 1, 2);
+    add(new THREE.BoxGeometry(.21, .3, .07).translate(0, 1.5, -.085), 8, 3);
+    for (const s of [1, -1]) { const hx = .095 * s, ax = .235 * s, L1 = s > 0;
+      add(cyl(.078, .066, .46, hx, .68), L1 ? 2 : 3, 1); add(cyl(.064, .05, .42, hx, .25), L1 ? 4 : 5, 1); add(new THREE.BoxGeometry(.1, .08, .24).translate(hx, .04, .045), L1 ? 4 : 5, 4);
+      add(cyl(.064, .056, .27, ax, 1.3), L1 ? 6 : 7, 0); add(cyl(.048, .04, .31, ax, 1.01), L1 ? 6 : 7, 5); add(new THREE.SphereGeometry(.048, r, hi ? 4 : 3).scale(1, 1.25, 1).translate(ax, .83, 0), L1 ? 6 : 7, 2); }
+    return mergeGeometries(L); }
+  const UT = { value: 0 }, pMat = new THREE.MeshStandardMaterial({ roughness: .75, envMapIntensity: .5 });
+  pMat.onBeforeCompile = sh => { sh.uniforms.uTime = UT;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute float part; attribute float cs; attribute vec3 iShirt; attribute vec3 iPants; attribute vec3 iSkin; attribute vec3 iHair; attribute vec4 iAnim;
+uniform float uTime; varying vec3 vCol;
+vec3 rx(vec3 p, float a) { float s = sin(a), c = cos(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
+float bit(float w, float k) { return mod(floor(w / k), 2.); }`).replace('#include <beginnormal_vertex>', `
+float ph = iAnim.x, amp = iAnim.y, pose = iAnim.z, fl = iAnim.w, tt = uTime + ph * 3.7;
+float hL = 0., hR = 0., kL = .04, kR = .04, aL = 0., aR = 0., nod = 0., bob = 0., lean = 0.;
+if (pose < .5) { float s = sin(ph), c = cos(ph); hL = amp * s; hR = -hL; kL = .08 + amp * 1.5 * max(0., c); kR = .08 + amp * 1.5 * max(0., -c); aL = -hL * .9; aR = -hR * .9; bob = .05 * amp * (abs(c) - .6); lean = .06 * amp; }
+else if (pose < 1.5) { aL = .05 * sin(tt * .9); aR = .05 * sin(tt * .9 + 1.7); nod = .06 * sin(tt * .45); if (bit(fl, 8.) > .5) aR = .55 + .35 * sin(tt * 2.3); }
+else if (pose < 2.5) { hL = hR = 1.5; kL = kR = 1.45; aL = .55 + .05 * sin(tt); aR = bit(fl, 8.) > .5 ? .8 + .4 * sin(tt * 2.) : .5 + .05 * sin(tt * 1.3); nod = .05 * sin(tt * .5) - .05; }
+else if (pose < 3.5) { hL = 1.35; hR = 1.15; kL = .2; kR = .9; aL = aR = -.45; lean = -.25; nod = .12; }
+else if (pose < 4.5) { aL = aR = .12; kR = .45; hR = .22; }
+else { float s = sin(ph); hL = .15 * s; hR = -hL; aL = .35 + .25 * sin(tt * 1.4); aR = .35 + .25 * sin(tt * 1.4 + 2.); }
+int P = int(part + .5); vec3 p = position, n = normal;
+if (P == 4 || P == 5) { float k = P == 4 ? kL : kR; vec3 kp = vec3(P == 4 ? .095 : -.095, .46, 0.); p = rx(p - kp, k) + kp; n = rx(n, k); }
+if (P >= 2 && P <= 5) { bool l = P == 2 || P == 4; float h = l ? hL : hR; vec3 hp = vec3(l ? .095 : -.095, .9, 0.); p = rx(p - hp, -h) + hp; n = rx(n, -h); }
+if (P == 6 || P == 7) { float a = P == 6 ? aL : aR; vec3 sp = vec3(P == 6 ? .235 : -.235, 1.43, 0.); p = rx(p - sp, -a) + sp; n = rx(n, -a); }
+if (P == 8 && bit(fl, 1.) < .5) p = vec3(0., 1.55, -.04);
+if (P == 1 || P == 8) { vec3 np = vec3(0., 1.5, 0.); p = rx(p - np, nod) + np; n = rx(n, nod); }
+if (P <= 1 || P >= 6) { vec3 hp = vec3(0., .9, 0.); p = rx(p - hp, lean) + hp; n = rx(n, lean); }
+p.y += bob;
+vCol = cs < .5 ? ((bit(fl, 4.) > .5 && (P == 6 || P == 7)) ? iSkin : iShirt) : cs < 1.5 ? ((bit(fl, 2.) > .5 && (P == 4 || P == 5)) ? iSkin : iPants) : cs < 2.5 ? iSkin : cs < 3.5 ? iHair : cs < 4.5 ? vec3(.05, .05, .06) : (bit(fl, 16.) > .5 ? iShirt : iSkin);
+vec3 objectNormal = n;`).replace('#include <begin_vertex>', 'vec3 transformed = p;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse * vCol, opacity );'); };
+  function crowdMesh(hi) { const g = bodyGeo(hi), A = {}; for (const [k, s] of [['iShirt', 3], ['iPants', 3], ['iSkin', 3], ['iHair', 3], ['iAnim', 4]]) { A[k] = new THREE.InstancedBufferAttribute(new Float32Array(MAXP * s), s); A[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, A[k]); }
+    const m = new THREE.InstancedMesh(g, pMat, MAXP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.receiveShadow = true; m.count = 0; scene.add(m); return { m, A }; }
+  const HI = crowdMesh(true), LO = crowdMesh(false);
+  const shadowM = new THREE.InstancedMesh(new THREE.CircleGeometry(.42, 10).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .24, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXP);
+  shadowM.frustumCulled = false; shadowM.count = 0; scene.add(shadowM);
+
+  // ---------- walking paths: polylines [x, z, y], a spread either side, a density, and links at their ends
+  const PATHS = []; let SQSEATS = null;
+  const addPath = (pts, o) => { if (pts.length < 2) return null; const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = cum[cum.length - 1]; if (L < 3) return null;
+    const p = { id: PATHS.length, pts, cum, L, spread: o.spread || 1.5, dens: o.dens || .03, night: o.night ?? .45, cross: o.cross || null, link: o.link ?? 8, kind: o.kind || 'walk', ends: [[], []] }; PATHS.push(p); return p; };
+  const offsetLine = (pts, off, y, s0 = 0, s1 = 1e9) => { const out = []; let s = 0; for (let i = 0; i < pts.length; i++) { if (i) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (s < s0 || s > s1) continue;
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1; out.push([pts[i][0] - tz / l * off, pts[i][1] + tx / l * off, typeof y === 'function' ? y(pts[i][0] - tz / l * off, pts[i][1] + tx / l * off) : y]); } return out; };
+  // downtown: a lattice of sidewalk corners 3 m inside each block's edge; crossings between neighbouring blocks wait for the signals
+  { const XS = []; for (let i = 0; i < N; i++) XS.push([(i - 5) * STEP - 37, i], [(i - 5) * STEP + 37, i]);
+    const PC = -47.5, inPark = (x, z) => Math.abs(x - PC) < 81.5 && Math.abs(z - PC) < 81.5, parkB = (i, j) => i >= 4 && i <= 5 && j >= 4 && j <= 5;
+    for (let a = 0; a < XS.length; a++) for (let b = 0; b < XS.length; b++) { const [x, i] = XS[a], [z, j] = XS[b];
+      if (inPark(x, z)) continue;
+      if (a + 1 < XS.length) { const [x2, i2] = XS[a + 1]; if (!inPark(x2, z)) { const cross = i2 !== i && !(parkB(i, j) && parkB(i2, j)); addPath(cross ? [[x, z, .15], [x + 3.5, z, .03], [x2 - 3.5, z, .03], [x2, z, .15]] : [[x, z, .15], [x2, z, .15]], { spread: cross ? 1.6 : 2.2, dens: cross ? .03 : .16, night: .6, cross: cross ? 'x' : null, link: 1.5 }); } }
+      if (b + 1 < XS.length) { const [z2, j2] = XS[b + 1]; if (!inPark(x, z2)) { const cross = j2 !== j && !(parkB(i, j) && parkB(i, j2)); addPath(cross ? [[x, z, .15], [x, z + 3.5, .03], [x, z2 - 3.5, .03], [x, z2, .15]] : [[x, z, .15], [x, z2, .15]], { spread: cross ? 1.6 : 2.2, dens: cross ? .03 : .16, night: .6, cross: cross ? 'z' : null, link: 1.5 }); } } } }
+  // the park's paths
+  for (const p of (PARK.paths || [])) addPath(p.filter((_, i) => i % 2 === 0 || i === p.length - 1).map(([x, z]) => [x, z, .17]), { spread: 1.1, dens: .1, night: .15, link: 6 });
+  // the island's streets: the inner city's grid has sidewalks everywhere, town streets where they were drawn; the coastal road's promenade on the sea side
+  { const { EDGES: ED } = ISL.NET, U = ISL.URB, swOK = (e, x, z) => !DLSITE.near(x, z, 3) && (e.cls === 'local' || (e.road.country ? !!U.inTown(x, z) : (U.inSub(x, z) || !!U.inTown(x, z) || U.extNear(x, z, 20))));
+    for (const e of ED) { if (e.L < 12) continue;
+      if (e.cls === 'ring') { const mid = e.pts[Math.floor(e.pts.length / 2)], a = e.pts[0], b = e.pts[e.pts.length - 1], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1, sgn = ((mid[0] - ISL.CX) * (-tz / l) + (mid[1] - ISL.CZ) * (tx / l)) > 0 ? 1 : -1;
+        const P = offsetLine(e.pts, sgn * 7.5, .1).filter(q => !(U.STRIP && U.STRIP.inside(q[0], q[1], 10))); let run = []; const fl = () => { if (run.length > 1) addPath(run, { spread: 1.8, dens: .025, night: .3, link: 12 }); run = []; };
+        for (let i = 0; i < P.length; i++) { if (i && Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) > 12) fl(); run.push(P[i]); } fl(); continue; }
+      const hw = e.cls === 'grid' ? 5 : e.hw, off = hw + 1.25, s0 = (e.i0 || 0) + 1, s1 = e.L - (e.i1 || 0) - 1; if (s1 - s0 < 6) continue;
+      for (const side of [1, -1]) { const P = offsetLine(e.pts, side * off, e.cls === 'grid' ? .05 : .06, s0, s1); let run = []; const fl = () => { if (run.length > 1) addPath(run, { spread: .7, dens: e.cls === 'grid' ? .04 : e.cls === 'local' ? .012 : .022, night: .35, link: 2 * off + 5 }); run = []; };
+        for (const q of P) { if (e.cls === 'grid' || swOK(e, q[0], q[1])) run.push(q); else fl(); } fl(); } } }
+  // Lamplight Square: around the fountain, across the square, along the pavements; the benches and the café tables
+  if (window.__LLroot) { const LLR = window.__LLroot; LLR.updateMatrixWorld(true); const M = LLR.matrixWorld, v = new THREE.Vector3(), yr = ISL.URB.SQ.ry, W2 = (x, y, z) => { v.set(x, y, z).applyMatrix4(M); return [v.x, v.z, v.y]; };
+    const ring = []; for (let k = 0; k <= 40; k++) { const a = k / 40 * PI * 2; ring.push(W2(Math.cos(a) * 9.4, .33, Math.sin(a) * 9.4)); } addPath(ring, { spread: .6, dens: .14, night: .5, link: 3 });
+    for (const [a, b, y] of [[[-29, 17], [29, 17], .33], [[-29, -13], [29, -13], .33], [[-22, -29], [-22, 29], .33], [[22, -29], [22, 29], .33], [[-52, -100], [-52, 30], .18], [[52, -100], [52, 30], .18], [[-60, 51.5], [60, 51.5], .18]]) {
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5), pts = []; for (let i = 0; i <= n; i++) pts.push(W2(a[0] + (b[0] - a[0]) * i / n, y, a[1] + (b[1] - a[1]) * i / n)); addPath(pts, { spread: 1.5, dens: .1, night: .5, link: 4 }); }
+    SQSEATS = () => { for (let k = 0; k < 4; k++) { const a = k / 4 * PI * 2, B = new THREE.Matrix4().makeRotationY(-a - PI / 2).setPosition(Math.cos(a) * 11.6, .3, Math.sin(a) * 11.6); for (const o of [-.5, .5]) { v.set(o, .46 - .83, -.05).applyMatrix4(B).applyMatrix4(M); seat(v.x, v.y, v.z, -a - PI / 2 + yr, 2, { p: .5, night: .3 }); } }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const x = -12.2 + i * 5.2, z = -26.4 + j * 4.8; for (const s2 of [-1, 1]) { v.set(x + s2 * .82, .3 + .46 - .83, z).applyMatrix4(M); seat(v.x, v.y, v.z, (s2 > 0 ? PI : 0) + yr, 2, { p: .7, night: .65, gesture: .35 }); } }
+      seedP = 77; for (let k = 0; k < 7; k++) { const cx = rr(-26, 26), cz = rr(-8, 28); if (Math.hypot(cx, cz) < 13) continue; const n = 2 + Math.floor(rnd() * 2); for (let q = 0; q < n; q++) { const a = q / n * PI * 2, P_ = W2(cx + Math.sin(a) * .72, .33, cz + Math.cos(a) * .72); seat(P_[0], P_[2], P_[1], a + PI + yr, 1, { p: .8, night: .4, gesture: q ? .25 : 1 }); } } }; }
+  // ---------- links between path ends
+  function linkAll() { for (const p of PATHS) p.ends = [[], []]; const H_ = new Map(), k = (x, z) => Math.floor(x / 24) + ',' + Math.floor(z / 24), E = [];
+    for (const p of PATHS) for (const end of [0, 1]) { const q = end ? p.pts[p.pts.length - 1] : p.pts[0], o = { p, end, x: q[0], z: q[1] }; E.push(o); const kk = k(q[0], q[1]); if (!H_.has(kk)) H_.set(kk, []); H_.get(kk).push(o); }
+    for (const o of E) { const r = o.p.link, cx = Math.floor(o.x / 24), cz = Math.floor(o.z / 24); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of H_.get((cx + i) + ',' + (cz + j)) || []) if (q.p !== o.p && Math.hypot(q.x - o.x, q.z - o.z) < Math.max(r, q.p.link)) o.p.ends[o.end].push([q.p, q.end]); } }
+
+  // ---------- cells: walker slots and seats, filled when the camera comes near
+  const CELLS = new Map(), ck = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), cell = k => { let c = CELLS.get(k); if (!c) CELLS.set(k, c = { k, slots: [], seats: [], ag: null }); return c; };
+  const slotPath = p => { p.slotted = true; const n = Math.max(1, Math.round(p.L * p.dens * DENS)); for (let i = 0; i < n; i++) { const s = (i + .5) / n * p.L, q = p.pts[Math.min(p.pts.length - 1, Math.floor(i / n * p.pts.length))]; cell(ck(q[0], q[1])).slots.push([p, s]); } };
+  linkAll(); for (const p of PATHS) slotPath(p);
+  const seat = (x, y, z, yaw, pose, o = {}) => cell(ck(x, z)).seats.push({ x, y, z, yaw, pose, p: o.p ?? .5, night: o.night ?? .4, beach: !!o.beach, gesture: o.gesture ?? .25, kid: o.kid || 0 });
+  if (SQSEATS) SQSEATS();
+  // benches everywhere downtown and in the park
+  { const b = PROTOS.get('bench'); if (b) for (const m of b.list) { const v = new THREE.Vector3(0, -.22, -.02).applyMatrix4(m), e = new THREE.Euler().setFromRotationMatrix(m, 'YXZ'); for (const o of [-.45, .45]) { const w = new THREE.Vector3(o, -.22, -.02).applyMatrix4(m); seat(w.x, w.y, w.z, e.y, 2, { p: .38, night: .2, gesture: .2 }); } } }
+  // people standing about on downtown's sidewalks: chatting in twos and threes, looking in shop windows
+  { const rs = () => { seedP = 99; }; rs();
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if (i >= 4 && i <= 5 && j >= 4 && j <= 5) continue; const bx = (i - 5) * STEP, bz = (j - 5) * STEP;
+      for (let k = 0; k < 3; k++) { const side = Math.floor(rnd() * 4), t = rr(-30, 30), ax = side < 2, sg = side % 2 ? 1 : -1, cx = ax ? bx + t : bx + sg * 36.2, cz = ax ? bz + sg * 36.2 : bz + t, n = 2 + Math.floor(rnd() * 2);
+        if (rnd() < .3) { seat(ax ? cx : bx + sg * 37.2, .15, ax ? bz + sg * 37.2 : cz, Math.atan2(ax ? 0 : -sg, ax ? -sg : 0), 1, { p: .7, night: .3, gesture: 0 }); continue; }
+        for (let q = 0; q < n; q++) { const a = q / n * PI * 2 + rnd(), x = cx + Math.sin(a) * .72, z = cz + Math.cos(a) * .72; seat(x, .15, z, a + PI, 1, { p: .75, night: .5, gesture: q === 0 ? 1 : .25 }); } } } }
+
+  // ---------- the Strip: promenades, shopfront sidewalks, the boardwalk, the shoreline, the beach and the pools (added once its layout is known)
+  const TOW = [], TOWC = [], UMB = [], UMBC = [];
+  function stripPaths() { const G = window.__stripGeo; if (!G) return; const { at, sB, sLo, sHi, CLR } = G, H = ISL.H, SEA = -1.0;
+    const line = (a, b, off, y, step = 6) => { const r = []; for (let s = a; s <= b; s += step) { const f = at(s); const x = f.x + f.nx * off, z = f.z + f.nz * off; r.push([x, z, typeof y === 'function' ? y(x, z) : y]); } return r; };
+    addPath(line(sLo - 20, sHi + 20, 8.5, .12), { spread: 2.4, dens: .12, night: .75, link: 4 }); addPath(line(sLo - 20, sHi + 20, -8.5, .12), { spread: 2.4, dens: .12, night: .75, link: 4 });
+    for (const [a, b] of [[sLo, CLR.sea[0]], [CLR.sea[1], sHi]]) addPath(line(a + 2, b - 2, 240.5, .64, 5), { spread: 2.6, dens: .08, night: .5, link: 4 });
+    addPath(line(sLo - 60, sHi + 60, 268, (x, z) => Math.max(H(x, z), SEA - .3) + .02, 6), { spread: 4, dens: .035, night: .1, link: 4 });
+    // the shop rows' sidewalks: one band by the shop fronts, one by the promenade
+    for (const v of (window.__strip.venues || [])) if (v.kind === 'row') { const c = Math.cos(v.ry), s = Math.sin(v.ry), W_ = (lx, lz) => [v.x + c * lx + s * lz, v.z - s * lx + c * lz];
+      for (const [lz, sp] of [[11.6, 1.2], [2.4, 1.4]]) { const pts = []; for (let lx = -v.w / 2 + 2; lx <= v.w / 2 - 2; lx += 6) { const [x, z] = W_(lx, lz); pts.push([x, z, v.y + .08]); } addPath(pts, { spread: sp, dens: .14, night: .65, link: 3 }); }
+      for (let k = 0; k < Math.floor(v.w / 25); k++) { const lx = rr(-v.w / 2 + 3, v.w / 2 - 3), [x, z] = W_(lx, 13.1); seat(x, v.y + .08, z, Math.atan2(s, c), 1, { p: .6, night: .5, gesture: 0 }); } }
+    // the beach: towels, a few umbrellas, people lying and sitting in the sun; people standing in the shallows
+    seedP = 314;
+    for (let s = sLo; s < sHi; s += 5) { if (Math.abs(s - sB) < 14) continue; const f = at(s + rr(-3, 3)), off = rr(249, 274), x = f.x + f.nx * off, z = f.z + f.nz * off, y = H(x, z); if (y < SEA - .02 || rnd() < .2) continue;
+      const yaw = Math.atan2(f.nx, f.nz) + PI + rr(-.4, .4), um = rnd() < .35; if (um) { UMB.push([x + 1, y, z + .6]); UMBC.push(pick(['#ff5a5f', '#ffd83d', '#1f8fb0', '#f7f4ec', '#27ae60', '#ff8fb1'])); }
+      for (let k = 0, n = 1 + Math.floor(rnd() * 2); k < n; k++) { const o = (k - (n - 1) / 2) * 1.25, tx = x + Math.cos(yaw) * o, tz = z - Math.sin(yaw) * o, ty = H(tx, tz); TOW.push([tx, ty + .03, tz, yaw]); TOWC.push(pick(['#ff5a5f', '#ffd83d', '#2f80ed', '#f2994a', '#9b51e0', '#00b3a4', '#ffffff']));
+        if (rnd() < .55) seat(tx, ty + .14, tz, yaw, 4, { p: .8, night: 0, beach: true, gesture: 0 }); else seat(tx, ty - .78, tz + .1, yaw + PI, 3, { p: .7, night: 0, beach: true, gesture: 0 }); } }
+    for (let s = sLo - 60; s < sHi + 60; s += 9) { if (Math.abs(s - sB) < 12 || rnd() < .3) continue; const f = at(s + rr(-4, 4)), off = rr(283, 294), x = f.x + f.nx * off, z = f.z + f.nz * off, y = H(x, z); if (y > SEA - .15 || y < SEA - 1.1) continue;
+      seat(x, y, z, Math.atan2(f.nx, f.nz) + rr(-1.4, 1.4) + (rnd() < .4 ? PI : 0), 5, { p: .75, night: 0, beach: true, gesture: 0, kid: rnd() < .3 }); }
+    const inst = (geo, mat, list, cols) => { if (!list.length) return null; const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.rotation.set(0, p[3] || 0, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, C3(cols[i])); }); m.receiveShadow = true; scene.add(m); return m; };
+    const nI = g => { g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
+    BEACHM.push(inst(nI(new THREE.PlaneGeometry(.95, 1.95).rotateX(-PI / 2)), new THREE.MeshStandardMaterial({ roughness: .9 }), TOW, TOWC));
+    const um = inst(mergeGeometries([new THREE.ConeGeometry(1.5, .55, 10, 1, true).translate(0, 2.45, 0), new THREE.CylinderGeometry(.04, .04, 2.5, 5).translate(0, 1.25, 0)].map(nI)), new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.DoubleSide }), UMB, UMBC); if (um) { um.castShadow = true; BEACHM.push(um); } }
+  const C3 = h => new THREE.Color(h), BEACHM = [];
+  let stripSpots = false;
+  function stripSeats(sp) { const v = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(); seedP = 271; const touched = new Set();
+    for (const m of sp.cafe) for (const o of [-.85, .85]) { v.set(o, 0, 0).applyMatrix4(m); d.setFromMatrixPosition(m); const yaw = Math.atan2(d.x - v.x, d.z - v.z); seat(v.x, v.y + .45 - .83, v.z, yaw, 2, { p: .72, night: .6, gesture: .35 }); touched.add(ck(v.x, v.z)); }
+    for (const m of sp.lounge) { v.set(0, .63, .92).applyMatrix4(m); e.setFromQuaternion(q.setFromRotationMatrix(m), 'YXZ'); if (rnd() < .6) seat(v.x, v.y, v.z, e.y, 4, { p: .65, night: 0, beach: true, gesture: 0 }); touched.add(ck(v.x, v.z)); }
+    for (const k of touched) { const c = CELLS.get(k); if (c && c.ag) spawnCell(c); } }
+
+  // ---------- agents
+  const look = (o = {}) => { const beach = o.beach, f = (rnd() < .3 ? 1 : 0) + (rnd() < (beach ? .85 : .3) ? 2 : 0) + (rnd() < (beach ? .55 : .2) ? 4 : 0) + (rnd() < .15 ? 16 : 0) + (rnd() < (o.gesture || 0) ? 8 : 0), sk = pick(SKIN);
+    return { shirt: C3(beach && rnd() < .4 ? sk : pick(SHIRT)), pants: C3(pick(PANTS)), skin: C3(sk), hair: C3(rnd() < .08 ? '#8b8b8b' : pick(HAIR)), fl: f, sc: o.kid ? rr(.55, .7) : rr(.92, 1.08), w: rr(.94, 1.1) }; };
+  const P0 = [0, 0, 0, 0];
+  function posAt(p, s, a, out) { const c = p.cum, n = c.length; let i = a.i; if (i > n - 2) i = n - 2; if (i < 0) i = 0; while (i > 0 && c[i] > s) i--; while (i < n - 2 && c[i + 1] < s) i++; a.i = i;
+    const A = p.pts[i], B = p.pts[i + 1], seg = c[i + 1] - c[i] || 1, u = Math.max(0, Math.min(1, (s - c[i]) / seg)), tx = (B[0] - A[0]) / seg, tz = (B[1] - A[1]) / seg, off = a.u * p.spread * a.dir;
+    out[0] = A[0] + (B[0] - A[0]) * u + tz * off; out[1] = A[1] + (B[1] - A[1]) * u - tx * off; out[2] = A[2] + (B[2] - A[2]) * u; out[3] = Math.atan2(tx * a.dir, tz * a.dir); return out; }
+  function spawnCell(c) { seedP = 1 + (Math.abs(hashK(c.k)) % 2000000000); c.ag = [];
+    for (const [p, s] of c.slots) { const r = rnd(), a = { ...look({ beach: p.kind === 'beach' }), kind: 'walk', p, s, dir: rnd() < .5 ? 1 : -1, u: .1 + rnd() * .9, i: 0, speed: r < .04 ? rr(2.6, 3.2) : rr(1.1, 1.6), amp: r < .04 ? .75 : rr(.38, .5), ph: rnd() * 6, pose: 0, wait: 0, nightOK: rnd() < p.night, dayOnly: false, x: 0, y: 0, z: 0, yaw: 0 };
+      posAt(p, s, a, P0); a.x = P0[0]; a.z = P0[1]; a.y = P0[2]; a.yaw = P0[3]; c.ag.push(a);
+      if (r > .04 && r < .17) c.ag.push(follower(a, false)); else if (r > .17 && r < .25) c.ag.push(follower(a, true)); }
+    for (const t of c.seats) { if (rnd() > t.p) continue; const a = { ...look({ beach: t.beach, gesture: t.gesture, kid: t.kid }), kind: 'still', x: t.x, y: t.y, z: t.z, yaw: t.yaw, pose: t.pose, ph: rnd() * 6, amp: 0, nightOK: rnd() < t.night / t.p, dayOnly: t.beach }; c.ag.push(a); } }
+  function follower(L, kid) { return { ...look({ kid }), kind: 'follow', lead: L, side: kid ? -.75 : .7, pose: 0, ph: rnd() * 6, amp: kid ? .55 : L.amp, nightOK: L.nightOK && !kid, dayOnly: false, x: L.x, y: L.y, z: L.z, yaw: L.yaw }; }
+  const hashK = k => { let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return h; };
+  const drop = c => { c.ag = null; };
+  const ACTIVE = new Set(); let tAct = 0, night = false, dayBeach = true, rainK = 0;
+  function activate() { const cx = camera.position.x, cz = camera.position.z, hi = camera.position.y > 420; const want = new Set();
+    if (!hi) { const r = Math.ceil((RAD + CELL) / CELL), i0 = Math.floor(cx / CELL), j0 = Math.floor(cz / CELL); for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const k = (i0 + i) + ',' + (j0 + j), c = CELLS.get(k); if (!c) continue; if (Math.hypot((i0 + i + .5) * CELL - cx, (j0 + j + .5) * CELL - cz) < RAD + CELL * .75) want.add(c); } }
+    for (const c of ACTIVE) if (!want.has(c)) { drop(c); ACTIVE.delete(c); } for (const c of want) { if (!c.ag) spawnCell(c); ACTIVE.add(c); } }
+  // ---------- update
+  const SIGT = () => clock.elapsedTime % 28;
+  function step(dt) { const sig = SIGT();
+    for (const c of ACTIVE) for (const a of c.ag) {
+      if (a.kind === 'walk') { const p = a.p;
+        if (a.wait) { const ok = p.cross === 'x' ? sig >= 14 && sig < 17.5 : sig < 3.5; if (!ok) { a.pose = 1; continue; } a.wait = 0; }
+        a.pose = 0; a.s += a.speed * (p.cross ? 1.45 : 1) * dt * a.dir;
+        if (a.s > p.L || a.s < 0) { const end = a.s > p.L ? 1 : 0, opts = p.ends[end]; if (opts.length && rnd() < .93) { const [q, e2] = pick(opts); a.p = q; a.dir = e2 === 0 ? 1 : -1; a.s = e2 === 0 ? 0 : q.L; a.i = e2 === 0 ? 0 : q.pts.length; if (q.cross) a.wait = 1; } else { a.dir = -a.dir; a.s = end ? p.L : 0; } }
+        posAt(a.p, a.s, a, P0); const k = Math.min(1, dt * 3); a.x += (P0[0] - a.x) * k; a.z += (P0[1] - a.z) * k; a.y += (P0[2] - a.y) * Math.min(1, dt * 6); let d = P0[3] - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * Math.min(1, dt * 5); a.ph += dt * a.speed * PI * 2 / (1.45 * a.sc); }
+      else if (a.kind === 'follow') { const L = a.lead, c2 = Math.cos(L.yaw), s2 = Math.sin(L.yaw), k = Math.min(1, dt * 4); a.x += (L.x + c2 * a.side - a.x) * k; a.z += (L.z - s2 * a.side - a.z) * k; a.y = L.y; a.yaw = L.yaw; a.pose = L.pose; if (!L.pose) a.ph += dt * L.speed * PI * 2 / (1.45 * a.sc); } } }
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), qL = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -PI / 2), sv = new THREE.Vector3(), pv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), frustum = new THREE.Frustum(), sph = new THREE.Sphere(new THREE.Vector3(), 1.2);
+  function fill() { frustum.setFromProjectionMatrix(mtx.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, R2 = RAD * RAD, N2 = NEAR * NEAR; let nh = 0, nl = 0, ns = 0;
+    for (const c of ACTIVE) for (const a of c.ag) { if (night && !a.nightOK) continue; if (a.dayOnly && !dayBeach) continue; if (rainK > .5 && a.dayOnly) continue;
+      const dx = a.x - cx, dy = a.y - cy, dz = a.z - cz, d2 = dx * dx + dy * dy + dz * dz; if (d2 > R2) continue; sph.center.set(a.x, a.y + .9, a.z); if (!frustum.intersectsSphere(sph)) continue;
+      const near = d2 < N2; if ((near ? nh : nl) >= MAXP) continue; const B = near ? HI : LO, i = near ? nh++ : nl++;
+      q.setFromAxisAngle(up, a.yaw); if (a.pose === 4) q.multiply(qL); mtx.compose(pv.set(a.x, a.y, a.z), q, sv.set(a.sc * a.w, a.sc, a.sc)); B.m.setMatrixAt(i, mtx);
+      a.shirt.toArray(B.A.iShirt.array, i * 3); a.pants.toArray(B.A.iPants.array, i * 3); a.skin.toArray(B.A.iSkin.array, i * 3); a.hair.toArray(B.A.iHair.array, i * 3); const an = B.A.iAnim.array, j = i * 4; an[j] = a.ph; an[j + 1] = a.amp; an[j + 2] = a.pose; an[j + 3] = a.fl;
+      if ((a.pose < 2 || a.pose === 5) && d2 < 160 * 160 && ns < MAXP) { mtx.compose(pv.set(a.x, a.y + .03, a.z), q.identity(), sv.set(a.sc, 1, a.sc)); shadowM.setMatrixAt(ns++, mtx); } }
+    for (const [B, n] of [[HI, nh], [LO, nl]]) { B.m.count = n; if (n) { B.m.instanceMatrix.needsUpdate = true; for (const k in B.A) B.A[k].needsUpdate = true; } } shadowM.count = ns; if (ns) shadowM.instanceMatrix.needsUpdate = true; return nh + nl; }
+  let built = false, drawn = 0;
+  return {
+    update(dt, env) { UT.value += dt;
+      if (!built && window.__stripGeo && window.__strip) { built = true; stripPaths(); linkAll(); for (const p of PATHS) if (!p.slotted) slotPath(p); for (const c of ACTIVE) drop(c); ACTIVE.clear(); }
+      if (!stripSpots && window.__strip && window.__strip.mod && window.__strip.mod() && window.__strip.mod().spots) { stripSpots = true; stripSeats(window.__strip.mod().spots); }
+      night = env.lightsOn > .5; dayBeach = env.el > 6; rainK = env.rain || 0; for (const m of BEACHM) if (m) m.visible = dayBeach;
+      tAct -= dt; if (tAct <= 0) { tAct = .4; activate(); }
+      step(dt); drawn = fill(); },
+    stats: () => ({ cells: ACTIVE.size, agents: [...ACTIVE].reduce((n, c) => n + c.ag.length, 0), drawn, paths: PATHS.length }), PATHS, CELLS };
+})();
+window.__people = PEOPLE;
+
 const clock = new THREE.Clock(), m4 = new THREE.Matrix4(), rY = new THREE.Matrix4(), pos = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime; if (MODE === 'orbit') controls.update(); else stepMode(dt); followSun();
@@ -5395,6 +5586,7 @@ renderer.setAnimationLoop(() => {
   PERF.frame();
   DN.update(dt);
   STRIPX.update(dt, DN.env());
+  PEOPLE.update(dt, DN.env());
   DN.render();
 });
 window.__go = go; window.__traffic = TRAFFIC; window.__look = (c, t) => { camera.position.set(...c); controls.target.set(...t); }; window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, roofs: ROOFS.length });
