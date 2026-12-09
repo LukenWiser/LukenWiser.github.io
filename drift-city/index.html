@@ -6,11 +6,12 @@
 <title>Drift City</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#cfe3f2}canvas{display:block;width:100%;height:100%;touch-action:none}
 #modes{position:fixed;top:12px;right:12px;display:flex;gap:4px;background:rgba(20,24,32,.65);padding:4px;border-radius:10px;z-index:5}
-#modes button,#cambar button{font:600 13px system-ui,sans-serif;color:#fff;background:transparent;border:0;padding:7px 10px;border-radius:7px;cursor:pointer}
+#modes button,#cambar button{font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:transparent;border:0;padding:7px 10px;border-radius:7px;cursor:pointer}
 #modes button.on{background:#fff;color:#141820}
 #cambar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);background:rgba(20,24,32,.72);padding:6px 6px 6px 12px;border-radius:10px;font:600 13px system-ui,sans-serif;color:#fff;z-index:5}
 #cambar button{background:rgba(255,255,255,.14)}#cambar .done{background:#fff;color:#141820}#cambar.flash{background:#fff}
 #cambar[hidden],#pad[hidden],#hint[hidden]{display:none}
+.ic{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:has(>.ic){display:inline-flex;align-items:center;justify-content:center;gap:5px}button[hidden]{display:none!important}
 #pad{position:fixed;left:24px;bottom:84px;width:130px;height:130px;border-radius:50%;background:rgba(20,24,32,.35);border:2px solid rgba(255,255,255,.5);touch-action:none;z-index:5}
 #pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.8)}
 body[data-mode=walk] canvas{cursor:crosshair}
@@ -18,8 +19,9 @@ body[data-mode=walk] canvas{cursor:crosshair}
 </head>
 <body>
 <div id="hint">Loading…</div>
-<div id="modes"><button data-m="orbit" class="on" title="Orbit (O)">🛰️ Orbit</button><button data-m="free" title="Free cam (F)">🎥 Free cam</button><button data-m="walk" title="Walk (G)">🚶 Walk</button></div>
-<div id="cambar" hidden><span></span><button class="up" hidden>▲</button><button class="dn" hidden>▼</button><button class="jump" hidden>⤒ Jump</button><button class="snap">📸 Snap</button><button class="done">Done</button></div>
+<script>window.ICON=(()=>{const P={"orbit": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.6\" transform=\"rotate(-28 12 12)\"/>", "cam": "<rect x=\"2.5\" y=\"7\" width=\"13\" height=\"10\" rx=\"2.2\"/><path d=\"M15.5 10.6l6-3.1v9l-6-3.1z\"/>", "walk": "<circle cx=\"13.4\" cy=\"4.2\" r=\"2\"/><path d=\"M12.8 7.6l-1.6 6M11.2 13.6l-3 3.6-.9 3.6M11.2 13.6l3.2 2.6.9 4.6M12.4 9.2l-3.4 2.4M12.4 9.2l3.6 2.4\"/>", "up": "<path d=\"M6 15l6-6 6 6\"/>", "down": "<path d=\"M6 9l6 6 6-6\"/>", "jump": "<path d=\"M12 20V8.5M7 13l5-5 5 5M5 4h14\"/>", "snap": "<path d=\"M4 8h3.2l1.6-2.6h6.4L16.8 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13.4\" r=\"3.6\"/>", "sound": "<path d=\"M4 9.4h3.4L12 5.4v13.2l-4.6-4H4z\"/><path d=\"M15.6 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8\"/>", "mute": "<path d=\"M4 9.4h3.4L12 5.4v13.2l-4.6-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6\"/>", "moon": "<path d=\"M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z\"/>", "dusk": "<path d=\"M2.5 17h19M6.5 17a5.5 5.5 0 0 1 11 0M12 5v2.6M4.6 9.6l1.8 1.8M19.4 9.6l-1.8 1.8M7.5 20.5h9\"/>", "cloud": "<path d=\"M7 18.5h10.2a4 4 0 0 0 .5-7.96 6 6 0 0 0-11.5 1.3A3.4 3.4 0 0 0 7 18.5z\"/>", "rain": "<path d=\"M7 15.5h10.2a3.8 3.8 0 0 0 .5-7.56 5.8 5.8 0 0 0-11.1 1.2A3.2 3.2 0 0 0 7 15.5z\"/><path d=\"M8.5 18.5l-1 2.2M12.5 18.5l-1 2.2M16.5 18.5l-1 2.2\"/>", "storm": "<path d=\"M7 15.5h10.2a3.8 3.8 0 0 0 .5-7.56 5.8 5.8 0 0 0-11.1 1.2A3.2 3.2 0 0 0 7 15.5z\"/><path d=\"M12.6 14.5l-2.4 3.6h3.4l-2.2 3.6\"/>", "fog": "<path d=\"M4 8.5h16M3 12.5h13M7 16.5h14M5 20.5h10\"/>", "locate": "<circle cx=\"12\" cy=\"12\" r=\"6.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3\"/>", "close": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "minus": "<path d=\"M5 12h14\"/>", "map": "<path d=\"M3 6.6l6-2.6 6 2.6 6-2.6v13.4l-6 2.6-6-2.6-6 2.6z\"/><path d=\"M9 4v13.4M15 6.6V20\"/>"};return k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';})();</script>
+<div id="modes"><button data-m="orbit" class="on" title="Orbit (O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-28 12 12)"/></svg>Orbit</button><button data-m="free" title="Free cam (F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="10" rx="2.2"/><path d="M15.5 10.6l6-3.1v9l-6-3.1z"/></svg>Free cam</button><button data-m="walk" title="Walk (G)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.4" cy="4.2" r="2"/><path d="M12.8 7.6l-1.6 6M11.2 13.6l-3 3.6-.9 3.6M11.2 13.6l3.2 2.6.9 4.6M12.4 9.2l-3.4 2.4M12.4 9.2l3.6 2.4"/></svg>Walk</button></div>
+<div id="cambar" hidden><span></span><button class="up" hidden aria-label="Up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button class="dn" hidden aria-label="Down"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="jump" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V8.5M7 13l5-5 5 5M5 4h14"/></svg>Jump</button><button class="snap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.6-2.6h6.4L16.8 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.4" r="3.6"/></svg>Snap</button><button class="done">Done</button></div>
 <div id="pad" hidden><i></i></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -3771,8 +3773,8 @@ function setMode(m) {
   MODE = m; controls.enabled = m === 'orbit'; for (const k in keys) keys[k] = 0;
   modeBar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   camBar.hidden = m === 'orbit'; hint.hidden = m !== 'orbit'; pad.hidden = m === 'orbit' || !isTouch; document.body.dataset.mode = m;
-  camTxt.textContent = m === 'free' ? (isTouch ? 'Drag to look · stick to fly · ▲▼ up and down' : 'Drag to look · W A S D move · E / Space up · Q down · Shift fast · wheel zoom')
-    : (isTouch ? 'Drag to look · stick to walk · ⤒ jump' : noLock ? 'Drag to look · W A S D walk · Shift run · Space jump' : 'Click to lock the mouse, or drag to look · W A S D walk · Shift run · Space jump');
+  camTxt.textContent = m === 'free' ? (isTouch ? 'Drag to look · stick to fly · up and down buttons to climb' : 'Drag to look · W A S D move · E / Space up · Q down · Shift fast · wheel zoom')
+    : (isTouch ? 'Drag to look · stick to walk · tap Jump' : noLock ? 'Drag to look · W A S D walk · Shift run · Space jump' : 'Click to lock the mouse, or drag to look · W A S D walk · Shift run · Space jump');
   camBar.querySelector('.up').hidden = camBar.querySelector('.dn').hidden = !(isTouch && m === 'free'); camBar.querySelector('.jump').hidden = !(isTouch && m === 'walk');
   if (m === 'orbit' && vi === -1) hint.textContent = 'The city · R roofs · S streets · T city · I island · H ride I-9 · J ride Driftland · M sound · K time & weather · B the Strip';
 }
@@ -3928,7 +3930,7 @@ RELEASE(); for (const k in TRAFFIC.CT || {}) { const im = TRAFFIC.CT[k].image; i
 // =====================================================================
 // SOUND: Luken's recordings (sfx/*.mp3), placed in the world. Area ambiences fade with where the camera is and how high;
 // fountains, the interstate, horns, skids, sirens and passing cars come from where they happen; the coasters rumble and
-// their lift chains clack (made in code). Starts on the first click or key, as browsers require; the 🔊 button mutes.
+// their lift chains clack (made in code). Starts on the first click or key, as browsers require; the speaker button mutes.
 // =====================================================================
 const DNK = { day: 1, night: 0, rain: 0 };   // the clock, for the sound (set by DN below)
 const SFX = (() => {
@@ -3999,7 +4001,7 @@ function unlock() { if (!on) return; try { if (navigator.audioSession) navigator
 function startAudio() { if (ctx || !on) return; try { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); } catch (e) { return; } master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination); makeNoise();
   for (const n of ['horn', 'horn3', 'skid', 'passby', 'click', 'honks', 'siren', 'siren_far']) load(n); }
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, unlock, true);
-const btn = document.createElement('button'); btn.title = 'Sound (M)'; const label = () => { btn.textContent = on ? '🔊' : '🔇'; }; label(); document.getElementById('modes').appendChild(btn);
+const btn = document.createElement('button'); btn.title = 'Sound (M)'; const label = () => { btn.innerHTML = ICON(on ? 'sound' : 'mute'); btn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); }; label(); document.getElementById('modes').appendChild(btn);
 function toggle() { on = !on; try { localStorage.setItem('dcSound', on ? 'on' : 'off'); } catch (e) {} label(); if (on) unlock(); else if (keepAlive) keepAlive.pause(); if (ctx) { if (on) ctx.resume(); else ctx.suspend(); } }
 btn.onclick = e => { e.stopPropagation(); toggle(); }; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && e.target !== btn) shot('click', .35); }, true);
@@ -4818,7 +4820,7 @@ const phase = el => el > 25 ? 'Day' : el > 6 ? 'Afternoon light' : el > -1 ? 'Go
 
 // ---------- each frame
 const sunDir = V3(), moonDir = V3(), CC = C('#000'), NOON = Math.atan2(-160, 140);
-let time = 0, pickN = 0, uiAt = 0, lampLvl = 0;
+let time = 0, pickN = 0, uiAt = -1, lampLvl = 0;
 const ENV = { t: 12, el: 40, day: 1, night: 0, lightsOn: 0, cl: 0 };
 function update(dt) { time += dt;
   if (S.mode === 'live') S.t = nowH(); else if (S.mode === 'fast') S.t = (S.t + dt / 15) % 24;
@@ -4889,7 +4891,7 @@ function update(dt) { time += dt;
   // the few real lights go to the nearest lamps and cars
   if (++pickN % 8 === 0 || camera.position.distanceTo(pickCam) > 6) { pickCam.copy(camera.position); pick(); }
   lightSlots(dt, lampLvl);
-  if (time - uiAt > .5) { uiAt = time; btn.textContent = (night > .5 ? '🌙 ' : el < 8 ? '🌇 ' : cl > .5 ? '☁️ ' : '☀️ ') + fmt(t) + (S.wx === 'clear' ? '' : ' · ' + S.wx[0].toUpperCase() + S.wx.slice(1)); pan.querySelector('#dnclock').textContent = fmt(t); pan.querySelector('#dnphase').textContent = phase(el) + (S.mode === 'live' ? ' · live' : '');
+  if (time - uiAt > .5) { uiAt = time; { const ik = S.wx === 'rain' || S.wx === 'storm' || S.wx === 'fog' ? S.wx : night > .5 ? 'moon' : el < 8 ? 'dusk' : cl > .5 ? 'cloud' : 'sun', tx = fmt(t) + (S.wx === 'clear' ? '' : ' · ' + S.wx[0].toUpperCase() + S.wx.slice(1)), key = ik + tx; if (btn.dataset.k !== key) { btn.dataset.k = key; btn.innerHTML = ICON(ik) + '<span>' + tx + '</span>'; } } pan.querySelector('#dnclock').textContent = fmt(t); pan.querySelector('#dnphase').textContent = phase(el) + (S.mode === 'live' ? ' · live' : '');
     if (document.activeElement !== tIn) tIn.value = t; } }
 update(0); envAt = -99;
 return { env: () => ENV, update, render, S, wk: () => [...WINDOWED].map(m => m.customProgramCacheKey()), U, composer: () => composer, set: (o) => { Object.assign(S, o); if (o.wx) Object.assign(S, (({ fog, rain, cloud, cov, wet }) => ({ fog, rain, cloud, cov, wet }))(WX[o.wx])); syncUI(); }, LAMPS, nIsl: ISLAMPS.length, ll: () => LL, SLOTS, windows: () => WINDOWED.size, SQ };
@@ -6235,7 +6237,7 @@ const MAPUI = (() => {
 #fmap .stage{position:relative;min-width:0;overflow:hidden;touch-action:none;cursor:grab}#fmap .stage.drag{cursor:grabbing}#fmap canvas{position:absolute;inset:0;width:100%;height:100%}
 #fmap aside{background:#fbf8ef;border-left:3px solid #16131f;display:flex;flex-direction:column;min-height:0}
 #fmap header{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:2px solid #e6dfcc}#fmap h2{margin:0;flex:1;font:900 22px/1 'Lilita One',system-ui,sans-serif;letter-spacing:.01em}
-#fmap .x{width:36px;height:36px;border-radius:10px;border:2px solid #16131f;background:#ffd83d;font:900 18px system-ui;cursor:pointer;box-shadow:2px 2px 0 #16131f}
+#fmap .zoom .ic,#fmap .x .ic{width:18px;height:18px;stroke-width:2.4}#mapbtn{display:inline-flex;align-items:center}#fmap .x{width:36px;height:36px;border-radius:10px;border:2px solid #16131f;background:#ffd83d;font:900 18px system-ui;cursor:pointer;box-shadow:2px 2px 0 #16131f}
 #fmap .list{overflow:auto;padding:6px 10px 12px;flex:1;min-height:0}#fmap .list h3{margin:12px 4px 4px;font:800 12px system-ui;color:#7a7264}
 #fmap .list button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;font:600 14px system-ui;color:#16131f;cursor:pointer}#fmap .list button:hover,#fmap .list button.on{background:#f1e7c6}
 #fmap .list i{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}#fmap .list small{margin-left:auto;color:#8a8070;font-weight:600;font-variant-numeric:tabular-nums}
@@ -6247,9 +6249,9 @@ const MAPUI = (() => {
   document.head.append(css);
   const mm = document.createElement('button'); mm.id = 'mmap'; mm.title = 'Map (Tab)'; mm.setAttribute('aria-label', 'Open the map'); const mc = document.createElement('canvas'); mm.append(mc); document.body.append(mm);
   const mwp = document.createElement('div'); mwp.id = 'mwp'; mwp.hidden = true; document.body.append(mwp);
-  const mb = document.createElement('button'); mb.id = 'mapbtn'; mb.textContent = 'Map (Tab)'; document.body.append(mb);
-  const fm = document.createElement('div'); fm.id = 'fmap'; fm.hidden = true; fm.innerHTML = `<div class="stage"><canvas></canvas><div class="zoom"><button data-z="1" aria-label="Zoom in">+</button><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" aria-label="Centre on you">◎</button></div><div class="hintx">Drag to pan · scroll to zoom · click a place</div></div>
-    <aside><header><h2>Drift City</h2><button class="x" aria-label="Close map">✕</button></header><div class="list"></div><div class="card"><b>Pick a place</b><span>Click the map or a name in the list.</span><div class="row"><button class="wp" disabled>Set waypoint</button><button class="go" disabled>Travel here</button></div></div></aside>`;
+  const mb = document.createElement('button'); mb.id = 'mapbtn'; mb.innerHTML = ICON('map') + '<span>Map</span>'; mb.title = 'Map (Tab)'; document.body.append(mb);
+  const fm = document.createElement('div'); fm.id = 'fmap'; fm.hidden = true; fm.innerHTML = `<div class="stage"><canvas></canvas><div class="zoom"><button data-z="1" aria-label="Zoom in">${ICON('plus')}</button><button data-z="-1" aria-label="Zoom out">${ICON('minus')}</button><button data-z="0" aria-label="Centre on you">${ICON('locate')}</button></div><div class="hintx">Drag to pan · scroll to zoom · click a place</div></div>
+    <aside><header><h2>Drift City</h2><button class="x" aria-label="Close map">${ICON('close')}</button></header><div class="list"></div><div class="card"><b>Pick a place</b><span>Click the map or a name in the list.</span><div class="row"><button class="wp" disabled>Set waypoint</button><button class="go" disabled>Travel here</button></div></div></aside>`;
   document.body.append(fm);
   const stage = fm.querySelector('.stage'), fc = stage.querySelector('canvas'), list = fm.querySelector('.list'), card = fm.querySelector('.card');
   let dirty = true; let open = false, WP = null, SEL = null, mt = 0; const V_ = { cx: 0, cz: 0, s: .2 };
