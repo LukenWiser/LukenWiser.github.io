@@ -26,3 +26,21 @@ Every time a game is made or changed (in any chat), update this site in the same
 
 Screenshots: open the game with Playwright, capture 1280x720, save as WebP in `img/`.
 Commit messages say what game changed.
+
+## Rule: test pages are built for Drift City
+Every new HTML test page (a feature tried out on its own before it goes in a game) assumes it will be
+added to Drift City later, so moving it in is a copy, not a rewrite:
+
+- **Same stack**: three.js r160 from the same importmap, Y-up, 1 unit = 1 metre, ACES tone mapping, sRGB output,
+  and the same low-memory (`LOWMEM`) path for Chromebooks and phones.
+- **Feature as a module**: write the feature as one self-contained IIFE file (like `PEOPLE`, `GUNSYS`, `MAPUI`)
+  that exposes `update(dt, env)` (`env` = the day/night `DN.env()`), and `render()` only if it needs its own pass.
+  It also sets one `window.__name` handle. The test page is only a thin harness around that file
+  (ground, sky, a stand-in for `DN.env()`, a few walls), so the same file is injected by `build_city.py` unchanged.
+- **Plug into city systems by name**: ground height via `groundAt`, buildings via the `BLD` grid, pedestrians via
+  `PEOPLE`, player via the walker and `setMode`. Stub these in the harness with the same names and shapes.
+- **Same UI**: city HUD font and dark translucent panels, icons from `ICON(name)` (no emoji anywhere),
+  touch buttons for phones, and keys that do not clash with the city's
+  (W A S D, Shift, Space, O F G, R S T I H J M K B, Tab, Esc, 1 2 3, Q V X).
+- **Same budgets**: instancing and LOD from the start; it must run on a school Chromebook alongside the city,
+  not just on its own. Anything gory stays off by default.
